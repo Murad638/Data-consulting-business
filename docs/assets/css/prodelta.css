@@ -245,3 +245,13 @@ main .pagehero h1 { text-wrap: balance; }
     font-size: clamp(36px, 3.8vw, 60px);
   }
 }
+
+/* Keep the desktop consultation and theme controls together at the right edge. */
+@media (min-width: 1051px) {
+  .site-header .navrow { justify-content: flex-start; gap: 12px; }
+  .site-header .navrow > .nav { margin-inline: auto; }
+  .site-header .navrow > .navcta { flex: none; white-space: nowrap; }
+}
+@media (min-width: 1051px) and (max-width: 1200px) {
+  .site-header .navrow { gap: 10px; }
+}
