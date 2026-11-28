@@ -242,6 +242,6 @@ main .pagehero h1 { text-wrap: balance; }
   main .headrow, main .headrow h2 { max-width: none; }
   main .pagehero:not(.profilehero) h1 {
     max-width: none;
-    font-size: clamp(44px, 4.5vw, 64px);
+    font-size: clamp(36px, 3.8vw, 60px);
   }
 }
