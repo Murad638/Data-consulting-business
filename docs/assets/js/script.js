@@ -255,22 +255,24 @@ function initCustomerJourney(){
 }
 document.addEventListener('DOMContentLoaded',initCustomerJourney);
 
-// Accessible continuous technology ribbon, with a static scroll mode on interaction.
+// Select a technology to freeze the ribbon in place; select it again to resume.
 document.addEventListener('DOMContentLoaded',()=>{
  const section=document.querySelector('.pd-tools'),detail=document.getElementById('pd-tool-detail');
  if(!section||!detail)return;
- const marquee=section.querySelector('.pd-marquee'),track=section.querySelector('.pd-marquee-track'),list=track.querySelector('.pd-tool-list'),toggle=section.querySelector('.pd-motion-toggle');
+ const marquee=section.querySelector('.pd-marquee'),track=section.querySelector('.pd-marquee-track'),list=track.querySelector('.pd-tool-list');
  const original=[...list.querySelectorAll('.pd-tool')],copy=list.cloneNode(true);
  copy.setAttribute('aria-hidden','true');copy.removeAttribute('aria-label');
  const duplicates=[...copy.querySelectorAll('.pd-tool')];duplicates.forEach(b=>b.tabIndex=-1);track.append(copy);
  const label=detail.querySelector('.pd-tool-detail-label'),title=detail.querySelector('h3'),desc=detail.querySelector('p'),link=detail.querySelector('a');
  const base=new URL(link.href),motion=matchMedia('(prefers-reduced-motion: reduce)');
  const allowed=new Set(['sales','profit','efficiency','reliability','billing','plan','product','customers']);
- let manual=false;
- function sync(){const still=manual||motion.matches;marquee.classList.toggle('is-static',still);toggle.hidden=motion.matches;toggle.setAttribute('aria-pressed',String(still));toggle.textContent=still?'Resume animation':'Pause animation';if(!still)marquee.scrollLeft=0;}
- function select(i){const button=original[i];original.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));duplicates.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));label.textContent=button.querySelector('.pd-tool-name').textContent.toUpperCase()+(button.dataset.toolOption?' / TECHNOLOGY OPTION':' / BUSINESS APPLICATION');title.textContent=button.dataset.toolTitle;desc.textContent=button.dataset.toolDesc;const url=new URL(base);if(allowed.has(button.dataset.toolDemo))url.searchParams.set('demo',button.dataset.toolDemo);link.href=url.href;manual=true;sync();const offset=original[i].offsetLeft-list.offsetLeft;marquee.scrollLeft=Math.max(0,offset-marquee.clientWidth/2+original[i].offsetWidth/2);}
- original.forEach((b,i)=>{b.addEventListener('click',()=>select(i));b.addEventListener('focus',()=>{if(b.matches(':focus-visible')){manual=true;sync();marquee.scrollLeft=Math.max(0,b.offsetLeft-list.offsetLeft-marquee.clientWidth/2+b.offsetWidth/2);}});});
- duplicates.forEach((b,i)=>b.addEventListener('click',()=>{select(i);original[i].focus({preventScroll:true});}));
- toggle.addEventListener('click',()=>{manual=!manual;sync();});
+ let selected=-1,keyboard=false;
+ function sync(){marquee.classList.toggle('is-static',motion.matches||keyboard);marquee.classList.toggle('is-paused',selected!==-1);original.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));duplicates.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===selected)));}
+ function choose(i){const b=original[i];if(selected===i){selected=-1;keyboard=false;marquee.classList.add('is-resuming');sync();if(!motion.matches)marquee.scrollLeft=0;return;}
+ selected=i;marquee.classList.remove('is-resuming');detail.dataset.tone=b.dataset.tone;label.textContent=b.querySelector('.pd-tool-name').textContent.toUpperCase()+(b.dataset.toolOption?' / TECHNOLOGY OPTION':' / BUSINESS APPLICATION');title.textContent=b.dataset.toolTitle;desc.textContent=b.dataset.toolDesc;const url=new URL(base);if(allowed.has(b.dataset.toolDemo))url.searchParams.set('demo',b.dataset.toolDemo);link.href=url.href;sync();}
+ original.forEach((b,i)=>{b.addEventListener('click',()=>choose(i));b.addEventListener('focus',()=>{if(b.matches(':focus-visible')){keyboard=true;sync();marquee.scrollLeft=Math.max(0,b.offsetLeft-list.offsetLeft-marquee.clientWidth/2+b.offsetWidth/2);}});});
+ duplicates.forEach((b,i)=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>choose(i));});
+ marquee.addEventListener('pointerleave',()=>marquee.classList.remove('is-resuming'));
+ marquee.addEventListener('focusout',e=>{if(!marquee.contains(e.relatedTarget)&&keyboard){keyboard=false;sync();if(!motion.matches)marquee.scrollLeft=0;}});
  motion.addEventListener?.('change',sync);marquee.classList.add('is-ready');sync();
 });
