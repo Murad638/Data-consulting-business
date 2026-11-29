@@ -294,3 +294,24 @@ html[data-theme="dark"] .pd-tool{background:#141d1b}
 html[data-theme="dark"] .pd-tool:is(:hover,[aria-pressed=true]),html[data-theme="dark"] .pd-tool-detail{background:var(--pd-mint)}
 html[data-theme="dark"] .pd-tool-group .pd-tool .pd-tool-mark{background:#24483d;color:var(--pd-teal)}
 html[data-theme="dark"] .pd-tool-detail-label{color:var(--pd-teal)}
+
+/* Seamless right-to-left technology ribbon. The second row is a decorative copy. */
+.pd-marquee-controls{display:flex;justify-content:flex-end;margin-bottom:10px}
+.pd-motion-toggle{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13px}
+.pd-marquee{overflow-x:auto;padding:6px 0 12px;scrollbar-width:thin}
+.pd-marquee-track{display:flex;width:max-content;align-items:stretch}
+.pd-marquee .pd-tool-list{display:flex;flex-wrap:nowrap;gap:12px;padding:0 12px 0 0;margin:0}
+.pd-marquee .pd-tool-list li{display:block;flex:none}
+.pd-marquee .pd-tool{display:flex;align-items:center;gap:10px;min-height:68px;padding:12px 16px;border-radius:14px;white-space:nowrap}
+.pd-marquee .pd-tool-mark{width:38px;height:38px;border-radius:9px}
+.pd-marquee .pd-tool-name,.pd-marquee .pd-tool-tag{display:inline;width:auto;height:auto;border:0;background:transparent;color:inherit}
+.pd-marquee .pd-tool-name{font-size:15px;font-weight:700}.pd-marquee .pd-tool-tag{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pd-marquee .pd-tool:hover{transform:none}
+.pd-marquee.is-ready:not(.is-static){overflow:hidden}
+.pd-marquee.is-ready:not(.is-static) .pd-marquee-track{animation:pd-tool-scroll 52s linear infinite}
+.pd-marquee.is-ready:not(.is-static):hover .pd-marquee-track,.pd-marquee.is-ready:not(.is-static):focus-within .pd-marquee-track,.pd-marquee.is-paused .pd-marquee-track{animation-play-state:paused}
+.pd-marquee:not(.is-ready) .pd-tool-list[aria-hidden=true],.pd-marquee.is-static .pd-tool-list[aria-hidden=true]{display:none}
+@keyframes pd-tool-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.pd-marquee.is-ready .pd-marquee-track{animation:none!important}.pd-marquee.is-ready{overflow-x:auto!important}.pd-marquee .pd-tool-list[aria-hidden=true]{display:none}}
+html[data-theme="dark"] .pd-motion-toggle{background:#18211f;color:var(--ink)}
+html[data-theme="dark"] .pd-marquee .pd-tool-mark{background:#24483d;color:var(--pd-teal)}
