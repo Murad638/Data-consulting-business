@@ -255,3 +255,14 @@ main .pagehero h1 { text-wrap: balance; }
 @media (min-width: 1051px) and (max-width: 1200px) {
   .site-header .navrow { gap: 10px; }
 }
+
+/* Focused homepage: technology expertise and business-question previews. */
+.pd-tools{padding:26px 0;border-bottom:1px solid var(--line);background:var(--paper)}
+.pd-tools-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.pd-tools-inner .eyebrow{margin-bottom:4px}.pd-tools-inner p{font-size:14px}
+.pd-tool-list{display:flex;flex-wrap:wrap;gap:10px 18px;list-style:none;padding:0;margin:0;align-items:center}
+.pd-tool-list li{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:650;font-size:15px;white-space:nowrap}
+.pd-tool-list li span{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--soft);color:var(--violet);font-size:11px;font-weight:750;border:1px solid var(--line)}
+.pd-demo-stories .samplecard{min-width:0}.pd-demo-stories .samplemini{min-height:150px}.pd-demo-stories .samplecard h3{text-wrap:balance}
+.hero h1{text-wrap:balance;font-size:clamp(38px,4.3vw,68px)}
+@media(max-width:680px){.pd-tools-inner{gap:14px}.pd-tool-list{gap:12px}.pd-tool-list li{font-size:14px}.hero h1{font-size:clamp(35px,9vw,48px)}}
