@@ -23,3 +23,29 @@ test('homepage integration layout and focused content',async({page},info)=>{awai
 test('compact calculator layout and reset alignment',async({page},info)=>{await open(page,'pages/analytics/work.html');const widths=info.project.name==='desktop'?[901,1280,1440,1920]:info.project.name==='tablet'?[820,900]:[320,375,390,430];for(const width of widths){await page.setViewportSize({width,height:950});await noOverflow(page);const calc=page.locator('#calculator .simulator');const sizes=await calc.evaluate(e=>{const left=e.querySelector('.sliders').getBoundingClientRect(),right=e.querySelector('.result').getBoundingClientRect(),reset=e.querySelector('[data-reset]').getBoundingClientRect();return {width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,horizontal:right.left>=left.right,resetWidth:reset.width,resetHeight:reset.height,overflow:[...e.querySelectorAll('.sliders,.result,.slider-heading,.slider-caption,.calc-grid>div')].some(n=>n.scrollWidth>n.clientWidth+2)}});expect(sizes.width).toBeLessThanOrEqual(1221);expect(sizes.horizontal).toBe(width>900);expect(sizes.resetWidth).toBeLessThan(110);expect(sizes.resetHeight).toBeGreaterThanOrEqual(width<=680?44:36);expect(sizes.overflow).toBe(false);if(width>900)expect(sizes.height).toBeLessThan(800);await calc.screenshot({path:info.outputPath('calculator-'+width+'.png')});}});
 
 test('calculator input help explains all six filters without changing inputs',async({page},info)=>{const errors=await open(page,'pages/analytics/work.html');const calc=page.locator('#calculator'),buttons=calc.locator('.slider-caption .metric-help');await expect(buttons).toHaveCount(6);const original=await calc.locator('input[type="range"]').evaluateAll(xs=>xs.map(x=>x.value));for(let i=0;i<6;i++){const button=buttons.nth(i),explanation=calc.locator('#range-help-'+i);await button.scrollIntoViewIfNeeded();if(info.project.use.hasTouch)await button.tap();else await button.click();await expect(button).toHaveAttribute('aria-expanded','true');await expect(explanation).toBeVisible();await expect(explanation).not.toBeEmpty();await noOverflow(page);await button.press('Escape');await expect(explanation).toBeHidden();await expect(button).toHaveAttribute('aria-expanded','false');}expect(await calc.locator('input[type="range"]').evaluateAll(xs=>xs.map(x=>x.value))).toEqual(original);await expect(calc.locator('#profit')).toHaveText('€3,600');expect(errors).toEqual([])});
+
+test('Cloudflare extensionless routes and sample inquiry navigation',async({page})=>{
+ const errors=await open(page,'pages/services/engineering');
+ await expect(page.locator('main .cta a.button')).toHaveAttribute('href',/contact\.html\?sample=1&topic=engineering#inquiry$/);
+ await open(page,'pages/company/contact?sample=1&topic=engineering');
+ await expect(page.locator('.dp-sample-intent')).toBeVisible();
+ await expect(page.locator('#inquiry [name="topic"]')).toHaveValue('Data engineering');
+ await expect(page.locator('#inquiry [name="_next"]')).toHaveValue(/\/pages\/company\/contact\?submitted=1$/);
+ await open(page,'pages/solutions');
+ await expect(page.locator('.nav a[href="../pages/solutions.html"],.nav a[href="solutions.html"],.nav a[href="../solutions.html"]')).toHaveAttribute('aria-current','page');
+ expect(errors).toEqual([]);
+});
+test('theme persistence and CSP-compatible analytics',async({page})=>{
+ const errors=await open(page,'index.html');
+ const violations=[];await page.addInitScript(()=>{window.cspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.cspViolations.push(e.effectiveDirective+' '+e.blockedURI));});
+ const response=await page.goto('pages/analytics/work.html');expect(response.headers()['content-security-policy']).toContain("script-src 'self'");
+ expect(response.headers()['x-frame-options']).toBe('DENY');
+ await expect(page.locator('.theme-switch')).toBeVisible();
+ await page.locator('.theme-switch').click();
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await expect(page.locator('[data-lab] .labmetric')).toHaveCount(4);
+ await page.locator('[data-demo="profit"]').click();await expect(page.locator('[data-lab] .labmetric')).toHaveCount(4);
+ await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+ expect(await page.evaluate(()=>window.cspViolations)).toEqual([]);expect(errors).toEqual([]);
+});
