@@ -61,3 +61,12 @@ test('theme persistence and CSP-compatible analytics',async({page})=>{
  await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','light');
  expect(await page.evaluate(()=>window.cspViolations)).toEqual([]);expect(errors).toEqual([]);
 });
+
+test('direct email option is available without displaying the email address',async({page})=>{
+ await open(page,'pages/company/contact.html');
+ const option=page.locator('aside[aria-label="Direct email option"]');
+ await expect(option.getByRole('heading',{name:'Prefer to contact me directly?'})).toBeVisible();
+ await expect(option.getByRole('link',{name:'Send a direct message'})).toHaveAttribute('href','mailto:murad.khalilov.data@gmail.com?subject=ProDelta%20inquiry');
+ await expect(page.locator('body')).not.toContainText('murad.khalilov.data@gmail.com');
+ await noOverflow(page);
+});
