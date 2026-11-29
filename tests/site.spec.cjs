@@ -111,3 +111,20 @@ test('touch deselection clears sticky hover colours in both themes',async({page}
  }
  await page.emulateMedia({reducedMotion:'no-preference'});await expect(page.locator('.pd-marquee-track')).toHaveCSS('animation-play-state','running');
 });
+
+// Verify actual track movement rather than only selection, or a reduced-motion simulation.
+test('touch selection freezes the moving ribbon until the same card is tapped again',async({page})=>{
+ await open(page,'index.html');test.skip(!await page.evaluate(()=>matchMedia('(hover:none) and (pointer:coarse)').matches),'Touch screen only');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ const ribbon=page.locator('.pd-marquee'),track=ribbon.locator('.pd-marquee-track'),detail=page.locator('#pd-tool-detail');
+ await ribbon.scrollIntoViewIfNeeded();
+ const position=()=>track.evaluate(el=>new DOMMatrixReadOnly(getComputedStyle(el).transform).m41);
+ const initial=await position();await expect.poll(async()=>Math.abs((await position())-initial)).toBeGreaterThan(3);
+ const hit=await ribbon.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('.pd-tool')].map(b=>{const q=b.getBoundingClientRect();return {x:(Math.max(q.left,r.left)+Math.min(q.right,r.right))/2,y:q.y+q.height/2,width:Math.min(q.right,r.right)-Math.max(q.left,r.left),name:b.querySelector('.pd-tool-name').textContent};}).find(p=>p.width>65&&p.y>0&&p.y<innerHeight);});
+ expect(hit).toBeTruthy();await page.touchscreen.tap(hit.x,hit.y);
+ await expect(detail).toBeVisible();await expect(ribbon).toHaveClass(/is-paused/);await expect(track).toHaveCSS('animation-play-state','paused');
+ const frozen=await position();await page.waitForTimeout(350);expect(Math.abs((await position())-frozen)).toBeLessThan(.5);
+ const pressed=ribbon.locator('.pd-tool[aria-pressed=true]');await expect(pressed).toHaveCount(2);
+ const point=await ribbon.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('.pd-tool[aria-pressed=true]')].map(b=>{const q=b.getBoundingClientRect();return {x:(Math.max(q.left,r.left)+Math.min(q.right,r.right))/2,y:q.y+q.height/2,width:Math.min(q.right,r.right)-Math.max(q.left,r.left)};}).find(p=>p.width>30&&p.y>0&&p.y<innerHeight);});
+ expect(point).toBeTruthy();await page.touchscreen.tap(point.x,point.y);await expect(detail).toBeHidden();await expect(pressed).toHaveCount(0);await expect(track).toHaveCSS('animation-play-state','running');const resumed=await position();await expect.poll(async()=>Math.abs((await position())-resumed)).toBeGreaterThan(3);
+});
