@@ -97,3 +97,17 @@ test('technology ribbon loops, toggles on click, and respects reduced motion',as
 });
 
 test('visible ribbon card freezes in place and resumes without a separate button',async({page})=>{await open(page,'index.html');const ribbon=page.locator('.pd-marquee'),track=ribbon.locator('.pd-marquee-track');await ribbon.scrollIntoViewIfNeeded();const frame=await ribbon.boundingBox();await page.mouse.move(frame.x+frame.width/2,frame.y+frame.height/2);const hit=await ribbon.evaluate(el=>{const r=el.getBoundingClientRect();return [...el.querySelectorAll('.pd-tool')].map(b=>{const q=b.getBoundingClientRect();return {x:q.x+q.width/2,y:q.y+q.height/2};}).find(p=>p.x>r.left+12&&p.x<r.right-12&&p.y>r.top&&p.y<r.bottom);});expect(hit).toBeTruthy();await page.mouse.click(hit.x,hit.y);await expect(ribbon).toHaveClass(/is-paused/);await expect(page.locator('#pd-tool-detail')).toBeVisible();await expect(track).toHaveCSS('animation-play-state','paused');await page.mouse.click(hit.x,hit.y);await expect(ribbon).not.toHaveClass(/is-paused/);await expect(page.locator('#pd-tool-detail')).toBeHidden();await expect(track).toHaveCSS('animation-play-state','running');});
+
+test('touch deselection clears sticky hover colours in both themes',async({page})=>{
+ await open(page,'index.html');test.skip(!await page.evaluate(()=>matchMedia('(hover:none) and (pointer:coarse)').matches),'Touch screen only');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const r=page.locator('.pd-tool-list:not([aria-hidden])').getByRole('button',{name:'R',exact:true}),detail=page.locator('#pd-tool-detail');
+ for(const theme of ['light','dark']){
+  if(await page.locator('html').getAttribute('data-theme')!==theme)await page.locator('.theme-switch').click();
+  const normal=theme==='dark'?'rgb(32, 39, 51)':'rgb(255, 255, 255)';
+  const selected=theme==='dark'?'rgb(33, 54, 84)':'rgb(232, 240, 255)';
+  await expect(r).toHaveCSS('background-color',normal);await r.tap();await expect(r).toHaveAttribute('aria-pressed','true');await expect(r).toHaveCSS('background-color',selected);await expect(detail).toBeVisible();
+  await r.tap();await expect(r).toHaveAttribute('aria-pressed','false');await expect(detail).toBeHidden();await expect(r).toHaveCSS('background-color',normal);await expect(r).toHaveCSS('box-shadow','none');
+ }
+ await page.emulateMedia({reducedMotion:'no-preference'});await expect(page.locator('.pd-marquee-track')).toHaveCSS('animation-play-state','running');
+});
