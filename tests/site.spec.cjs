@@ -71,11 +71,12 @@ test('direct email option is available without displaying the email address',asy
  await noOverflow(page);
 });
 
-test('homepage lead generation and focused demo stories',async({page})=>{await open(page,'index.html');await expect(page.locator('.hero .actions').getByRole('link',{name:'Book a free consultation'})).toHaveAttribute('href','pages/company/contact.html#inquiry');await expect(page.locator('.pd-tool-list li')).toHaveCount(12);await expect(page.locator('#demo-stories .samplecard')).toHaveCount(3);await expect(page.locator('#demo-stories')).toContainText('synthetic data, not client results');await expect(page.locator('#demo-stories a[href*="demo=profit"]')).toBeVisible();await noOverflow(page);await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await noOverflow(page);await page.locator('.hero .actions').getByRole('link',{name:'Book a free consultation'}).click();await expect(page.locator('main')).toContainText('free 20-minute conversation');});
+test('homepage lead generation and focused demo stories',async({page})=>{await open(page,'index.html');await expect(page.locator('.hero .actions').getByRole('link',{name:'Book a free consultation'})).toHaveAttribute('href','pages/company/contact.html#inquiry');await expect(page.locator('.pd-tool-list:not([aria-hidden]) li')).toHaveCount(13);await expect(page.locator('#demo-stories .samplecard')).toHaveCount(3);await expect(page.locator('#demo-stories')).toContainText('synthetic data, not client results');await expect(page.locator('#demo-stories a[href*="demo=profit"]')).toBeVisible();await noOverflow(page);await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await noOverflow(page);await page.locator('.hero .actions').getByRole('link',{name:'Book a free consultation'}).click();await expect(page.locator('main')).toContainText('free 20-minute conversation');});
 
 test('technology explorer supports selection, keyboard and dark mode',async({page})=>{
  const errors=await open(page,'index.html'),section=page.locator('.pd-tools'),detail=page.locator('#pd-tool-detail');
- await expect(section.locator('.pd-tool')).toHaveCount(12);
+ await expect(section.locator('.pd-tool-list:not([aria-hidden]) .pd-tool')).toHaveCount(13);
+ await section.getByRole('button',{name:'Pause animation'}).click();await expect(section.locator('.pd-marquee')).toHaveClass(/is-static/);
  const airflow=section.getByRole('button',{name:'Apache Airflow',exact:true});
  await airflow.click();await expect(airflow).toHaveAttribute('aria-pressed','true');
  await expect(detail).toContainText('Schedule reliable data workflows');
@@ -85,3 +86,5 @@ test('technology explorer supports selection, keyboard and dark mode',async({pag
  await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await expect(detail).toBeVisible();await noOverflow(page);expect(errors).toEqual([]);
 });
+
+test('technology ribbon loops and respects reduced motion',async({page})=>{await open(page,'index.html');const section=page.locator('.pd-tools'),track=section.locator('.pd-marquee-track');await expect(track).toHaveCSS('animation-name','pd-tool-scroll');await expect(section.locator('.pd-tool-list[aria-hidden=true]')).toHaveCount(1);await section.getByRole('button',{name:'Pause animation'}).click();await expect(track).toHaveCSS('animation-name','none');await expect(section.getByRole('button',{name:/Databricks/})).toBeVisible();await section.getByRole('button',{name:/Databricks/}).click();await expect(section.locator('#pd-tool-detail')).toContainText('platform option');await expect(section.locator('#pd-tool-detail')).toContainText('TECHNOLOGY OPTION');await page.emulateMedia({reducedMotion:'reduce'});await expect(track).toHaveCSS('animation-name','none');await noOverflow(page);});
