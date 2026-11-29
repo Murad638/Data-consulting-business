@@ -306,8 +306,8 @@ html[data-theme="dark"] .pd-tool-detail-label{color:var(--pd-teal)}
 .pd-marquee .pd-tool-name{font-size:15px;font-weight:700}.pd-marquee .pd-tool-tag{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .pd-marquee .pd-tool:hover{transform:none}
 .pd-marquee.is-ready:not(.is-static){overflow:hidden}
-.pd-marquee.is-ready:not(.is-static) .pd-marquee-track{animation:pd-tool-scroll 52s linear infinite}
-.pd-marquee.is-paused .pd-marquee-track{animation-play-state:paused}
+.pd-marquee.is-ready:not(.is-static) .pd-marquee-track{animation-name:pd-tool-scroll;animation-duration:52s;animation-timing-function:linear;animation-iteration-count:infinite}
+.pd-marquee.is-ready.is-paused .pd-marquee-track{animation-play-state:paused}
 .pd-marquee:not(.is-ready) .pd-tool-list[aria-hidden=true],.pd-marquee.is-static .pd-tool-list[aria-hidden=true]{display:none}
 @keyframes pd-tool-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.pd-marquee.is-ready .pd-marquee-track{animation:none!important}.pd-marquee.is-ready{overflow-x:auto!important}.pd-marquee .pd-tool-list[aria-hidden=true]{display:none}}
