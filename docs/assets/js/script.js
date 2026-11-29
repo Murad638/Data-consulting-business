@@ -255,19 +255,22 @@ function initCustomerJourney(){
 }
 document.addEventListener('DOMContentLoaded',initCustomerJourney);
 
-// Progressive enhancement: native buttons expose practical uses of each technology.
+// Accessible continuous technology ribbon, with a static scroll mode on interaction.
 document.addEventListener('DOMContentLoaded',()=>{
  const section=document.querySelector('.pd-tools'),detail=document.getElementById('pd-tool-detail');
  if(!section||!detail)return;
- const buttons=[...section.querySelectorAll('.pd-tool')];
+ const marquee=section.querySelector('.pd-marquee'),track=section.querySelector('.pd-marquee-track'),list=track.querySelector('.pd-tool-list'),toggle=section.querySelector('.pd-motion-toggle');
+ const original=[...list.querySelectorAll('.pd-tool')],copy=list.cloneNode(true);
+ copy.setAttribute('aria-hidden','true');copy.removeAttribute('aria-label');
+ const duplicates=[...copy.querySelectorAll('.pd-tool')];duplicates.forEach(b=>b.tabIndex=-1);track.append(copy);
  const label=detail.querySelector('.pd-tool-detail-label'),title=detail.querySelector('h3'),desc=detail.querySelector('p'),link=detail.querySelector('a');
+ const base=new URL(link.href),motion=matchMedia('(prefers-reduced-motion: reduce)');
  const allowed=new Set(['sales','profit','efficiency','reliability','billing','plan','product','customers']);
- const base=new URL(link.href);
- buttons.forEach(button=>button.addEventListener('click',()=>{
-  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  label.textContent=button.querySelector('.pd-tool-name').textContent.toUpperCase()+' / BUSINESS APPLICATION';
-  title.textContent=button.dataset.toolTitle;desc.textContent=button.dataset.toolDesc;
-  const url=new URL(base);if(allowed.has(button.dataset.toolDemo))url.searchParams.set('demo',button.dataset.toolDemo);
-  link.href=url.href;
- }));
+ let manual=false;
+ function sync(){const still=manual||motion.matches;marquee.classList.toggle('is-static',still);toggle.hidden=motion.matches;toggle.setAttribute('aria-pressed',String(still));toggle.textContent=still?'Resume animation':'Pause animation';if(!still)marquee.scrollLeft=0;}
+ function select(i){const button=original[i];original.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));duplicates.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));label.textContent=button.querySelector('.pd-tool-name').textContent.toUpperCase()+(button.dataset.toolOption?' / TECHNOLOGY OPTION':' / BUSINESS APPLICATION');title.textContent=button.dataset.toolTitle;desc.textContent=button.dataset.toolDesc;const url=new URL(base);if(allowed.has(button.dataset.toolDemo))url.searchParams.set('demo',button.dataset.toolDemo);link.href=url.href;manual=true;sync();const offset=original[i].offsetLeft-list.offsetLeft;marquee.scrollLeft=Math.max(0,offset-marquee.clientWidth/2+original[i].offsetWidth/2);}
+ original.forEach((b,i)=>{b.addEventListener('click',()=>select(i));b.addEventListener('focus',()=>{if(b.matches(':focus-visible')){manual=true;sync();marquee.scrollLeft=Math.max(0,b.offsetLeft-list.offsetLeft-marquee.clientWidth/2+b.offsetWidth/2);}});});
+ duplicates.forEach((b,i)=>b.addEventListener('click',()=>{select(i);original[i].focus({preventScroll:true});}));
+ toggle.addEventListener('click',()=>{manual=!manual;sync();});
+ motion.addEventListener?.('change',sync);marquee.classList.add('is-ready');sync();
 });
