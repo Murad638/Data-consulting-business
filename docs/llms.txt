@@ -1,0 +1,27 @@
+# ProDelta
+
+> Independent data and analytics consulting for small and growing businesses in Estonia, working in English.
+
+ProDelta helps businesses understand profitability, connect existing data sources and simplify reporting. Your own data analyst, without the cost of hiring one. The Analytics Lab contains illustrative synthetic data, not actual customer results.
+
+## Services
+
+- [All services](https://prodelta.ee/pages/services/services): Overview of consulting, engineering, analytics and ongoing support.
+- [Data consulting](https://prodelta.ee/pages/services/consulting): Identify useful business questions and reporting requirements.
+- [Data engineering](https://prodelta.ee/pages/services/engineering): Connect and organize data from existing systems.
+- [Business intelligence](https://prodelta.ee/pages/services/intelligence): Dashboards and business performance reporting.
+- [Reporting automation](https://prodelta.ee/pages/services/automation): Reduce repetitive reporting work.
+- [Data modelling](https://prodelta.ee/pages/services/modelling): Structure data and define consistent metrics.
+- [Ongoing data partnership](https://prodelta.ee/pages/services/partnership): Continued analytics and reporting support.
+
+## Explore and contact
+
+- [Home](https://prodelta.ee/): ProDelta's approach and business benefits.
+- [Solutions](https://prodelta.ee/pages/solutions): Practical business analytics use cases.
+- [Analytics Lab](https://prodelta.ee/pages/analytics/work): Interactive synthetic-data demonstrations.
+- [About](https://prodelta.ee/pages/company/about): Background and approach.
+- [Contact](https://prodelta.ee/pages/company/contact): Request a consultation.
+
+## Optional
+
+- [Privacy notice](https://prodelta.ee/pages/company/privacy): Website data handling information.
