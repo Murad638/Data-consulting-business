@@ -1,11 +1,12 @@
 'use strict';
 const fmt=n=>new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+const pageName=path=>path.split(/[?#]/)[0].replace(/\/+$/,'').split('/').pop()?.replace(/\.html$/,'')||'index';
 function initPage(){
  const nav=document.querySelector('.nav'),toggle=document.querySelector('.navtoggle');
  if(toggle){toggle.onclick=()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));};}
  document.querySelectorAll('.drop').forEach(d=>{d.open=false;}); if(nav){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}
- const file=(window.previewRoute||location.pathname.split('/').pop()||'index.html').split(/[?#]/)[0];
- document.querySelectorAll('.nav a').forEach(a=>{if(new URL(a.href,location.href).pathname.split('/').pop()===file)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ const file=pageName(window.previewRoute||location.pathname);
+ document.querySelectorAll('.nav a').forEach(a=>{if(pageName(new URL(a.href,location.href).pathname)===file)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  if(typeof initLabs==='function')initLabs();
  document.querySelectorAll('[data-simulator]').forEach(root=>{
  const ranges=[...root.querySelectorAll('input')],get=id=>root.querySelector('#'+id);
@@ -27,7 +28,9 @@ function initPage(){
  const form=document.querySelector('#inquiry');if(form){
  const map={consulting:'Data consulting',engineering:'Data engineering',intelligence:'Business intelligence',automation:'Reporting automation',modelling:'Data modelling',partnership:'Ongoing data partnership'};
  const params=new URLSearchParams(window.previewQuery||location.search);
- if(map[params.get('topic')])form.elements.topic.value=map[params.get('topic')];
+ const returnUrl=new URL(location.href);returnUrl.search='';returnUrl.hash='';returnUrl.searchParams.set('submitted','1');
+ if(!window.previewRoute&&form.elements._next)form.elements._next.value=returnUrl.href;
+ if(Object.hasOwn(map,params.get('topic')))form.elements.topic.value=map[params.get('topic')];
  const status=form.querySelector('.formstatus');
  if(params.get('submitted')==='1'){status.textContent='Thank you for your inquiry. I will review your message and respond by email.';status.setAttribute('tabindex','-1');status.focus();if(!window.previewQuery){const url=new URL(location.href);url.searchParams.delete('submitted');history.replaceState(null,'',url.pathname+url.search+url.hash)}}
  form.addEventListener('submit',()=>{status.textContent='Submitting your inquiry through the form service…';const button=form.querySelector('button[type="submit"]');button.disabled=true;});
@@ -203,10 +206,10 @@ function initCustomerJourney(){
  const base=new URL('../../',script.src);
  const contact=new URL('pages/company/contact.html',base),lab=new URL('pages/analytics/work.html',base);
  const sampleUrl=new URL(contact);sampleUrl.searchParams.set('sample','1');sampleUrl.hash='inquiry';
- const file=location.pathname.split('/').pop()||'index.html';
+ const file=pageName(window.previewRoute||location.pathname);
  const topics={consulting:['profit','Product profitability'],engineering:['reliability','Pipeline reliability'],intelligence:['sales','Sales overview'],automation:['efficiency','Pipeline efficiency'],modelling:['plan','Actual vs plan'],partnership:['reliability','Pipeline reliability']};
- const topic=file.replace('.html','');
- const service=topics[topic];
+ const topic=file;
+ const service=Object.hasOwn(topics,topic)?topics[topic]:null;
  if(service){
   const side=document.querySelector('.sidebox');
   if(side&&!side.querySelector('.dp-related-demo')){const a=document.createElement('a'),url=new URL(lab);url.searchParams.set('demo',service[0]);a.className='link dp-related-demo';a.href=url.href;a.textContent='Explore example: '+service[1]+' ↗';side.append(a);}
@@ -220,7 +223,7 @@ function initCustomerJourney(){
   p.textContent='Tell me what you want to understand. A limited free sample may be available; scope and timing are agreed first. Please share only anonymised data after we agree how to handle it.';
   a.href=sampleUrl.href;a.textContent='Request a sample dashboard ↗';
  });
- if(file==='contact.html'){
+ if(file==='contact'){
   const params=new URLSearchParams(window.previewQuery||location.search);
   if(params.get('sample')==='1'){
    const form=document.querySelector('#inquiry'),question=form?.querySelector('textarea[name="question"]');
