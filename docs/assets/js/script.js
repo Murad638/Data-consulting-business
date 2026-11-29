@@ -28,13 +28,33 @@ function initPage(){
  const form=document.querySelector('#inquiry');if(form){
  const map={consulting:'Data consulting',engineering:'Data engineering',intelligence:'Business intelligence',automation:'Reporting automation',modelling:'Data modelling',partnership:'Ongoing data partnership'};
  const params=new URLSearchParams(window.previewQuery||location.search);
- const returnUrl=new URL(location.href);returnUrl.search='';returnUrl.hash='';returnUrl.searchParams.set('submitted','1');
- if(!window.previewRoute&&form.elements._next)form.elements._next.value=returnUrl.href;
  if(Object.hasOwn(map,params.get('topic')))form.elements.topic.value=map[params.get('topic')];
- const status=form.querySelector('.formstatus');
- if(params.get('submitted')==='1'){status.textContent='Thank you for your inquiry. I will review your message and respond by email.';status.setAttribute('tabindex','-1');status.focus();if(!window.previewQuery){const url=new URL(location.href);url.searchParams.delete('submitted');history.replaceState(null,'',url.pathname+url.search+url.hash)}}
- form.addEventListener('submit',()=>{status.textContent='Submitting your inquiry through the form service…';const button=form.querySelector('button[type="submit"]');button.disabled=true;});
- window.addEventListener('pageshow',()=>{form.querySelector('button[type="submit"]').disabled=false});
+ const status=form.querySelector('.formstatus'),button=form.querySelector('button[type="submit"]');
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(button.disabled)return;
+  button.disabled=true;
+  status.textContent='Submitting your inquiry…';
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
+  try{
+   const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'},signal:controller.signal,credentials:'omit'});
+   if(response.ok){
+    form.reset();
+    status.textContent='Thank you for your inquiry. I will review your message and respond by email.';
+   }else if(response.status===429){
+    status.textContent='The inquiry service is temporarily busy or has reached its submission limit. Please try again later.';
+   }else{
+    status.textContent='Your inquiry could not be submitted. Please check your details and try again.';
+   }
+  }catch{
+   status.textContent='Delivery could not be confirmed. Your message is still here. Please try again later.';
+  }finally{
+   clearTimeout(timeout);
+   button.disabled=false;
+   status.setAttribute('tabindex','-1');status.focus();
+  }
+ });
+ window.addEventListener('pageshow',event=>{if(event.persisted)button.disabled=false;});
  }
  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}}),{threshold:.08});document.querySelectorAll('main .servicecard, main .step, main .feature').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal');obs.observe(el);}});}
 }
