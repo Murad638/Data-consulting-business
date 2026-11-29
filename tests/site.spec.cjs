@@ -71,4 +71,17 @@ test('direct email option is available without displaying the email address',asy
  await noOverflow(page);
 });
 
-test('homepage lead generation and focused demo stories',async({page})=>{await open(page,'index.html');await expect(page.locator('.hero .actions').getByRole('link',{name:'Book a free consultation'})).toHaveAttribute('href','pages/company/contact.html#inquiry');await expect(page.locator('.pd-tool-list li')).toHaveCount(5);await expect(page.locator('#demo-stories .samplecard')).toHaveCount(3);await expect(page.locator('#demo-stories')).toContainText('synthetic data, not client results');await expect(page.locator('#demo-stories a[href*="demo=profit"]')).toBeVisible();await noOverflow(page);await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await noOverflow(page);await page.locator('.hero .actions').getByRole('link',{name:'Book a free consultation'}).click();await expect(page.locator('main')).toContainText('free 20-minute conversation');});
+test('homepage lead generation and focused demo stories',async({page})=>{await open(page,'index.html');await expect(page.locator('.hero .actions').getByRole('link',{name:'Book a free consultation'})).toHaveAttribute('href','pages/company/contact.html#inquiry');await expect(page.locator('.pd-tool-list li')).toHaveCount(12);await expect(page.locator('#demo-stories .samplecard')).toHaveCount(3);await expect(page.locator('#demo-stories')).toContainText('synthetic data, not client results');await expect(page.locator('#demo-stories a[href*="demo=profit"]')).toBeVisible();await noOverflow(page);await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await noOverflow(page);await page.locator('.hero .actions').getByRole('link',{name:'Book a free consultation'}).click();await expect(page.locator('main')).toContainText('free 20-minute conversation');});
+
+test('technology explorer supports selection, keyboard and dark mode',async({page})=>{
+ const errors=await open(page,'index.html'),section=page.locator('.pd-tools'),detail=page.locator('#pd-tool-detail');
+ await expect(section.locator('.pd-tool')).toHaveCount(12);
+ const airflow=section.getByRole('button',{name:'Apache Airflow',exact:true});
+ await airflow.click();await expect(airflow).toHaveAttribute('aria-pressed','true');
+ await expect(detail).toContainText('Schedule reliable data workflows');
+ await expect(detail.locator('a')).toHaveAttribute('href',/demo=reliability$/);
+ const r=section.getByRole('button',{name:'R',exact:true});
+ await r.focus();await r.press('Enter');await expect(r).toHaveAttribute('aria-pressed','true');await expect(airflow).toHaveAttribute('aria-pressed','false');await expect(detail).toContainText('Analyse patterns and forecast');
+ await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await expect(detail).toBeVisible();await noOverflow(page);expect(errors).toEqual([]);
+});
