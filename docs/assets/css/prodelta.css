@@ -340,3 +340,6 @@ html[data-theme="dark"] .pd-tools .pd-tool-detail-label,html[data-theme="dark"] 
 .footer p,.footerlinks,.footerlinks a,.footer .footnote{color:#b8c6d8}
 .footerlinks a:hover,.footerlinks a:focus-visible{color:#fff;text-decoration:underline}
 .footer .footnote{border-color:#35475e}
+
+/* No detail card or reserved space when no technology is selected. */
+.pd-tools .pd-tool-detail[hidden]{display:none}
