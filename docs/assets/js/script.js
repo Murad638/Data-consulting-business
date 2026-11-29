@@ -254,3 +254,20 @@ function initCustomerJourney(){
 
 }
 document.addEventListener('DOMContentLoaded',initCustomerJourney);
+
+// Progressive enhancement: native buttons expose practical uses of each technology.
+document.addEventListener('DOMContentLoaded',()=>{
+ const section=document.querySelector('.pd-tools'),detail=document.getElementById('pd-tool-detail');
+ if(!section||!detail)return;
+ const buttons=[...section.querySelectorAll('.pd-tool')];
+ const label=detail.querySelector('.pd-tool-detail-label'),title=detail.querySelector('h3'),desc=detail.querySelector('p'),link=detail.querySelector('a');
+ const allowed=new Set(['sales','profit','efficiency','reliability','billing','plan','product','customers']);
+ const base=new URL(link.href);
+ buttons.forEach(button=>button.addEventListener('click',()=>{
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  label.textContent=button.querySelector('.pd-tool-name').textContent.toUpperCase()+' / BUSINESS APPLICATION';
+  title.textContent=button.dataset.toolTitle;desc.textContent=button.dataset.toolDesc;
+  const url=new URL(base);if(allowed.has(button.dataset.toolDemo))url.searchParams.set('demo',button.dataset.toolDemo);
+  link.href=url.href;
+ }));
+});
