@@ -149,7 +149,7 @@ test('approved original styling and ProDelta brand voice',async({page})=>{
   await expect(page.locator('.hero-dashboard')).toHaveCSS('border-radius','16px');
   expect(await page.locator('html').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('system-ui');
   await expect(page.locator('main')).not.toContainText('not claimed production experience');
-  await expect(page.locator('main')).not.toContainText(/\\b(?:I|my|me|mine|myself)\\b/i);
+  await expect(page.locator('main')).not.toContainText(/\b(?:I|my|me|mine|myself)\b/i);
   await page.goto('/Data-consulting-business/pages/services/services.html');
   await expect(page.locator('main h1')).toHaveCount(1);
   await expect(page.locator('main')).not.toContainText('Data expertise without building an entire department.');
