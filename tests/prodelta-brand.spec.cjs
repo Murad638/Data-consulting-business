@@ -239,3 +239,32 @@ test('homepage services use the approved open layout and business-focused catego
   if(theme==='light')await page.locator('.theme-switch').click();
  }
 });
+
+test('homepage delivery process and reasons to choose ProDelta remain readable in both themes',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('./');
+ const process=page.locator('.home-process'),why=page.locator('.home-why');
+ await expect(process.getByRole('heading',{name:'From business questions to reliable solutions.'})).toBeVisible();
+ await expect(process.locator('li h3')).toHaveText(["Understand business objectives","Build a reliable data foundation","Connect existing systems","Deliver meaningful insights","Improve and automate","Support continuous development"]);
+ await expect(process.locator('.home-process-number')).toHaveText(['1','2','3','4','5','6']);
+ await expect(why.getByRole('heading',{name:'Why ProDelta?',exact:true})).toBeVisible();
+ await expect(why.locator('article h3')).toHaveText(["Business first","Reliable data foundation","Technology independence","Cost-conscious solutions","Practical over complex","Long-term partnership"]);
+ await expect(process.getByRole('link',{name:'Discuss your business'})).toHaveAttribute('href','pages/company/contact.html');
+ await expect(why.getByRole('link',{name:'Explore ongoing partnership'})).toHaveAttribute('href','pages/services/partnership.html');
+ const measure=async()=>await page.locator('.home-process,.home-why').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().height)));
+ await page.evaluate(()=>document.fonts.ready);
+ const light=await measure();
+ for(const theme of ['light','dark']){
+  await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+  await expect(process.locator('.home-process-number').first()).toHaveCSS('border-radius','50%');
+  const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
+  for(const icon of await why.locator('.home-why-icon').all())await expect(icon).toHaveCSS('color',color);
+  const width=await page.evaluate(()=>innerWidth);
+  const columns=await why.locator('.home-why-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(width<=600?1:width<=900?2:3);
+  const current=await measure();
+  for(let i=0;i<light.length;i++)expect(Math.abs(light[i]-current[i])).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  if(theme==='light')await page.locator('.theme-switch').click();
+ }
+});
