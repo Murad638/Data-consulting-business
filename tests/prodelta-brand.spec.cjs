@@ -210,3 +210,32 @@ test('personal LinkedIn is on the About profile and company LinkedIn remains in 
  await page.goto('./');
  await expect(page.locator('a[href="https://www.linkedin.com/in/murad-khalilov-641016187/"]')).toHaveCount(0);
 });
+
+test('homepage services use the approved open layout and business-focused categories',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('./');
+ const section=page.locator('.home-services');
+ const cards=section.locator('.servicecard');
+ await expect(section.getByRole('heading',{name:'Our services',exact:true})).toBeVisible();
+ await expect(cards).toHaveCount(6);
+ await expect(cards.locator('h3')).toHaveText(["Business Analytics & Intelligence","Data Management & Architecture","Dashboards & Reporting","Data Engineering & Automation","Advanced Analytics & AI","Ongoing Data Partnership"]);
+ const expectedLinks=["pages/services/consulting.html","pages/services/engineering.html","pages/services/intelligence.html","pages/services/automation.html","pages/services/modelling.html","pages/services/partnership.html"];
+ for(const theme of ['light','dark']){
+  await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+  const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
+  for(let i=0;i<6;i++){
+   const card=cards.nth(i);
+   await expect(card).toHaveAttribute('href',expectedLinks[i]);
+   await expect(card).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+   await expect(card).toHaveCSS('border-top-width','0px');
+   await expect(card.locator('.ico')).toHaveCSS('border-radius','50%');
+   await expect(card.locator('.ico')).toHaveCSS('color',color);
+   await expect(card.locator('.link')).toHaveCSS('color',color);
+  }
+  const width=await page.evaluate(()=>innerWidth);
+  const columns=await section.locator('.servicegrid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(width<=600?1:width<=900?2:3);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  if(theme==='light')await page.locator('.theme-switch').click();
+ }
+});
