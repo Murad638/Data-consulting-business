@@ -8,7 +8,7 @@ test('all dashboards and filters',async({page})=>{const errors=await open(page,'
 test('profit scenario arithmetic, loss and reset',async({page})=>{const errors=await open(page,'pages/analytics/work.html');const set=async(id,value)=>page.locator('#'+id).evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}))},value);await expect(page.locator('#calculator input[type="range"]')).toHaveCount(6);await expect(page.locator('#calculator .scenario-head [data-reset]')).toBeVisible();await expect(page.locator('#calcInsight')).toHaveCount(0);await expect(page.locator('#calculator .calculator-note')).toBeVisible();await expect(page.locator('#calculator .result .calculator-note')).toHaveCount(0);await expect(page.locator('#calculator .calc-grid .metric-help')).toHaveCount(6);await expect(page.locator('#profit')).toHaveText('€3,600');await expect(page.locator('#margin')).toHaveText('14.4%');await expect(page.locator('#breakEven')).toHaveText('€10,938');await set('range5',20);await expect(page.locator('#scenarioRevenue')).toHaveText('€30,000');await expect(page.locator('#profit')).toHaveText('€4,880');await expect(page.locator('#taxAmount')).toHaveText('€1,220');await set('range1',100);await expect(page.locator('#profit')).toHaveClass(/loss/);await expect(page.locator('#taxAmount')).toHaveText('€0');await expect(page.locator('#breakEven')).toHaveText('Not achievable');await set('range0',0);await expect(page.locator('#margin')).toHaveText('N/A');await page.locator('[data-reset]').click();await expect(page.locator('#profit')).toHaveText('€3,600');expect(errors).toEqual([])});
 test('contact form validation and successful Formspree submission (mocked, no email)',async({page})=>{
  const errors=await open(page,'pages/company/contact.html?topic=engineering');const form=page.locator('#inquiry');
- await expect(form).toHaveAttribute('action','https://formspree.io/f/mqpqoolj');await expect(form.locator('.required-mark')).toHaveCount(2);await expect(form.locator('[name="topic"]')).toHaveValue('Data engineering');
+ await expect(form).toHaveAttribute('action','https://formspree.io/f/mqpqoolj');await expect(form.locator('.required-mark')).toHaveCount(2);await expect(form.locator('[name="topic"]')).toHaveValue('Data Management & Architecture');
  expect(await form.evaluate(f=>f.checkValidity())).toBe(false);
  await form.locator('[name="email"]').fill('not-an-email');await form.locator('[name="question"]').fill('Test reporting question only');expect(await form.evaluate(f=>f.checkValidity())).toBe(false);
  await form.locator('[name="email"]').fill('test@example.com');expect(await form.evaluate(f=>f.checkValidity())).toBe(true);
@@ -42,7 +42,7 @@ test('Cloudflare extensionless routes and sample inquiry navigation',async({page
  await expect(page.locator('main .cta a.button')).toHaveAttribute('href',/contact\.html\?sample=1&topic=engineering#inquiry$/);
  await open(page,'pages/company/contact?sample=1&topic=engineering');
  await expect(page.locator('.dp-sample-intent')).toBeVisible();
- await expect(page.locator('#inquiry [name="topic"]')).toHaveValue('Data engineering');
+ await expect(page.locator('#inquiry [name="topic"]')).toHaveValue('Data Management & Architecture');
  await open(page,'pages/solutions');
  await expect(page.locator('.nav a[href="../pages/solutions.html"],.nav a[href="solutions.html"],.nav a[href="../solutions.html"]')).toHaveAttribute('aria-current','page');
  expect(errors).toEqual([]);
