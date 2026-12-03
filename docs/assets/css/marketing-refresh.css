@@ -14,17 +14,24 @@ html[data-theme] #main .strip {
   background: var(--pd-trust-bg);
   border-color: #567675;
 }
-/* Use the same brand surface in the footer, in either theme. */
+/* Keep the brand teal in light mode and a deeper teal in dark mode. */
 html[data-theme] .footer {
   background: var(--pd-trust-bg);
   border-top-color: #567675;
   --line: #567675;
   --muted: #d0e3df;
 }
+html[data-theme="dark"] .footer {
+  background: #152d2d;
+  border-top-color: #354f4e;
+  --line: #354f4e;
+}
 html[data-theme] .footer :is(p,.footerlinks,.footerlinks a,.footnote) {
   color: #d0e3df;
 }
 html[data-theme] .footer .footnote { border-color: #567675; }
+html[data-theme="dark"] .footer .footnote { border-color: #354f4e; }
+.profilecard .profile-linkedin { margin-top: 16px; }
 html[data-theme] .footer .footerlinks a:is(:hover,:focus-visible) { color: #fff; }
 
 /* Consistent controls and link accent in both themes. */
