@@ -139,3 +139,16 @@ test('default light even with dark system preference; dark calculator and animat
  await page.reload();
  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });
+
+
+test('marketing refresh keeps a calm, responsive homepage and theme switch', async ({page}) => {
+  await page.goto('/Data-consulting-business/index.html');
+  await expect(page.locator('.hero')).toHaveCSS('background-color', 'rgb(246, 245, 240)');
+  await expect(page.locator('.hero .actions .button').first()).toHaveCSS('border-radius', '999px');
+  await expect(page.locator('.stripgrid')).toHaveCSS('background-color', 'rgb(36, 75, 75)');
+  await expect(page.locator('.home-services .servicecard').first()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  await page.locator('.theme-switch').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('.hero-dashboard')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
