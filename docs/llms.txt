@@ -1,8 +1,8 @@
 # ProDelta
 
-> Independent data and analytics consulting for small and growing businesses in Estonia.
+> Boutique data and analytics consultancy for small and growing businesses in Estonia.
 
-ProDelta helps businesses understand profitability, connect existing data sources and simplify reporting. Your own data analyst, without the cost of hiring one. The Analytics Lab contains illustrative synthetic data, not actual customer results.
+ProDelta helps businesses understand profitability, connect existing data sources and simplify reporting. Dedicated data expertise without the cost of building an internal data team. The Analytics Lab contains illustrative synthetic data, not actual customer results.
 
 ## Services
 
@@ -21,6 +21,8 @@ ProDelta helps businesses understand profitability, connect existing data source
 - [Analytics Lab](https://prodelta.ee/pages/analytics/work): Interactive synthetic-data demonstrations.
 - [About](https://prodelta.ee/pages/company/about): Background and approach.
 - [Contact](https://prodelta.ee/pages/company/contact): Request a consultation.
+
+- [LinkedIn](https://www.linkedin.com/company/prodelta-ee/): Official ProDelta company page.
 
 ## Optional
 

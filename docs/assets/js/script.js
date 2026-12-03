@@ -40,7 +40,7 @@ function initPage(){
    const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'},signal:controller.signal,credentials:'omit'});
    if(response.ok){
     form.reset();
-    status.textContent='Thank you for your inquiry. I will review your message and respond by email.';
+    status.textContent='Thank you for your inquiry. We will review your message and respond by email.';
    }else if(response.status===429){
     status.textContent='The inquiry service is temporarily busy or has reached its submission limit. Please try again later.';
    }else{
@@ -238,9 +238,8 @@ function initCustomerJourney(){
  document.querySelectorAll('main .cta').forEach(el=>{
   const h=el.querySelector('h2'),p=el.querySelector('p'),a=el.querySelector('a.button');
   if(!h||!p||!a)return;
-  if(!el.querySelector('.dp-cta-label')){const label=document.createElement('div');label.className='dp-cta-label';label.textContent='Start small';h.before(label);}
   h.textContent='One file. One question. Clear answers.';
-  p.textContent='Tell me what you want to understand. A limited free sample may be available; scope and timing are agreed first. Please share only anonymised data after we agree how to handle it.';
+  p.textContent='Share what you want to understand. A limited free sample may be available; scope and timing are agreed first. Please share only anonymised data after we agree how to handle it.';
   a.href=sampleUrl.href;a.textContent='Request a sample dashboard ↗';
  });
  if(file==='contact'){

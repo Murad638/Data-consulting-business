@@ -139,3 +139,132 @@ test('default light even with dark system preference; dark calculator and animat
  await page.reload();
  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });
+
+test('approved original styling and ProDelta brand voice',async({page})=>{
+  await page.goto('/Data-consulting-business/index.html');
+  await expect(page.locator('.hero h1')).toHaveText('Dedicated data team, without the cost of hiring one.');
+  await expect(page.locator('.hero .eyebrow')).toHaveText('Data & Analytics Consulting · Estonia');
+  await expect(page.locator('.hero .button').first()).toHaveCSS('border-radius','999px');
+  await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
+  await expect(page.locator('.hero-dashboard')).toHaveCSS('border-radius','16px');
+  expect(await page.locator('html').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('system-ui');
+  await expect(page.locator('main')).not.toContainText('not claimed production experience');
+  await expect(page.locator('main')).not.toContainText(/\b(?:I|my|me|mine|myself)\b/i);
+  await page.goto('/Data-consulting-business/pages/services/services.html');
+  await expect(page.locator('main h1')).toHaveCount(1);
+  await expect(page.locator('main')).not.toContainText('Data expertise without building an entire department.');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
+
+ test('consultancy SEO positioning', async ({page})=>{
+ await page.goto('/Data-consulting-business/index.html');
+ await expect(page).toHaveTitle("ProDelta | Data Engineering, Analytics & Business Intelligence");
+ await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',"Estonia-based boutique data consultancy providing expert data engineering, business intelligence and reporting automation. Flexible data partnerships without the cost of building an internal data team.");
+ const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+ expect(schema.description).toBe("Estonia-based boutique data consultancy providing expert data engineering, business intelligence and reporting automation. Flexible data partnerships without the cost of building an internal data team.");
+ await expect(page.locator('footer')).not.toContainText('Independent practice');
+ });
+
+test('consistent circular theme toggle, green service links and LinkedIn across themes',async({page})=>{
+  // Compare identical static dashboard states rather than different animation frames.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./');
+  await page.evaluate(()=>document.fonts.ready);
+  const root=page.locator('html'), toggle=page.locator('.theme-switch');
+  const links=page.locator('.home-services .servicecard .link');
+  const benefit=page.locator('.dp-benefit .link').first();
+  const geometry=async()=>await page.locator('.hero,.home-services,.strip').evaluateAll(nodes=>nodes.map(el=>({width:Math.round(el.getBoundingClientRect().width),height:Math.round(el.getBoundingClientRect().height)})));
+  const light=await geometry();
+  for(const theme of ['light','dark']){
+    await expect(root).toHaveAttribute('data-theme',theme);
+    await expect(toggle).toHaveCSS('border-radius','50%');
+    const size=await toggle.boundingBox();expect(Math.abs(size.width-size.height)).toBeLessThanOrEqual(1);
+    await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
+    await expect(page.locator('footer')).toHaveCSS('background-color',theme==='light'?'rgb(36, 75, 75)':'rgb(21, 45, 45)');
+    await expect(page.locator('footer .footerlinks a').first()).toHaveCSS('color','rgb(208, 227, 223)');
+    const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
+    await expect(benefit).toHaveCSS('color',color);
+    await expect(links).toHaveCount(6);
+    for(const link of await links.all())await expect(link).toHaveCSS('color',color);
+    await expect(page.locator('footer').getByRole('link',{name:'LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
+    const current=await geometry();
+    for(let i=0;i<light.length;i++){expect(Math.abs(light[i].width-current[i].width)).toBeLessThanOrEqual(1);expect(Math.abs(light[i].height-current[i].height)).toBeLessThanOrEqual(2);}
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    if(theme==='light')await toggle.click();
+  }
+  await page.goto('pages/services/services.html');
+  for(const link of await page.locator('.servicecard .link').all())await expect(link).toHaveCSS('color','rgb(92, 201, 184)');
+  await toggle.click();
+  for(const link of await page.locator('.servicecard .link').all())await expect(link).toHaveCSS('color','rgb(8, 127, 120)');
+  await expect(page.locator('footer').getByRole('link',{name:'LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
+});
+
+test('personal LinkedIn is on the About profile and company LinkedIn remains in the footer',async({page})=>{
+ await page.goto('pages/company/about.html');
+ const personal=page.locator('.profilecard').getByRole('link',{name:'View LinkedIn profile'});
+ await expect(personal).toBeVisible();
+ await expect(personal).toHaveAttribute('href','https://www.linkedin.com/in/murad-khalilov-641016187/');
+ await expect(personal).toHaveAttribute('rel','noopener noreferrer');
+ await expect(page.locator('footer').getByRole('link',{name:'ProDelta on LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
+ await expect(page.locator('footer a[href="https://www.linkedin.com/in/murad-khalilov-641016187/"]')).toHaveCount(0);
+ await page.goto('./');
+ await expect(page.locator('a[href="https://www.linkedin.com/in/murad-khalilov-641016187/"]')).toHaveCount(0);
+});
+
+test('homepage services use the approved open layout and business-focused categories',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('./');
+ const section=page.locator('.home-services');
+ const cards=section.locator('.servicecard');
+ await expect(section.getByRole('heading',{name:'Our services',exact:true})).toBeVisible();
+ await expect(cards).toHaveCount(6);
+ await expect(cards.locator('h3')).toHaveText(["Business Analytics & Intelligence","Data Management & Architecture","Dashboards & Reporting","Data Engineering & Automation","Advanced Analytics & AI","Ongoing Data Partnership"]);
+ const expectedLinks=["pages/services/consulting.html","pages/services/engineering.html","pages/services/intelligence.html","pages/services/automation.html","pages/services/modelling.html","pages/services/partnership.html"];
+ for(const theme of ['light','dark']){
+  await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+  const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
+  for(let i=0;i<6;i++){
+   const card=cards.nth(i);
+   await expect(card).toHaveAttribute('href',expectedLinks[i]);
+   await expect(card).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+   await expect(card).toHaveCSS('border-top-width','0px');
+   await expect(card.locator('.ico')).toHaveCSS('border-radius','50%');
+   await expect(card.locator('.ico')).toHaveCSS('color',color);
+   await expect(card.locator('.link')).toHaveCSS('color',color);
+  }
+  const width=await page.evaluate(()=>innerWidth);
+  const columns=await section.locator('.servicegrid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(width<=600?1:width<=900?2:3);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  if(theme==='light')await page.locator('.theme-switch').click();
+ }
+});
+
+test('homepage delivery process and reasons to choose ProDelta remain readable in both themes',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('./');
+ const process=page.locator('.home-process'),why=page.locator('.home-why');
+ await expect(process.getByRole('heading',{name:'From business questions to reliable solutions.'})).toBeVisible();
+ await expect(process.locator('li h3')).toHaveText(["Understand business objectives","Build a reliable data foundation","Connect existing systems","Deliver meaningful insights","Improve and automate","Support continuous development"]);
+ await expect(process.locator('.home-process-number')).toHaveText(['1','2','3','4','5','6']);
+ await expect(why.getByRole('heading',{name:'Why ProDelta?',exact:true})).toBeVisible();
+ await expect(why.locator('article h3')).toHaveText(["Business first","Reliable data foundation","Technology independence","Cost-conscious solutions","Practical over complex","Long-term partnership"]);
+ await expect(process.getByRole('link',{name:'Discuss your business'})).toHaveAttribute('href','pages/company/contact.html');
+ await expect(why.getByRole('link',{name:'Explore ongoing partnership'})).toHaveAttribute('href','pages/services/partnership.html');
+ const measure=async()=>await page.locator('.home-process,.home-why').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().height)));
+ await page.evaluate(()=>document.fonts.ready);
+ const light=await measure();
+ for(const theme of ['light','dark']){
+  await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+  await expect(process.locator('.home-process-number').first()).toHaveCSS('border-radius','50%');
+  const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
+  for(const icon of await why.locator('.home-why-icon').all())await expect(icon).toHaveCSS('color',color);
+  const width=await page.evaluate(()=>innerWidth);
+  const columns=await why.locator('.home-why-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(columns).toBe(width<=600?1:width<=900?2:3);
+  const current=await measure();
+  for(let i=0;i<light.length;i++)expect(Math.abs(light[i]-current[i])).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  if(theme==='light')await page.locator('.theme-switch').click();
+ }
+});
