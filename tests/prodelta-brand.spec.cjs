@@ -143,7 +143,14 @@ test('default light even with dark system preference; dark calculator and animat
 
 test('marketing refresh keeps a calm, responsive homepage and theme switch', async ({page}) => {
   await page.goto('/Data-consulting-business/index.html');
-  await expect(page.locator('.hero')).toHaveCSS('background-color', 'rgb(246, 245, 240)');
+  await expect(page.locator('.hero')).toHaveCSS('background-image', 'linear-gradient(120deg, rgb(245, 247, 250), rgb(229, 243, 240))');
+  await expect(page.locator('.hero .actions .button').first()).toHaveCSS('background-color', 'rgb(8, 127, 120)');
+  await expect(page.locator('.hero-dashboard')).toHaveCSS('border-radius', '16px');
+  await expect(page.locator('.hero-dashboard')).toHaveCSS('box-shadow', 'rgba(16, 36, 58, 0.086) 0px 22px 60px 0px');
+  expect(await page.locator('.hero .visual').evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
+  const heroWidth = await page.locator('.hero > .wrap').evaluate(el => ({width: el.getBoundingClientRect().width, viewport: innerWidth}));
+  const gutter = heroWidth.viewport <= 680 ? 32 : heroWidth.viewport <= 900 ? 40 : heroWidth.viewport <= 1200 ? 64 : 96;
+  expect(Math.abs(heroWidth.width - Math.min(1680, heroWidth.viewport - gutter))).toBeLessThanOrEqual(2);
   await expect(page.locator('.hero .actions .button').first()).toHaveCSS('border-radius', '999px');
   await expect(page.locator('.stripgrid')).toHaveCSS('background-color', 'rgb(36, 75, 75)');
   await expect(page.locator('.home-services .servicecard').first()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
