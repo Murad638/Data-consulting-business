@@ -177,6 +177,8 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
     await expect(toggle).toHaveCSS('border-radius','50%');
     const size=await toggle.boundingBox();expect(Math.abs(size.width-size.height)).toBeLessThanOrEqual(1);
     await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
+    await expect(page.locator('footer')).toHaveCSS('background-color','rgb(36, 75, 75)');
+    await expect(page.locator('footer .footerlinks a').first()).toHaveCSS('color','rgb(208, 227, 223)');
     const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
     await expect(benefit).toHaveCSS('color',color);
     await expect(links).toHaveCount(6);
