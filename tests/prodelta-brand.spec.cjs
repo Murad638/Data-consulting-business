@@ -218,7 +218,7 @@ test('homepage services use the approved open layout and business-focused catego
  const cards=section.locator('.servicecard');
  await expect(section.getByRole('heading',{name:'Our services',exact:true})).toBeVisible();
  await expect(cards).toHaveCount(6);
- await expect(cards.locator('h3')).toHaveText(["Business Analytics & Intelligence","Data Management & Architecture","Dashboards & Reporting","Data Engineering & Automation","Advanced Analytics & AI","Ongoing Data Partnership"]);
+ await expect(cards.locator('h3')).toHaveText(["Business Analytics & Intelligence","Data Management & Architecture","Dashboards & Reporting","Data Engineering & Automation","Data Modelling & Quality","Ongoing Data Partnership"]);
  const expectedLinks=["pages/services/consulting.html","pages/services/engineering.html","pages/services/intelligence.html","pages/services/automation.html","pages/services/modelling.html","pages/services/partnership.html"];
  for(const theme of ['light','dark']){
   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
