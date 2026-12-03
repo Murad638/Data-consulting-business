@@ -164,3 +164,37 @@ test('approved original styling and ProDelta brand voice',async({page})=>{
  expect(schema.description).toBe("Estonia-based boutique data consultancy providing expert data engineering, business intelligence and reporting automation. Flexible data partnerships without the cost of building an internal data team.");
  await expect(page.locator('footer')).not.toContainText('Independent practice');
  });
+
+test('consistent circular theme toggle, green service links and LinkedIn across themes',async({page})=>{
+  // Compare identical static dashboard states rather than different animation frames.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./');
+  await page.evaluate(()=>document.fonts.ready);
+  const root=page.locator('html'), toggle=page.locator('.theme-switch');
+  const links=page.locator('.home-services .servicecard .link');
+  const benefit=page.locator('.dp-benefit .link').first();
+  const geometry=async()=>await page.locator('.hero,.home-services,.strip').evaluateAll(nodes=>nodes.map(el=>({width:Math.round(el.getBoundingClientRect().width),height:Math.round(el.getBoundingClientRect().height)})));
+  const light=await geometry();
+  for(const theme of ['light','dark']){
+    await expect(root).toHaveAttribute('data-theme',theme);
+    await expect(toggle).toHaveCSS('border-radius','50%');
+    const size=await toggle.boundingBox();expect(Math.abs(size.width-size.height)).toBeLessThanOrEqual(1);
+    await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
+    await expect(page.locator('footer')).toHaveCSS('background-color','rgb(36, 75, 75)');
+    await expect(page.locator('footer .footerlinks a').first()).toHaveCSS('color','rgb(208, 227, 223)');
+    const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
+    await expect(benefit).toHaveCSS('color',color);
+    await expect(links).toHaveCount(6);
+    for(const link of await links.all())await expect(link).toHaveCSS('color',color);
+    await expect(page.locator('footer').getByRole('link',{name:'LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
+    const current=await geometry();
+    for(let i=0;i<light.length;i++){expect(Math.abs(light[i].width-current[i].width)).toBeLessThanOrEqual(1);expect(Math.abs(light[i].height-current[i].height)).toBeLessThanOrEqual(2);}
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+    if(theme==='light')await toggle.click();
+  }
+  await page.goto('pages/services/services.html');
+  for(const link of await page.locator('.servicecard .link').all())await expect(link).toHaveCSS('color','rgb(92, 201, 184)');
+  await toggle.click();
+  for(const link of await page.locator('.servicecard .link').all())await expect(link).toHaveCSS('color','rgb(8, 127, 120)');
+  await expect(page.locator('footer').getByRole('link',{name:'LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
+});

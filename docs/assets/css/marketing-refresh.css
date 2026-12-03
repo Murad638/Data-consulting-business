@@ -6,6 +6,37 @@
 main .button, .site-header .button {
   border-radius: 999px;
 }
-html[data-theme="light"] .strip {
-  background: #244b4b;
+:root {
+  --pd-trust-bg: #244b4b;
 }
+/* Scope the trust strip to main so older grouped dark-theme selectors cannot override it. */
+html[data-theme] #main .strip {
+  background: var(--pd-trust-bg);
+  border-color: #567675;
+}
+/* Use the same brand surface in the footer, in either theme. */
+html[data-theme] .footer {
+  background: var(--pd-trust-bg);
+  border-top-color: #567675;
+  --line: #567675;
+  --muted: #d0e3df;
+}
+html[data-theme] .footer :is(p,.footerlinks,.footerlinks a,.footnote) {
+  color: #d0e3df;
+}
+html[data-theme] .footer .footnote { border-color: #567675; }
+html[data-theme] .footer .footerlinks a:is(:hover,:focus-visible) { color: #fff; }
+
+/* Consistent controls and link accent in both themes. */
+.site-header .theme-switch {
+  border-radius: 50%;
+}
+html[data-theme] :is(main:has(.pagehero) .servicegrid > .servicecard, .home-services .servicegrid > .servicecard, #data-control .servicegrid > .servicecard) .link,
+html[data-theme] main .servicecard .link,
+html[data-theme] main .dp-benefit .link {
+  color: var(--violet);
+}
+html[data-theme] .stripgrid strong { color: #fff; }
+html[data-theme] .stripgrid small { color: #d0e3df; }
+html[data-theme] .stripgrid svg { color: #b5d9d2; }
+html[data-theme] .stripgrid > div { border-color: #567675; }
