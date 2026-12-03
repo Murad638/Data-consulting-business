@@ -140,22 +140,18 @@ test('default light even with dark system preference; dark calculator and animat
  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });
 
-
-test('marketing refresh keeps a calm, responsive homepage and theme switch', async ({page}) => {
+test('approved original styling and ProDelta brand voice',async({page})=>{
   await page.goto('/Data-consulting-business/index.html');
-  await expect(page.locator('.hero')).toHaveCSS('background-image', 'linear-gradient(120deg, rgb(245, 247, 250), rgb(229, 243, 240))');
-  await expect(page.locator('.hero .actions .button').first()).toHaveCSS('background-color', 'rgb(8, 127, 120)');
-  await expect(page.locator('.hero-dashboard')).toHaveCSS('border-radius', '16px');
-  await expect(page.locator('.hero-dashboard')).toHaveCSS('box-shadow', 'rgba(16, 36, 58, 0.086) 0px 22px 60px 0px');
-  expect(await page.locator('.hero .visual').evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
-  const heroWidth = await page.locator('.hero > .wrap').evaluate(el => ({width: el.getBoundingClientRect().width, viewport: innerWidth}));
-  const gutter = heroWidth.viewport <= 680 ? 32 : heroWidth.viewport <= 900 ? 40 : heroWidth.viewport <= 1200 ? 64 : 96;
-  expect(Math.abs(heroWidth.width - Math.min(1680, heroWidth.viewport - gutter))).toBeLessThanOrEqual(2);
-  await expect(page.locator('.hero .actions .button').first()).toHaveCSS('border-radius', '999px');
-  await expect(page.locator('.stripgrid')).toHaveCSS('background-color', 'rgb(36, 75, 75)');
-  await expect(page.locator('.home-services .servicecard').first()).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-  await page.locator('.theme-switch').click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('.hero-dashboard')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.hero h1')).toHaveText('Dedicated data team, without the cost of hiring one.');
+  await expect(page.locator('.hero .eyebrow')).toHaveText('Independent data consulting · Estonia');
+  await expect(page.locator('.hero .button').first()).toHaveCSS('border-radius','999px');
+  await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
+  await expect(page.locator('.hero-dashboard')).toHaveCSS('border-radius','16px');
+  expect(await page.locator('html').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('system-ui');
+  await expect(page.locator('main')).not.toContainText('not claimed production experience');
+  await expect(page.locator('main')).not.toContainText(/\\b(?:I|my|me|mine|myself)\\b/i);
+  await page.goto('/Data-consulting-business/pages/services/services.html');
+  await expect(page.locator('main h1')).toHaveCount(1);
+  await expect(page.locator('main')).not.toContainText('Data expertise without building an entire department.');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });

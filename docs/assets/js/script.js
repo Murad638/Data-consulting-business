@@ -40,7 +40,7 @@ function initPage(){
    const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'},signal:controller.signal,credentials:'omit'});
    if(response.ok){
     form.reset();
-    status.textContent='Thank you for your inquiry. I will review your message and respond by email.';
+    status.textContent='Thank you for your inquiry. We will review your message and respond by email.';
    }else if(response.status===429){
     status.textContent='The inquiry service is temporarily busy or has reached its submission limit. Please try again later.';
    }else{
