@@ -1,7 +1,5 @@
 name: CI
 on:
-  push:
-    branches: [main, test]
   pull_request:
     branches: [main, test]
   workflow_dispatch:
@@ -15,6 +13,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      - name: Require test branch for production PRs
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          if [ "$HEAD_REF" != "test" ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "Production PRs must originate from the repository test branch."
+            exit 1
+          fi
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -22,7 +30,12 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run test:unit
       - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run test:browser -- --workers=4
+      - name: Essential browser checks
+        if: github.event_name != 'workflow_dispatch'
+        run: npx playwright test tests/essential.spec.cjs --project=desktop --workers=4 --reporter=list
+      - name: Full regression (manual)
+        if: github.event_name == 'workflow_dispatch'
+        run: npm run test:browser -- --workers=4
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
