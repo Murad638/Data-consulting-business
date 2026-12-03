@@ -103,14 +103,15 @@ main .home-services .servicegrid { gap: 16px; }
 main .home-services .servicecard { border-radius: 16px; padding: 24px; min-height: 218px; }
 main .home-services .servicecard h3 { font-size: 20px; line-height: 1.3; letter-spacing: -.02em; }
 main .home-services .servicecard p { font-size: 16px; }
-html[data-theme="light"] main .home-services .servicegrid > .servicecard {
-  background: #fff; border-color: var(--line);
+html[data-theme="light"] .home-services :is(main:has(.pagehero) .servicegrid > .servicecard, .home-services .servicegrid > .servicecard, #data-control .servicegrid > .servicecard) {
+  --card-bg: #fff; --card-border: var(--line); --card-accent: var(--violet);
+  background: var(--card-bg); border-color: var(--card-border);
 }
-html[data-theme="light"] main .home-services .servicegrid > .servicecard .ico {
+html[data-theme="light"] .home-services :is(main:has(.pagehero) .servicegrid > .servicecard, .home-services .servicegrid > .servicecard, #data-control .servicegrid > .servicecard) .ico {
   background: var(--soft); color: var(--violet); border-radius: 14px;
 }
-html[data-theme="light"] main .home-services .servicegrid > .servicecard .link { color: var(--violet); }
-html[data-theme="light"] main .home-services .servicegrid > .servicecard:hover { border-color: #9ab9ae; }
+html[data-theme="light"] .home-services :is(main:has(.pagehero) .servicegrid > .servicecard, .home-services .servicegrid > .servicecard, #data-control .servicegrid > .servicecard) .link { color: var(--violet); }
+html[data-theme="light"] .home-services :is(main:has(.pagehero) .servicegrid > .servicecard, .home-services .servicegrid > .servicecard, #data-control .servicegrid > .servicecard):hover { border-color: #9ab9ae; }
 
 @media (max-width: 1050px) {
   .site-header .navrow { min-height: 70px; }
