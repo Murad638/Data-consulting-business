@@ -6,6 +6,20 @@
 main .button, .site-header .button {
   border-radius: 999px;
 }
-html[data-theme="light"] .strip {
+html[data-theme] .strip {
   background: #244b4b;
 }
+
+/* Consistent controls and link accent in both themes. */
+.site-header .theme-switch {
+  border-radius: 50%;
+}
+html[data-theme] :is(main:has(.pagehero) .servicegrid > .servicecard, .home-services .servicegrid > .servicecard, #data-control .servicegrid > .servicecard) .link,
+html[data-theme] main .servicecard .link,
+html[data-theme] main .dp-benefit .link {
+  color: var(--violet);
+}
+html[data-theme] .stripgrid strong { color: #fff; }
+html[data-theme] .stripgrid small { color: #d0e3df; }
+html[data-theme] .stripgrid svg { color: #b5d9d2; }
+html[data-theme] .stripgrid > div { border-color: #567675; }

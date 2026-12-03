@@ -22,6 +22,8 @@ ProDelta helps businesses understand profitability, connect existing data source
 - [About](https://prodelta.ee/pages/company/about): Background and approach.
 - [Contact](https://prodelta.ee/pages/company/contact): Request a consultation.
 
+- [LinkedIn](https://www.linkedin.com/company/prodelta-ee/): Official ProDelta company page.
+
 ## Optional
 
 - [Privacy notice](https://prodelta.ee/pages/company/privacy): Website data handling information.
