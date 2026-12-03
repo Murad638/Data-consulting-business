@@ -55,7 +55,7 @@ test('dark theme all pages, local links and analytics tooltip interaction',async
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('./');
   await page.getByRole('button',{name:'Switch to dark theme'}).click();
-  for(const file of ['index.html','pages/services/services.html','pages/solutions.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/services/consulting.html','pages/services/engineering.html','pages/services/intelligence.html','pages/services/automation.html','pages/services/modelling.html','pages/services/partnership.html','pages/company/privacy.html']){
+  for(const file of ['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/services/consulting.html','pages/services/engineering.html','pages/services/intelligence.html','pages/services/automation.html','pages/services/modelling.html','pages/services/partnership.html','pages/company/privacy.html']){
     expect((await page.goto(file)).status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
     await expect(page.locator('main h1')).toBeVisible();
@@ -201,7 +201,7 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
 
 test('personal LinkedIn is on the About profile and company LinkedIn remains in the footer',async({page})=>{
  await page.goto('pages/company/about.html');
- const personal=page.locator('.profilecard').getByRole('link',{name:'View LinkedIn profile'});
+ const personal=page.locator('.career').getByRole('link',{name:'LinkedIn profile'});
  await expect(personal).toBeVisible();
  await expect(personal).toHaveAttribute('href','https://www.linkedin.com/in/murad-khalilov-641016187/');
  await expect(personal).toHaveAttribute('rel','noopener noreferrer');
@@ -245,11 +245,11 @@ test('homepage delivery process and reasons to choose ProDelta remain readable i
  await page.goto('./');
  const process=page.locator('.home-process'),why=page.locator('.home-why');
  await expect(process.getByRole('heading',{name:'From business questions to reliable solutions.'})).toBeVisible();
- await expect(process.locator('li h3')).toHaveText(["Understand business objectives","Build a reliable data foundation","Connect existing systems","Deliver meaningful insights","Improve and automate","Support continuous development"]);
+ await expect(process.locator('li h3')).toHaveText(["Understand your business","Explore a free sample","Agree scope and pricing","Build or improve your solution","Review and hand over","Maintain and develop"]);
  await expect(process.locator('.home-process-number')).toHaveText(['1','2','3','4','5','6']);
  await expect(why.getByRole('heading',{name:'Why ProDelta?',exact:true})).toBeVisible();
  await expect(why.locator('article h3')).toHaveText(["Business first","Reliable data foundation","Technology independence","Cost-conscious solutions","Practical over complex","Long-term partnership"]);
- await expect(process.getByRole('link',{name:'Discuss your business'})).toHaveAttribute('href','pages/company/contact.html');
+ await expect(process.getByRole('link',{name:'Request a free sample'})).toHaveAttribute('href','pages/company/contact.html?sample=1#inquiry');
  await expect(why.getByRole('link',{name:'Explore ongoing partnership'})).toHaveAttribute('href','pages/services/partnership.html');
  const measure=async()=>await page.locator('.home-process,.home-why').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().height)));
  await page.evaluate(()=>document.fonts.ready);

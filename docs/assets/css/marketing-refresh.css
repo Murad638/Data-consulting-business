@@ -197,6 +197,7 @@ html[data-theme="dark"] #main .home-process-number {
 }
 
 /* Shared, simple engagement and company sections. */
+#main .home-process .headrow { display: block; }
 #main .home-process .headrow h2 { max-width: none; }
 #main .home-process-list p { max-width: none; }
 #main .about-intro { text-align: center; }
@@ -205,6 +206,7 @@ html[data-theme="dark"] #main .home-process-number {
 #main .engagement-section .headrow { text-align: center; max-width: none; }
 #main .engagement-section .headrow p { margin-inline: auto; }
 #main .engagement-section .home-process-number { margin: 0 auto 16px; }
+#main .engagement-section .home-why-item p { max-width: 46ch; margin-inline: auto; }
 #main .engagement-note { max-width: 100ch; margin: 28px auto; text-align: center; }
 #main .engagement-note p { margin: 12px 0; line-height: 1.7; }
 #main .industry-section .headrow { max-width: none; }
