@@ -151,24 +151,24 @@ html,body{background-color:#fafbfe;color:#202338;min-height:100%}body{color-sche
 .hero-chart>div:nth-child(3n+2) i{background:linear-gradient(180deg,#94b6e1,#527caf)}
 
 
-/* Shared card palette: internal pages and approved homepage groups. */
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+1){--card-bg:#e0f0e8;--card-accent:#176b58;--card-border:#c8e3d7}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+2){--card-bg:#f9ead2;--card-accent:#92570f;--card-border:#efd9b5}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+3){--card-bg:#e1e8f8;--card-accent:#405ca6;--card-border:#d5ddf5}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+4){--card-bg:#f8e5e2;--card-accent:#a34f44;--card-border:#efcfcb}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+5){--card-bg:#dce7f7;--card-accent:#416b9f;--card-border:#cbd9ed}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+6){--card-bg:#e0f0fa;--card-accent:#246783;--card-border:#cbe3f1}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="consulting.html"]{--card-bg:#e0f0e8;--card-accent:#176b58;--card-border:#c8e3d7}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="engineering.html"]{--card-bg:#f9ead2;--card-accent:#92570f;--card-border:#efd9b5}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="intelligence.html"]{--card-bg:#e1e8f8;--card-accent:#405ca6;--card-border:#d5ddf5}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="automation.html"]{--card-bg:#f8e5e2;--card-accent:#a34f44;--card-border:#efcfcb}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="modelling.html"]{--card-bg:#dce7f7;--card-accent:#416b9f;--card-border:#cbd9ed}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="partnership.html"]{--card-bg:#e0f0fa;--card-accent:#246783;--card-border:#cbe3f1}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard){background:var(--card-bg,#fff);border-color:var(--card-border,var(--line))}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .ico{background:#ffffffb8;color:var(--card-accent,var(--violet))}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .link,:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .labnum,:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .problem-tag,:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .outcome{color:var(--card-accent,var(--ink))}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):is(a):hover{border-color:var(--card-accent);box-shadow:0 12px 28px #142d4014}
-:is(main:has(.pagehero) .servicegrid>.servicecard,.home-services .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .techchips span{background:#ffffffb8;border-color:var(--card-border);color:var(--card-accent)}
+/* Shared card palette: internal pages and data-control cards. */
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+1){--card-bg:#e0f0e8;--card-accent:#176b58;--card-border:#c8e3d7}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+2){--card-bg:#f9ead2;--card-accent:#92570f;--card-border:#efd9b5}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+3){--card-bg:#e1e8f8;--card-accent:#405ca6;--card-border:#d5ddf5}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+4){--card-bg:#f8e5e2;--card-accent:#a34f44;--card-border:#efcfcb}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+5){--card-bg:#dce7f7;--card-accent:#416b9f;--card-border:#cbd9ed}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):nth-child(6n+6){--card-bg:#e0f0fa;--card-accent:#246783;--card-border:#cbe3f1}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="consulting.html"]{--card-bg:#e0f0e8;--card-accent:#176b58;--card-border:#c8e3d7}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="engineering.html"]{--card-bg:#f9ead2;--card-accent:#92570f;--card-border:#efd9b5}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="intelligence.html"]{--card-bg:#e1e8f8;--card-accent:#405ca6;--card-border:#d5ddf5}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="automation.html"]{--card-bg:#f8e5e2;--card-accent:#a34f44;--card-border:#efcfcb}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="modelling.html"]{--card-bg:#dce7f7;--card-accent:#416b9f;--card-border:#cbd9ed}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard)[href$="partnership.html"]{--card-bg:#e0f0fa;--card-accent:#246783;--card-border:#cbe3f1}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard){background:var(--card-bg,#fff);border-color:var(--card-border,var(--line))}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .ico{background:#ffffffb8;color:var(--card-accent,var(--violet))}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .link,:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .labnum,:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .problem-tag,:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .outcome{color:var(--card-accent,var(--ink))}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard):is(a):hover{border-color:var(--card-accent);box-shadow:0 12px 28px #142d4014}
+:is(main:has(.pagehero) .servicegrid>.servicecard,#data-control .servicegrid>.servicecard) .techchips span{background:#ffffffb8;border-color:var(--card-border);color:var(--card-accent)}
 
 .integration-diagram{background:#fff}
 .integration-source:nth-child(3n+1){background:#e0f0e8}
