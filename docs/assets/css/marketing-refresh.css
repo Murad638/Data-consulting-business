@@ -4,16 +4,16 @@
 html[data-theme="light"] {
   --ink: #192b29;
   --muted: #52635f;
-  --violet: #326564;
-  --violet-dark: #244b4b;
+  --violet: #087f78;
+  --violet-dark: #065e59;
   --line: #dfe5df;
-  --paper: #f6f5f0;
+  --paper: #f5f8f9;
   --soft: #e9f2ee;
   --white: #fff;
   --mint: #137c66;
   --r: 16px;
   --shadow: 0 20px 50px -24px #203c383d;
-  --pd-sand: #f6f5f0;
+  --pd-cool: #f5f7fa;
   --pd-deep: #244b4b;
   --pd-accent: #b94d43;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
@@ -40,9 +40,13 @@ html[data-theme="light"] :is(a,button,input,textarea,select,summary):focus-visib
 
 /* Shared marketing scale, leaving large analytical workspaces unconstrained. */
 .site-header .navrow,
-main .hero > .wrap,
 main .strip > .wrap,
 main .pagehero > .wrap { width: min(1200px, calc(100% - 64px)); }
+/* Restore the requested wide homepage hero without widening other sections. */
+main .hero > .wrap { width: min(1680px, calc(100% - 96px)); }
+@media (max-width: 1200px) {
+  main .hero > .wrap { width: calc(100% - 64px); }
+}
 .site-header .navrow { min-height: 76px; }
 .site-header .nav { font-size: 15px; font-weight: 550; }
 .site-header .dropmenu { border-radius: 16px; }
@@ -64,29 +68,16 @@ main .hero-grid { gap: clamp(28px, 5vw, 64px); grid-template-columns: minmax(0, 
 main .hero .eyebrow { margin-bottom: 16px; font-size: 12px; letter-spacing: .09em; }
 main .hero .actions { margin-top: 24px; }
 main .hero .trust { margin-top: 22px; line-height: 1.45; gap: 8px 16px; font-size: 13px; }
-main .hero .hero-dashboard { border-radius: 22px; }
-main .hero .visual-caption { font-size: 12px; }
-main .hero .visual { isolation: isolate; }
-main .hero .visual::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  inset: -10px -8px 24px; border: 1px solid #afc8c0;
-  border-radius: 28px; transform: rotate(-1.5deg);
-}
-html[data-theme="light"] main .hero { background: var(--pd-sand); }
 html[data-theme="light"] main .hero h1 .accent { color: var(--violet); }
-html[data-theme="light"] main .hero .hero-dashboard { border-color: #dce5df; box-shadow: 0 22px 50px -27px #203c3855; }
-html[data-theme="dark"] main .hero .visual::before { border-color: #385950; }
 main .headrow h2,
 main .pagehero h1 { font-weight: 680; letter-spacing: -.035em; line-height: 1.16; }
 main .headrow h2 { font-size: clamp(26px, 3.2vw, 39px); }
 main .pagehero:not(.profilehero) h1 { font-size: clamp(32px, 4.2vw, 52px); }
 main .pagehero .lead { font-size: clamp(16px, 1.6vw, 18px); }
 main .headrow > p { line-height: 1.65; }
-html[data-theme="light"] main .pagehero { background: var(--pd-sand); }
-html[data-theme="light"] main :is(.section.tinted,.challenge-section,.engagement) { background: var(--pd-sand); border-color: #e7e9e4; }
 
 /* Framed trust strip: factual existing content, not borrowed client statistics. */
-html[data-theme="light"] main .strip { background: var(--pd-sand); border: 0; color: #fff; padding-bottom: 32px; }
+html[data-theme="light"] main .strip { background: var(--pd-cool); border: 0; color: #fff; padding-bottom: 32px; }
 html[data-theme="light"] main .stripgrid { background: var(--pd-deep); border-radius: 18px; padding: 24px 20px; }
 html[data-theme="light"] main .stripgrid > div { border-color: #567675; }
 html[data-theme="light"] main .stripgrid > div:first-child { padding-left: 12px; }
@@ -131,7 +122,6 @@ html[data-theme="light"] .home-services :is(main:has(.pagehero) .servicegrid > .
   main .pagehero > .wrap, main .home-services > .wrap { width: calc(100% - 32px); }
   main .hero { padding: 38px 0 28px; }
   main .hero h1 { font-size: clamp(30px, 8.5vw, 40px); }
-  main .hero .visual::before { inset: -6px -4px 24px; transform: none; }
   main .home-services .servicecard { min-height: 0; padding: 22px; }
   main .home-services .headrow { margin-bottom: 24px; }
 }
