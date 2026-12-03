@@ -26,7 +26,7 @@ function initPage(){
  });
  document.querySelectorAll('.static-help').forEach(button=>{const explanation=button.nextElementSibling;const set=open=>{explanation.hidden=!open;button.setAttribute('aria-expanded',String(open));};button.addEventListener('click',()=>set(explanation.hidden));button.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});document.addEventListener('pointerdown',e=>{if(!button.contains(e.target)&&!explanation.contains(e.target))set(false);});document.addEventListener('scroll',()=>{if(!explanation.hidden)set(false);},{capture:true,passive:true});});
  const form=document.querySelector('#inquiry');if(form){
- const map={consulting:'Data consulting',engineering:'Data engineering',intelligence:'Business intelligence',automation:'Reporting automation',modelling:'Data modelling',partnership:'Ongoing data partnership'};
+ const map={consulting:'Business Analytics & Intelligence',engineering:'Data Management & Architecture',intelligence:'Dashboards & Reporting',automation:'Data Engineering & Automation',modelling:'Advanced Analytics & AI',partnership:'Ongoing Data Partnership'};
  const params=new URLSearchParams(window.previewQuery||location.search);
  if(Object.hasOwn(map,params.get('topic')))form.elements.topic.value=map[params.get('topic')];
  const status=form.querySelector('.formstatus'),button=form.querySelector('button[type="submit"]');
@@ -71,7 +71,7 @@ function initMarketingMotion(){
   engineering:'Connect sales, accounting and CRM data into one reliable database.',
   intelligence:'See which sales channels are growing and which are falling behind.',
   automation:'Replace repetitive Monday spreadsheet work with a refreshed report.',
-  modelling:'Agree one definition of revenue and use it consistently across reports.',
+  modelling:'Explore whether historical sales data can support a useful demand forecast.',
   partnership:'Keep reports reliable and investigate new business questions as they arise.'
  };
  document.querySelectorAll('a.servicecard').forEach(card=>{
