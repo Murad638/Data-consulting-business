@@ -180,7 +180,7 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
     await expect(toggle).toHaveCSS('border-radius','50%');
     const size=await toggle.boundingBox();expect(Math.abs(size.width-size.height)).toBeLessThanOrEqual(1);
     await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
-    await expect(page.locator('footer')).toHaveCSS('background-color','rgb(36, 75, 75)');
+    await expect(page.locator('footer')).toHaveCSS('background-color',theme==='light'?'rgb(36, 75, 75)':'rgb(21, 45, 45)');
     await expect(page.locator('footer .footerlinks a').first()).toHaveCSS('color','rgb(208, 227, 223)');
     const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
     await expect(benefit).toHaveCSS('color',color);
@@ -197,4 +197,16 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
   await toggle.click();
   for(const link of await page.locator('.servicecard .link').all())await expect(link).toHaveCSS('color','rgb(8, 127, 120)');
   await expect(page.locator('footer').getByRole('link',{name:'LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
+});
+
+test('personal LinkedIn is on the About profile and company LinkedIn remains in the footer',async({page})=>{
+ await page.goto('pages/company/about.html');
+ const personal=page.locator('.profilecard').getByRole('link',{name:'View LinkedIn profile'});
+ await expect(personal).toBeVisible();
+ await expect(personal).toHaveAttribute('href','https://www.linkedin.com/in/murad-khalilov-641016187/');
+ await expect(personal).toHaveAttribute('rel','noopener noreferrer');
+ await expect(page.locator('footer').getByRole('link',{name:'ProDelta on LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
+ await expect(page.locator('footer a[href="https://www.linkedin.com/in/murad-khalilov-641016187/"]')).toHaveCount(0);
+ await page.goto('./');
+ await expect(page.locator('a[href="https://www.linkedin.com/in/murad-khalilov-641016187/"]')).toHaveCount(0);
 });

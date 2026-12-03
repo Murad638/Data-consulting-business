@@ -86,7 +86,7 @@ test('technology explorer supports click toggle, keyboard and dark mode',async({
  await airflow.press('Enter');await expect(detail).toBeHidden();await expect(airflow).toHaveAttribute('aria-pressed','false');await expect(track).toHaveCSS('animation-play-state','running');
  const r=section.getByRole('button',{name:'R',exact:true});await r.focus();await r.press('Enter');await expect(r).toHaveAttribute('aria-pressed','true');await expect(detail).toContainText('Analyse patterns and forecast');
  await expect(page.locator('footer')).toHaveCSS('background-color','rgb(36, 75, 75)');
- await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('footer')).toHaveCSS('background-color','rgb(36, 75, 75)');
+ await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('footer')).toHaveCSS('background-color','rgb(21, 45, 45)');
  await expect(detail).toBeVisible();await noOverflow(page);expect(errors).toEqual([]);
 });
 test('technology ribbon loops, toggles on click, and respects reduced motion',async({page})=>{
