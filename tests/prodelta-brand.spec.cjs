@@ -166,7 +166,10 @@ test('approved original styling and ProDelta brand voice',async({page})=>{
  });
 
 test('consistent circular theme toggle, green service links and LinkedIn across themes',async({page})=>{
+  // Compare identical static dashboard states rather than different animation frames.
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('./');
+  await page.evaluate(()=>document.fonts.ready);
   const root=page.locator('html'), toggle=page.locator('.theme-switch');
   const links=page.locator('.home-services .servicecard .link');
   const benefit=page.locator('.dp-benefit .link').first();

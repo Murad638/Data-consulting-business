@@ -9,8 +9,10 @@ main .button, .site-header .button {
 :root {
   --pd-trust-bg: #244b4b;
 }
-html[data-theme] .strip {
+/* Scope the trust strip to main so older grouped dark-theme selectors cannot override it. */
+html[data-theme] #main .strip {
   background: var(--pd-trust-bg);
+  border-color: #567675;
 }
 /* Use the same brand surface in the footer, in either theme. */
 html[data-theme] .footer {
