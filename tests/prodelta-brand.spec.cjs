@@ -143,7 +143,7 @@ test('default light even with dark system preference; dark calculator and animat
 test('approved original styling and ProDelta brand voice',async({page})=>{
   await page.goto('/Data-consulting-business/index.html');
   await expect(page.locator('.hero h1')).toHaveText('Dedicated data team, without the cost of hiring one.');
-  await expect(page.locator('.hero .eyebrow')).toHaveText('Independent data consulting · Estonia');
+  await expect(page.locator('.hero .eyebrow')).toHaveText('Data & Analytics Consulting · Estonia');
   await expect(page.locator('.hero .button').first()).toHaveCSS('border-radius','999px');
   await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
   await expect(page.locator('.hero-dashboard')).toHaveCSS('border-radius','16px');
@@ -155,3 +155,12 @@ test('approved original styling and ProDelta brand voice',async({page})=>{
   await expect(page.locator('main')).not.toContainText('Data expertise without building an entire department.');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
+
+ test('consultancy SEO positioning', async ({page})=>{
+ await page.goto('/Data-consulting-business/index.html');
+ await expect(page).toHaveTitle("ProDelta | Data Engineering, Analytics & Business Intelligence");
+ await expect(page.locator('meta[name="description"]')).toHaveAttribute('content',"Estonia-based boutique data consultancy providing expert data engineering, business intelligence and reporting automation. Flexible data partnerships without the cost of building an internal data team.");
+ const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+ expect(schema.description).toBe("Estonia-based boutique data consultancy providing expert data engineering, business intelligence and reporting automation. Flexible data partnerships without the cost of building an internal data team.");
+ await expect(page.locator('footer')).not.toContainText('Independent practice');
+ });
