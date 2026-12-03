@@ -28,8 +28,7 @@ test('shared service examples and integration motion markup',async({page})=>{
  await page.goto('pages/services/services.html');
  await expect(page.locator('.motion-example-card')).toHaveCount(6);
  await expect(page.locator('.motion-example-card').first()).toHaveAttribute('href',/consulting\.html$/);
- await page.goto('pages/solutions.html');
- await expect(page.locator('.motion-example-card')).toHaveCount(6);
+
 });
 test('integration flow stays active while visible without pause button',async({page})=>{
  await page.goto('./');

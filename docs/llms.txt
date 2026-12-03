@@ -11,13 +11,12 @@ ProDelta helps businesses understand profitability, connect existing data source
 - [Data Management & Architecture](https://prodelta.ee/pages/services/engineering): Connect and organize data from existing systems.
 - [Dashboards & Reporting](https://prodelta.ee/pages/services/intelligence): Dashboards and business performance reporting.
 - [Data Engineering & Automation](https://prodelta.ee/pages/services/automation): Reduce repetitive reporting work.
-- [Advanced Analytics & AI](https://prodelta.ee/pages/services/modelling): Assess forecasting, statistical modelling and practical machine learning opportunities.
+- [Data Modelling & Quality](https://prodelta.ee/pages/services/modelling): Build consistent business rules, reusable data models and quality checks.
 - [Ongoing Data Partnership](https://prodelta.ee/pages/services/partnership): Continued analytics and reporting support.
 
 ## Explore and contact
 
 - [Home](https://prodelta.ee/): ProDelta's approach and business benefits.
-- [Solutions](https://prodelta.ee/pages/solutions): Practical business analytics use cases.
 - [Analytics Lab](https://prodelta.ee/pages/analytics/work): Interactive synthetic-data demonstrations.
 - [About](https://prodelta.ee/pages/company/about): Background and approach.
 - [Contact](https://prodelta.ee/pages/company/contact): Request a consultation.

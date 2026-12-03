@@ -106,7 +106,7 @@ html[data-theme] .stripgrid > div { border-color: #567675; }
   background: var(--white);
 }
 #main .home-process .headrow {
-  max-width: 860px;
+  max-width: none;
 }
 #main .home-process .headrow p,
 #main .home-why .headrow p {
@@ -121,7 +121,7 @@ html[data-theme] .stripgrid > div { border-color: #567675; }
   margin: 0;
   display: grid;
   gap: clamp(20px, 2.3vw, 32px);
-  max-width: 1020px;
+  max-width: none;
 }
 #main .home-process-list > li {
   display: grid;
@@ -135,14 +135,14 @@ html[data-theme] .stripgrid > div { border-color: #567675; }
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: #fff;
-  background: #244b4b;
+  color: #087f78;
+  background: #e2f1ed;
   font-weight: 700;
 }
 html[data-theme="dark"] #main .home-process-number {
-  color: #eaf6f3;
-  background: #244b4b;
-  border: 1px solid #567675;
+  color: #9de0d4;
+  background: #28443e;
+  border: 1px solid #486b62;
 }
 #main .home-process-list h3,
 #main .home-why-item h3 {
@@ -195,3 +195,20 @@ html[data-theme="dark"] #main .home-process-number {
   #main .home-process-list > li { grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
   #main .home-process-number { width: 36px; height: 36px; }
 }
+
+/* Shared, simple engagement and company sections. */
+#main .home-process .headrow { display: block; }
+#main .home-process .headrow h2 { max-width: none; }
+#main .home-process-list p { max-width: none; }
+#main .about-intro { text-align: center; }
+#main .about-intro p { max-width: 100ch; margin: 18px auto; line-height: 1.8; }
+#main .about-intro .actions, #main .engagement-section .actions { justify-content: center; }
+#main .engagement-section .headrow { text-align: center; max-width: none; }
+#main .engagement-section .headrow p { margin-inline: auto; }
+#main .engagement-section .home-process-number { margin: 0 auto 16px; }
+#main .engagement-section .home-why-item p { max-width: 46ch; margin-inline: auto; }
+#main .engagement-note { max-width: 100ch; margin: 28px auto; text-align: center; }
+#main .engagement-note p { margin: 12px 0; line-height: 1.7; }
+#main .industry-section .headrow { max-width: none; }
+#main .industry-section .detailgrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media(max-width:680px){#main .industry-section .detailgrid { grid-template-columns: minmax(0,1fr); }}
