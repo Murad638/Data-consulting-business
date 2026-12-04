@@ -32,3 +32,32 @@ test('essential: homepage process and benefits share one responsive section',asy
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
  }
 });
+
+test('essential: homepage about introduction aligns with the content grid in both themes',async({page})=>{
+ await open(page,'index.html');
+ const section=page.locator('section.home-about');
+ await expect(section.getByRole('heading',{name:'About ProDelta',exact:true})).toBeVisible();
+ await expect(section.getByRole('link',{name:'Learn about ProDelta'})).toHaveAttribute('href','pages/company/about.html');
+ await expect(section.locator('.home-about-copy p')).toHaveCount(4);
+ await expect(section.locator('.home-about-motto')).toHaveText('Together, we make a positive difference.');
+ for(const theme of ['light','dark']){
+  await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+  for(const width of [1440,768,390]){
+   await page.setViewportSize({width,height:844});
+   const grid=section.locator('.home-about-grid');
+   const columns=await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+   expect(columns).toBe(width>900?2:1);
+   await expect(section).toHaveCSS('text-align','left');
+   const alignment=await grid.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const previous=el.closest('section').previousElementSibling.querySelector('.wrap').getBoundingClientRect();
+    return {center:Math.abs(rect.left-(document.documentElement.clientWidth-rect.right)),left:Math.abs(rect.left-previous.left),right:Math.abs(rect.right-previous.right)};
+   });
+   expect(alignment.center).toBeLessThanOrEqual(2);
+   expect(alignment.left).toBeLessThanOrEqual(2);
+   expect(alignment.right).toBeLessThanOrEqual(2);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  }
+  if(theme==='light')await page.locator('.theme-switch').click();
+ }
+});

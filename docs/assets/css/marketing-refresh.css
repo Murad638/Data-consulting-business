@@ -261,3 +261,55 @@ html[data-theme="dark"] #main .home-process-number {
 @media (max-width: 600px) {
   #main .home-approach .home-why-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Homepage only: an editorial company introduction aligned with the shared content grid. */
+#main .home-about {
+  text-align: left;
+}
+#main .home-about > .home-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+  margin-inline: auto;
+}
+#main .home-about-grid > div { min-width: 0; }
+#main .home-about-heading h2 {
+  margin: 0;
+  max-width: none;
+  text-wrap: balance;
+}
+#main .home-about p {
+  max-width: none;
+  margin: 0;
+  line-height: 1.75;
+}
+#main .home-about-heading .home-about-motto {
+  color: var(--violet);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 650;
+  line-height: 1.4;
+  margin: 20px 0 28px;
+  max-width: 24ch;
+}
+#main .home-about-copy {
+  display: grid;
+  gap: 18px;
+}
+#main .home-about-copy .home-about-lead {
+  color: var(--ink);
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 600;
+  line-height: 1.6;
+}
+#main .home-about-copy p { overflow-wrap: break-word; }
+@media (max-width: 900px) {
+  #main .home-about > .home-about-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  #main .home-about-heading .home-about-motto {
+    max-width: none;
+    margin: 14px 0 20px;
+  }
+}
