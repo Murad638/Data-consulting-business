@@ -61,3 +61,39 @@ test('essential: homepage about introduction aligns with the content grid in bot
   if(theme==='light')await page.locator('.theme-switch').click();
  }
 });
+
+test('essential: dedicated About introduction aligns with the content grid in both themes',async({page})=>{
+ await open(page,'pages/company/about.html');
+ const section=page.locator('section.page-about');
+ await expect(section.getByRole('heading',{name:'About ProDelta',level:1,exact:true})).toBeVisible();
+ await expect(section.locator('.home-about-copy p')).toHaveCount(4);
+ await expect(section.locator('.home-about-motto')).toHaveText('Together, we make a positive difference.');
+ await expect(section.getByRole('link',{name:'Request a free sample'})).toHaveAttribute('href','contact.html?sample=1#inquiry');
+ await expect(section.getByRole('link',{name:'Explore the Analytics Lab'})).toHaveAttribute('href','../analytics/work.html');
+ await expect(page.getByRole('heading',{name:'Experience behind ProDelta'})).toBeVisible();
+ await expect(page.locator('.credentialcard')).toBeVisible();
+ for(const theme of ['light','dark']){
+  await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+  for(const width of [1440,768,390]){
+   await page.setViewportSize({width,height:844});
+   const grid=section.locator('.home-about-grid');
+   expect(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(width>900?2:1);
+   await expect(section).toHaveCSS('text-align','left');
+   await expect(section.locator('.actions')).toHaveCSS('justify-content','flex-start');
+   const alignment=await grid.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const next=el.closest('section').nextElementSibling.querySelector('.wrap').getBoundingClientRect();
+    const heading=el.querySelector('.home-about-heading').getBoundingClientRect();
+    const copy=el.querySelector('.home-about-copy').getBoundingClientRect();
+    return {center:Math.abs(rect.left-(document.documentElement.clientWidth-rect.right)),left:Math.abs(rect.left-next.left),right:Math.abs(rect.right-next.right),top:Math.abs(heading.top-copy.top),stacked:copy.top>=heading.bottom-2};
+   });
+   expect(alignment.center).toBeLessThanOrEqual(2);
+   expect(alignment.left).toBeLessThanOrEqual(2);
+   expect(alignment.right).toBeLessThanOrEqual(2);
+   if(width>900)expect(alignment.top).toBeLessThanOrEqual(2);
+   else expect(alignment.stacked).toBe(true);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  }
+  if(theme==='light')await page.locator('.theme-switch').click();
+ }
+});

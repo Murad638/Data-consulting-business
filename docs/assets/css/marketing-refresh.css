@@ -262,11 +262,11 @@ html[data-theme="dark"] #main .home-process-number {
   #main .home-approach .home-why-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Homepage only: an editorial company introduction aligned with the shared content grid. */
-#main .home-about {
+/* Shared editorial introduction for homepage and dedicated About page. */
+#main :is(.home-about, .page-about) {
   text-align: left;
 }
-#main .home-about > .home-about-grid {
+#main :is(.home-about, .page-about) > .home-about-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   gap: clamp(32px, 5vw, 80px);
@@ -274,12 +274,12 @@ html[data-theme="dark"] #main .home-process-number {
   margin-inline: auto;
 }
 #main .home-about-grid > div { min-width: 0; }
-#main .home-about-heading h2 {
+#main .home-about-heading :is(h1, h2) {
   margin: 0;
   max-width: none;
   text-wrap: balance;
 }
-#main .home-about p {
+#main :is(.home-about, .page-about) p {
   max-width: none;
   margin: 0;
   line-height: 1.75;
@@ -304,7 +304,7 @@ html[data-theme="dark"] #main .home-process-number {
 }
 #main .home-about-copy p { overflow-wrap: break-word; }
 @media (max-width: 900px) {
-  #main .home-about > .home-about-grid {
+  #main :is(.home-about, .page-about) > .home-about-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
@@ -313,3 +313,8 @@ html[data-theme="dark"] #main .home-process-number {
     margin: 14px 0 20px;
   }
 }
+
+/* Dedicated About page: breadcrumb above the two columns. */
+#main .page-about > .home-about-grid { row-gap: 24px; }
+#main .page-about .breadcrumb { grid-column: 1 / -1; margin: 0; }
+#main .page-about .actions { justify-content: flex-start; margin-top: 0; flex-wrap: wrap; }
