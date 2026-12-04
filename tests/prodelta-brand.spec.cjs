@@ -245,12 +245,12 @@ test('homepage delivery process and reasons to choose ProDelta remain readable i
  await page.goto('./');
  const process=page.locator('.home-process'),why=page.locator('.home-why');
  await expect(process.getByRole('heading',{name:'From business questions to reliable solutions.'})).toBeVisible();
- await expect(process.locator('li h3')).toHaveText(["Understand your business","Explore a free sample","Agree scope and pricing","Build or improve your solution","Review and hand over","Maintain and develop"]);
+ await expect(process.locator('li h4')).toHaveText(["Understand your business","Explore a free sample","Agree scope and pricing","Build or improve your solution","Review and hand over","Maintain and develop"]);
  await expect(process.locator('.home-process-number')).toHaveText(['1','2','3','4','5','6']);
  await expect(why.getByRole('heading',{name:'Why ProDelta?',exact:true})).toBeVisible();
- await expect(why.locator('article h3')).toHaveText(["Business first","Reliable data foundation","Technology independence","Cost-conscious solutions","Practical over complex","Long-term partnership"]);
+ await expect(why.locator('article h4')).toHaveText(["Business first","Reliable data foundation","Technology independence","Cost-conscious solutions","Practical over complex","Long-term partnership"]);
  await expect(process.getByRole('link',{name:'Request a free sample'})).toHaveAttribute('href','pages/company/contact.html?sample=1#inquiry');
- await expect(why.getByRole('link',{name:'Explore ongoing partnership'})).toHaveAttribute('href','pages/services/partnership.html');
+ await expect(process.getByRole('link',{name:'Explore ongoing partnership'})).toHaveAttribute('href','pages/services/partnership.html');
  const measure=async()=>await page.locator('.home-process,.home-why').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().height)));
  await page.evaluate(()=>document.fonts.ready);
  const light=await measure();
@@ -261,7 +261,11 @@ test('homepage delivery process and reasons to choose ProDelta remain readable i
   for(const icon of await why.locator('.home-why-icon').all())await expect(icon).toHaveCSS('color',color);
   const width=await page.evaluate(()=>innerWidth);
   const columns=await why.locator('.home-why-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(columns).toBe(width<=600?1:width<=900?2:3);
+  expect(columns).toBe(width<=600?1:2);
+  const approachColumns=await process.locator('.home-approach-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(approachColumns).toBe(width<=900?1:2);
+  await expect(process.locator('.home-why')).toHaveCount(1);
+  await expect(page.locator('section.home-why')).toHaveCount(0);
   const current=await measure();
   for(let i=0;i<light.length;i++)expect(Math.abs(light[i]-current[i])).toBeLessThanOrEqual(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
