@@ -212,3 +212,52 @@ html[data-theme="dark"] #main .home-process-number {
 #main .industry-section .headrow { max-width: none; }
 #main .industry-section .detailgrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 @media(max-width:680px){#main .industry-section .detailgrid { grid-template-columns: minmax(0,1fr); }}
+
+/* Homepage only: combine delivery and value proposition in one responsive section. */
+#main .home-approach .headrow {
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+#main .home-approach-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+#main .home-approach-grid > div { min-width: 0; }
+#main .home-approach-subtitle {
+  font-size: clamp(22px, 2vw, 28px);
+  line-height: 1.3;
+  margin: 0 0 20px;
+}
+#main .home-approach .home-process-list { gap: clamp(16px, 1.6vw, 24px); }
+#main .home-approach .home-why { background: transparent; }
+#main .home-approach-intro {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: -8px 0 22px;
+}
+#main .home-approach .home-why-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+#main .home-approach .home-why-item { text-align: left; padding: 0; }
+#main .home-approach .home-why-icon {
+  width: 36px;
+  height: 36px;
+  margin: 0 0 8px;
+}
+#main .home-approach .home-why-icon svg { width: 30px; height: 30px; }
+#main .home-approach .home-why-item p { max-width: none; margin: 0; }
+#main .home-approach :is(.home-process-list, .home-why-item) h4 {
+  font-size: clamp(18px, 1.5vw, 22px);
+  line-height: 1.35;
+  margin: 0 0 6px;
+}
+#main .home-approach > .wrap > .actions { flex-wrap: wrap; }
+@media (max-width: 900px) {
+  #main .home-approach-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  #main .home-approach .home-why-grid { grid-template-columns: minmax(0, 1fr); }
+}
