@@ -142,7 +142,7 @@ test('default light even with dark system preference; dark calculator and animat
 
 test('approved original styling and ProDelta brand voice',async({page})=>{
   await page.goto('/Data-consulting-business/index.html');
-  await expect(page.locator('.hero h1')).toHaveText('Your own data analyst, without the cost of hiring one.');
+  await expect(page.locator('.hero h1')).toHaveText('Dedicated data team, without the cost of hiring one.');
   await expect(page.locator('.hero .eyebrow')).toHaveText('Data & Analytics Consulting · Estonia');
   await expect(page.locator('.hero .button').first()).toHaveCSS('border-radius','999px');
   await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
