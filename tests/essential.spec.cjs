@@ -7,7 +7,11 @@ test('essential: pages and local links',async({page})=>{
  for(const path of paths){await open(page,path);for(const url of await page.locator('a[href],link[href],script[src]').evaluateAll(ns=>ns.map(n=>n.href||n.src).filter(u=>u&&u.startsWith(location.origin+'/Data-consulting-business/')).map(u=>u.split('#')[0])))links.add(url);}
  await Promise.all([...links].map(async url=>expect((await page.request.get(url)).status(),url).toBe(200)));
 });
-test('essential: navigation',async({page})=>{await open(page,'index.html');await page.locator('.drop summary').click();await expect(page.locator('.dropmenu a').first()).toBeVisible();await page.locator('.dropmenu a').first().click();await expect(page).toHaveURL(/services\.html$/);});
+test('essential: navigation',async({page})=>{
+ await open(page,'index.html');
+ const toggle=page.locator('.navtoggle');
+ if(await toggle.isVisible())await toggle.click();
+ await page.locator('.drop summary').click();await expect(page.locator('.dropmenu a').first()).toBeVisible();await page.locator('.dropmenu a').first().click();await expect(page).toHaveURL(/services\.html$/);});
 test('essential: mobile layout',async({page})=>{await page.setViewportSize({width:390,height:844});for(const path of ['index.html','pages/services/services.html','pages/company/contact.html','pages/analytics/work.html']){await open(page,path);expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);}});
 test('essential: theme switch',async({page})=>{await open(page,'index.html');await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','light');});
 test('essential: contact form (mocked)',async({page})=>{await open(page,'pages/company/contact.html');const form=page.locator('#inquiry');expect(await form.evaluate(f=>f.checkValidity())).toBe(false);await form.locator('[name=email]').fill('test@example.com');await form.locator('[name=question]').fill('Test inquiry');await page.route('https://formspree.io/f/mqpqoolj',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"ok":true}'}));await form.locator('button[type=submit]').click();await expect(form.locator('[name=email]')).toHaveValue('');});
@@ -79,7 +83,9 @@ test('essential: dedicated About introduction aligns with the content grid in bo
    const grid=section.locator('.home-about-grid');
    expect(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(width>900?2:1);
    await expect(section).toHaveCSS('text-align','left');
-   await expect(section.locator('.actions')).toHaveCSS('justify-content','flex-start');
+   const actionOffset=await section.locator('.actions').evaluate(row=>
+    Math.abs(row.firstElementChild.getBoundingClientRect().left-row.getBoundingClientRect().left));
+   expect(actionOffset).toBeLessThanOrEqual(2);
    const alignment=await grid.evaluate(el=>{
     const rect=el.getBoundingClientRect();
     const next=el.closest('section').nextElementSibling.querySelector('.wrap').getBoundingClientRect();
