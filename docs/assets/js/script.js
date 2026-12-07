@@ -4,9 +4,36 @@ const pageName=path=>path.split(/[?#]/)[0].replace(/\/+$/,'').split('/').pop()?.
 function initPage(){
  const nav=document.querySelector('.nav'),toggle=document.querySelector('.navtoggle');
  if(toggle){toggle.onclick=()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));};}
- document.querySelectorAll('.drop').forEach(d=>{d.open=false;}); if(nav){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}
+ document.querySelectorAll('.drop').forEach(drop => {
+  drop.open = false;
+  let hoverOpened = false;
+  drop.onpointerenter = event => {
+   if (event.pointerType === 'mouse' && !toggle.offsetWidth && !drop.open) {
+    drop.open = true;
+    hoverOpened = true;
+   }
+  };
+  drop.querySelector('summary').onclick = event => {
+   if (event.detail && hoverOpened && drop.open) event.preventDefault();
+   hoverOpened = false;
+  };
+  drop.onpointerleave = () => {
+   if (hoverOpened && !drop.querySelector('.dropmenu :focus')) drop.open = false;
+   hoverOpened = false;
+  };
+ });
+ if(nav){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}
  const file=pageName(window.previewRoute||location.pathname);
- document.querySelectorAll('.nav a').forEach(a=>{if(pageName(new URL(a.href,location.href).pathname)===file)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ function syncNav(){
+  document.querySelectorAll('.nav a').forEach(a=>{
+   const url=new URL(a.href,location.href);
+   const current=pageName(url.pathname)===file && (!url.hash || url.hash===location.hash);
+   if(current)a.setAttribute('aria-current',url.hash?'location':'page');
+   else a.removeAttribute('aria-current');
+  });
+ }
+ syncNav();
+ window.onhashchange=syncNav;
  if(typeof initLabs==='function')initLabs();
  document.querySelectorAll('[data-simulator]').forEach(root=>{
  const ranges=[...root.querySelectorAll('input')],get=id=>root.querySelector('#'+id);
@@ -26,7 +53,17 @@ function initPage(){
  });
  document.querySelectorAll('.static-help').forEach(button=>{const explanation=button.nextElementSibling;const set=open=>{explanation.hidden=!open;button.setAttribute('aria-expanded',String(open));};button.addEventListener('click',()=>set(explanation.hidden));button.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});document.addEventListener('pointerdown',e=>{if(!button.contains(e.target)&&!explanation.contains(e.target))set(false);});document.addEventListener('scroll',()=>{if(!explanation.hidden)set(false);},{capture:true,passive:true});});
  const form=document.querySelector('#inquiry');if(form){
- const map={consulting:'Business Analytics & Intelligence',engineering:'Data Management & Architecture',intelligence:'Dashboards & Reporting',automation:'Data Engineering & Automation',modelling:'Data Modelling & Quality',partnership:'Ongoing Data Partnership'};
+ const map={
+  'dashboards-analysis':'Dashboards & Analysis',
+  'calculators-simulators':'Calculators & Simulators',
+  'data-integration':'Data Integration & Automation',
+  consulting:'Dashboards & Analysis',
+  intelligence:'Dashboards & Analysis',
+  engineering:'Data Integration & Automation',
+  automation:'Data Integration & Automation',
+  modelling:'Data Integration & Automation',
+  partnership:'Ongoing Data Partnership'
+ };
  const params=new URLSearchParams(window.previewQuery||location.search);
  if(Object.hasOwn(map,params.get('topic')))form.elements.topic.value=map[params.get('topic')];
  const status=form.querySelector('.formstatus'),button=form.querySelector('button[type="submit"]');

@@ -23,11 +23,11 @@ test('reduced motion keeps hero static',async({page})=>{
 });
 test('shared service examples and integration motion markup',async({page})=>{
  await page.goto('./');
- await expect(page.locator('.home-services .motion-example-card')).toHaveCount(6);
+ await expect(page.locator('.home-services .offer-card')).toHaveCount(4);
  await expect(page.locator('.integration-diagram .motion-flow-dot')).toHaveCount(3);
  await page.goto('pages/services/services.html');
- await expect(page.locator('.motion-example-card')).toHaveCount(6);
- await expect(page.locator('.motion-example-card').first()).toHaveAttribute('href',/consulting\.html$/);
+ await expect(page.locator('.offer-detail')).toHaveCount(4);
+ await expect(page.locator('.offer-detail .link').first()).toHaveAttribute('href',/consulting\.html$/);
 
 });
 test('integration flow stays active while visible without pause button',async({page})=>{
@@ -72,14 +72,36 @@ test('touch previews replay on return to view and sample CTA is not floating',as
  }
  await expect(page.locator('.dp-mobile-contact')).toHaveCount(0);
  await expect(page.locator('.cta a.button')).toHaveAttribute('href',/sample=1/);
- const card=page.locator('.home-services .motion-example-card').first();
+ const card=page.locator('.home-services .offer-card').first();
  await card.scrollIntoViewIfNeeded();
- await expect(card.locator('.motion-card-description')).toHaveCSS('opacity','1');
- await expect(card.locator('.motion-example')).toHaveCSS('opacity','1');
+ await expect(card.locator('.offer-explanation p').first()).toBeVisible();
+ await expect(card.locator('.offer-example')).toBeVisible();
+ await expect(card.locator(':scope > ul > li').first()).toBeVisible();
  await page.goto('pages/services/services.html');
  await expect(page.locator('.dp-mobile-contact')).toHaveCount(0);
  await page.goto('pages/analytics/work.html');
  const tile=page.locator('.dp-demo-tile').first();
  await tile.scrollIntoViewIfNeeded();
  await expect(tile).toHaveClass(/dp-preview-visible/);
+});
+
+test('homepage service cards lift and settle like the challenge cards', async ({page}) => {
+ await page.goto('./');
+ test.skip(!await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches), 'Mouse interaction');
+ const reference = page.locator('.challenge-section .servicecard').first();
+ await reference.hover();
+ await expect(reference).toHaveCSS('translate', '0px -3px');
+ const shadow = await reference.evaluate(el => getComputedStyle(el).boxShadow);
+ for (const card of await page.locator('.offer-card').all()) {
+  await card.hover();
+  await expect(card).toHaveCSS('translate', '0px -3px');
+  await expect(card).toHaveCSS('box-shadow', shadow);
+  await expect(card.locator('.offer-example')).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(card).toHaveCSS('translate', 'none');
+  await expect(card).toHaveCSS('box-shadow', 'none');
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.locator('.offer-card').first().hover();
+ await expect(page.locator('.offer-card').first()).toHaveCSS('translate', 'none');
 });

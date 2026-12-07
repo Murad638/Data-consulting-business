@@ -271,14 +271,14 @@ main:has(.pagehero) .partnerlist>div:nth-child(4n+4) svg{color:#416b9f}
 .hero-dashboard-controls .hero-dashboard-pause{grid-column:1/-1;margin:0;justify-self:end}
 .hero-dashboard .hero-kpis small{overflow-wrap:anywhere}
 .hero-dashboard .hero-kpis strong{font-size:clamp(15px,1.9vw,26px);overflow-wrap:anywhere}
-:where(main) :is(.servicecard,.step,.feature,.sidebox,.profilecard,.credentialcard,.partnerlist>div,.integration-source,.integration-output,.integration-storage,.labmetric,.calc-grid>div){transition:translate .22s ease,box-shadow .22s ease,border-color .22s ease}
+:where(main) :is(.servicecard,.offer-card,.step,.feature,.sidebox,.profilecard,.credentialcard,.partnerlist>div,.integration-source,.integration-output,.integration-storage,.labmetric,.calc-grid>div){transition:translate .22s ease,box-shadow .22s ease,border-color .22s ease}
 @media(hover:hover) and (pointer:fine){
  :where(main) :is(.step,.feature,.sidebox,.profilecard,.credentialcard,.partnerlist>div,.integration-source,.integration-output,.integration-storage,.labmetric,.calc-grid>div):hover{translate:0 -3px;box-shadow:0 8px 22px #142d401c;border-color:#87b9b1}
- main .servicecard:hover{translate:0 -3px;box-shadow:0 10px 24px #142d401c}
+ main .servicecard:hover, main .offer-card:is(:hover,:focus-within){translate:0 -3px;box-shadow:0 10px 24px #142d401c}
 }
 @media(prefers-reduced-motion:reduce){
  .integration-diagram .motion-flow-track,.integration-diagram .motion-flow-stage,.integration-diagram .motion-flow-dot{animation:none!important}
- :where(main) :is(.servicecard,.step,.feature,.sidebox,.profilecard,.credentialcard,.partnerlist>div,.integration-source,.integration-output,.integration-storage,.labmetric,.calc-grid>div){transition:none!important;translate:none!important}
+ :where(main) :is(.servicecard,.offer-card,.step,.feature,.sidebox,.profilecard,.credentialcard,.partnerlist>div,.integration-source,.integration-output,.integration-storage,.labmetric,.calc-grid>div){transition:none!important;translate:none!important}
 }
 
 

@@ -55,7 +55,7 @@ test('dark theme all pages, local links and analytics tooltip interaction',async
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('./');
   await page.getByRole('button',{name:'Switch to dark theme'}).click();
-  for(const file of ['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/services/consulting.html','pages/services/engineering.html','pages/services/intelligence.html','pages/services/automation.html','pages/services/modelling.html','pages/services/partnership.html','pages/company/privacy.html']){
+  for(const file of ['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/services/consulting.html','pages/services/engineering.html','pages/services/intelligence.html','pages/services/automation.html','pages/services/modelling.html','pages/company/privacy.html']){
     expect((await page.goto(file)).status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
     await expect(page.locator('main h1')).toBeVisible();
@@ -171,7 +171,7 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
   await page.goto('./');
   await page.evaluate(()=>document.fonts.ready);
   const root=page.locator('html'), toggle=page.locator('.theme-switch');
-  const links=page.locator('.home-services .servicecard .link');
+  const links=page.locator('.home-services .offer-card .link');
   const benefit=page.locator('.dp-benefit .link').first();
   const geometry=async()=>await page.locator('.hero,.home-services,.strip').evaluateAll(nodes=>nodes.map(el=>({width:Math.round(el.getBoundingClientRect().width),height:Math.round(el.getBoundingClientRect().height)})));
   const light=await geometry();
@@ -184,7 +184,7 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
     await expect(page.locator('footer .footerlinks a').first()).toHaveCSS('color','rgb(208, 227, 223)');
     const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
     await expect(benefit).toHaveCSS('color',color);
-    await expect(links).toHaveCount(6);
+    await expect(links).toHaveCount(4);
     for(const link of await links.all())await expect(link).toHaveCSS('color',color);
     await expect(page.locator('footer').getByRole('link',{name:'LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
     const current=await geometry();
@@ -193,9 +193,9 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
     if(theme==='light')await toggle.click();
   }
   await page.goto('pages/services/services.html');
-  for(const link of await page.locator('.servicecard .link').all())await expect(link).toHaveCSS('color','rgb(92, 201, 184)');
+  for(const link of await page.locator('.offer-detail .link').all())await expect(link).toHaveCSS('color','rgb(92, 201, 184)');
   await toggle.click();
-  for(const link of await page.locator('.servicecard .link').all())await expect(link).toHaveCSS('color','rgb(8, 127, 120)');
+  for(const link of await page.locator('.offer-detail .link').all())await expect(link).toHaveCSS('color','rgb(8, 127, 120)');
   await expect(page.locator('footer').getByRole('link',{name:'LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
 });
 
@@ -211,33 +211,32 @@ test('personal LinkedIn is on the About profile and company LinkedIn remains in 
  await expect(page.locator('a[href="https://www.linkedin.com/in/murad-khalilov-641016187/"]')).toHaveCount(0);
 });
 
-test('homepage services use the approved open layout and business-focused categories',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});
+test('service cards link to four examples each and the pricing calculator updates', async ({page}) => {
  await page.goto('./');
- const section=page.locator('.home-services');
- const cards=section.locator('.servicecard');
- await expect(section.getByRole('heading',{name:'Our services',exact:true})).toBeVisible();
- await expect(cards).toHaveCount(6);
- await expect(cards.locator('h3')).toHaveText(["Business Analytics & Intelligence","Data Management & Architecture","Dashboards & Reporting","Data Engineering & Automation","Data Modelling & Quality","Ongoing Data Partnership"]);
- const expectedLinks=["pages/services/consulting.html","pages/services/engineering.html","pages/services/intelligence.html","pages/services/automation.html","pages/services/modelling.html","pages/services/partnership.html"];
- for(const theme of ['light','dark']){
-  await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
-  const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
-  for(let i=0;i<6;i++){
-   const card=cards.nth(i);
-   await expect(card).toHaveAttribute('href',expectedLinks[i]);
-   await expect(card).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
-   await expect(card).toHaveCSS('border-top-width','0px');
-   await expect(card.locator('.ico')).toHaveCSS('border-radius','50%');
-   await expect(card.locator('.ico')).toHaveCSS('color',color);
-   await expect(card.locator('.link')).toHaveCSS('color',color);
-  }
-  const width=await page.evaluate(()=>innerWidth);
-  const columns=await section.locator('.servicegrid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(columns).toBe(width<=600?1:width<=900?2:3);
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
-  if(theme==='light')await page.locator('.theme-switch').click();
+ const cards = page.locator('.offer-card');
+ await expect(cards.locator('h3')).toHaveText(['Dashboards & Analysis','Calculators & Simulators','Data Integration & Automation','Ongoing Data Partnership']);
+ const total = cards.locator('output');
+ await expect(total).toHaveText('€4,500.00');
+ await cards.getByLabel('Discount (%)').fill('20');
+ await expect(total).toHaveText('€4,000.00');
+ await cards.getByLabel('Quantity').fill('0');
+ await expect(total).toHaveText('—');
+ await cards.getByLabel('Quantity').fill('10');
+ await cards.getByRole('button',{name:'Calculate'}).click();
+ await expect(total).toHaveText('€800.00');
+ const examples = [];
+ for(const card of await cards.all()){
+  await expect(card.locator(':scope > ul > li')).toHaveCount(4);
+  examples.push(await card.locator(':scope > ul > li').allTextContents());
  }
+ for(let i=0;i<examples.length;i++){
+  await cards.nth(i).getByRole('link').click();
+  await expect(page.locator('.offer-detail:target dt')).toHaveText(examples[i]);
+  await page.goBack();
+ }
+ await cards.last().getByRole('link').click();
+ await page.getByRole('link',{name:/Discuss monthly support/}).click();
+ await expect(page.locator('[name=topic]')).toHaveValue('Ongoing Data Partnership');
 });
 
 test('homepage delivery process and reasons to choose ProDelta remain readable in both themes',async({page})=>{
@@ -250,7 +249,7 @@ test('homepage delivery process and reasons to choose ProDelta remain readable i
  await expect(why.getByRole('heading',{name:'Why ProDelta?',exact:true})).toBeVisible();
  await expect(why.locator('article h4')).toHaveText(["Business first","Reliable data foundation","Technology independence","Cost-conscious solutions","Practical over complex","Long-term partnership"]);
  await expect(process.getByRole('link',{name:'Request a free sample'})).toHaveAttribute('href','pages/company/contact.html?sample=1#inquiry');
- await expect(process.getByRole('link',{name:'Explore ongoing partnership'})).toHaveAttribute('href','pages/services/partnership.html');
+ await expect(process.getByRole('link',{name:'Explore ongoing partnership'})).toHaveAttribute('href','pages/services/services.html#ongoing-data-partnership');
  const measure=async()=>await page.locator('.home-process,.home-why').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().height)));
  await page.evaluate(()=>document.fonts.ready);
  const light=await measure();
