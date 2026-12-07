@@ -20,3 +20,7 @@
 .cash-flow th:first-child { text-align: left; }
 @media (max-width: 800px) { .cash-flow .cash-layout { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 520px) { .cash-kpis { grid-template-columns: minmax(0,1fr); } }
+.cash-flow [data-chart] { cursor: crosshair; }
+.cash-flow [data-inspect] { width: auto; display: inline-block; margin-inline-start: .5rem; }
+.cash-flow .month-detail { padding: .8rem 1rem; background: var(--soft); border-radius: 6px; font-variant-numeric: tabular-nums; }
+.cash-flow [data-marker] { pointer-events: none; }

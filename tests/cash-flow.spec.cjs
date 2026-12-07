@@ -40,3 +40,20 @@ test('compare payment timing in the twelve-month forecast', async ({page}) => {
   await page.setViewportSize({width:320,height:844});
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
+
+test('inspect the balance behind each point', async ({page, isMobile}) => {
+  await page.goto('pages/analytics/work.html#cash-flow');
+  const tool = page.locator('#cash-flow');
+  await tool.getByLabel('First month', {exact:true}).fill('2026-08');
+  await tool.getByLabel('Fixed costs per month').fill('60000');
+  const plot = tool.locator('[data-chart]');
+  await plot.scrollIntoViewIfNeeded();
+  const box = await plot.boundingBox();
+  const position = {x: box.width * .95, y: box.height / 2};
+  if (isMobile) await plot.tap({position});
+  else await plot.hover({position});
+  await expect(tool.locator('[data-detail]')).toContainText('Jul 2027');
+  await expect(tool.locator('[data-detail]')).toContainText('-€614,000');
+  await tool.getByLabel('Inspect month').selectOption('0');
+  await expect(tool.locator('[data-detail]')).toContainText('-€42,000');
+});
