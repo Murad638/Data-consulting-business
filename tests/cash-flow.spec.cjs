@@ -54,6 +54,8 @@ test('inspect the balance behind each point', async ({page, isMobile}) => {
   else await plot.hover({position});
   await expect(tool.locator('[data-detail]')).toContainText('Jul 2027');
   await expect(tool.locator('[data-detail]')).toContainText('-€614,000');
-  await tool.getByLabel('Inspect month').selectOption('0');
+  await plot.press('ArrowLeft');
+  await expect(plot).toHaveAttribute('aria-valuetext', /Jun 2027/);
+  await plot.press('Home');
   await expect(tool.locator('[data-detail]')).toContainText('-€42,000');
 });
