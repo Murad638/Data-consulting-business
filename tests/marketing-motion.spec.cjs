@@ -27,7 +27,7 @@ test('shared service examples and integration motion markup',async({page})=>{
  await expect(page.locator('.integration-diagram .motion-flow-dot')).toHaveCount(3);
  await page.goto('pages/services/services.html');
  await expect(page.locator('.offer-detail')).toHaveCount(4);
- await expect(page.locator('.offer-detail .link').first()).toHaveAttribute('href',/consulting\.html$/);
+ await expect(page.locator('.offer-detail .link').first()).toHaveAttribute('href',/demo=profit$/);
 
 });
 test('integration flow stays active while visible without pause button',async({page})=>{
@@ -48,8 +48,8 @@ test('sample offer, transformation, and relevant service demo links',async({page
  await expect(transform.locator('.dp-transform-dot')).toHaveCSS('animation-iteration-count','infinite');
  await expect(transform.locator('button')).toHaveCount(0);
  await expect(page.locator('.cta a.button')).toHaveAttribute('href',/sample=1/);
- await page.goto('pages/services/engineering.html');
- await expect(page.locator('.sidebox .dp-related-demo')).toHaveAttribute('href',/demo=reliability/);
+ await page.goto('pages/services/services.html#data-integration');
+ await expect(page.locator('#data-integration .offer-links a').first()).toHaveAttribute('href',/demo=efficiency/);
  await page.goto('pages/analytics/work.html');
  await expect(page.locator('.dp-demo-preview a')).toHaveCount(3);
  await page.goto('pages/company/contact.html?sample=1');

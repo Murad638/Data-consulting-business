@@ -55,7 +55,7 @@ test('dark theme all pages, local links and analytics tooltip interaction',async
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('./');
   await page.getByRole('button',{name:'Switch to dark theme'}).click();
-  for(const file of ['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/services/consulting.html','pages/services/engineering.html','pages/services/intelligence.html','pages/services/automation.html','pages/services/modelling.html','pages/company/privacy.html']){
+  for(const file of ['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html']){
     expect((await page.goto(file)).status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
     await expect(page.locator('main h1')).toBeVisible();
