@@ -84,3 +84,24 @@ test('touch previews replay on return to view and sample CTA is not floating',as
  await tile.scrollIntoViewIfNeeded();
  await expect(tile).toHaveClass(/dp-preview-visible/);
 });
+
+test('homepage service cards lift and settle like the challenge cards', async ({page}) => {
+ await page.goto('./');
+ test.skip(!await page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches), 'Mouse interaction');
+ const reference = page.locator('.challenge-section .servicecard').first();
+ await reference.hover();
+ await expect(reference).toHaveCSS('translate', '0px -3px');
+ const shadow = await reference.evaluate(el => getComputedStyle(el).boxShadow);
+ for (const card of await page.locator('.offer-card').all()) {
+  await card.hover();
+  await expect(card).toHaveCSS('translate', '0px -3px');
+  await expect(card).toHaveCSS('box-shadow', shadow);
+  await expect(card.locator('.offer-example')).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(card).toHaveCSS('translate', 'none');
+  await expect(card).toHaveCSS('box-shadow', 'none');
+ }
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.locator('.offer-card').first().hover();
+ await expect(page.locator('.offer-card').first()).toHaveCSS('translate', 'none');
+});

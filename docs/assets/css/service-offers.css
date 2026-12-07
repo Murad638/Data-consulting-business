@@ -63,19 +63,13 @@
   }
 }
 
-.offer-card:focus-within {
-  border-color: var(--violet);
-  box-shadow: 0 6px 20px rgb(8 127 120 / 15%);
-}
+.offer-card { border-top-width: 3px; }
 @media (hover: hover) and (pointer: fine) {
-  .offer-card:hover {
-    border-color: var(--violet);
-    box-shadow: 0 6px 20px rgb(8 127 120 / 15%);
+  .offer-card:is(:hover, :focus-within) {
+    border-color: #9accc4;
+    border-top-color: var(--violet);
   }
   .offer-card:hover > .link { text-decoration: underline; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .offer-card { transition: border-color 160ms ease, box-shadow 160ms ease; }
 }
 
 .offer-explanation { display: grid; align-content: start; }
