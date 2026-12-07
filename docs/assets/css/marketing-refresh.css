@@ -331,3 +331,8 @@ html[data-theme="dark"] #main .home-process-number {
     margin-inline: auto;
   }
 }
+
+@media (min-width: 901px) {
+  #main :is(.pd-demo-stories, .pd-tools, .dp-outcomes, #integrations, .home-approach, #calculator) .headrow > p,
+  #main .integration-caption { max-width: none; }
+}
