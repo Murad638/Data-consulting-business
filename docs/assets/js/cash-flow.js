@@ -7,14 +7,14 @@ const compact = new Intl.NumberFormat('en-GB', {notation: 'compact', maximumFrac
 const now = new Date();
 form.elements.start.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 let saved = null;
-const inspector = root.querySelector('[data-inspect]');
 let selected = 0;
 let currentRows = [];
 
 function inspectMonth(index) {
   selected = index;
-  inspector.selectedIndex = index;
   const row = currentRows[index];
+  chart.setAttribute('aria-valuenow', index + 1);
+  chart.setAttribute('aria-valuetext', row.label + ', closing balance ' + euro.format(row.closing));
   const marker = chart.querySelector('[data-marker]');
   marker.setAttribute('cx', 64 + 50 * index);
   marker.setAttribute('cy', chart.querySelectorAll('[data-point]')[index].getAttribute('cy'));
@@ -24,7 +24,12 @@ function inspectMonth(index) {
   show('[data-detail]', detail);
 }
 
-inspector.addEventListener('change', () => inspectMonth(inspector.selectedIndex));
+chart.addEventListener('keydown', event => {
+  const positions = {ArrowLeft: selected - 1, ArrowDown: selected - 1, ArrowRight: selected + 1, ArrowUp: selected + 1, Home: 0, End: 11};
+  if (!Object.hasOwn(positions, event.key) || !currentRows.length) return;
+  event.preventDefault();
+  inspectMonth(Math.max(0, Math.min(11, positions[event.key])));
+});
 function inspectPointer(event) {
   const matrix = chart.getScreenCTM();
   if (!matrix || !currentRows.length) return;
@@ -82,7 +87,6 @@ function draw(rows) {
   rows.forEach((row, i) => svgElement('circle', {'data-point': '', cx: x(i), cy: y(row.closing), r: 3, fill: 'var(--violet)'}));
   svgElement('circle', {'data-marker': '', r: 6, fill: 'var(--white)', stroke: 'var(--violet)', 'stroke-width': 3});
   currentRows = rows;
-  inspector.replaceChildren(...rows.map((row, i) => new Option(row.label, i)));
   inspectMonth(selected);
   for (const i of [0,3,6,9,11]) svgElement('text', {x: x(i), y: 218, 'text-anchor': 'middle'}, rows[i].label.slice(0,3));
 }
