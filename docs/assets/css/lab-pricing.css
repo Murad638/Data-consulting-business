@@ -1,26 +1,59 @@
-#pricing-calculator .offer-calc {
+#pricing-calculator .quote-intro {
+  max-width: none;
+  margin-top: .5rem;
+  font-size: 1.125rem;
+}
+.quote-tool {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(9rem, 1fr);
-  gap: 1.5rem;
-  max-width: 46rem;
-  margin-block: 1.25rem;
-  padding: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem;
+}
+.quote-panel {
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--white);
 }
-#pricing-calculator .offer-fields { display: grid; gap: .75rem; }
-#pricing-calculator input {
+.quote-panel h3 { margin: 0 0 .5rem; font-size: 1.5rem; }
+.quote-panel p { margin: 0; font-size: 1.0625rem; }
+.quote-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+.quote-fields label { font-size: 1rem; font-weight: 650; }
+.quote-fields input {
   display: block;
   width: 100%;
-  margin-top: .25rem;
-  padding: .5rem;
+  margin-top: .375rem;
+  padding: .75rem;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--paper);
   color: var(--ink);
+  font: inherit;
 }
-#pricing-calculator .offer-result { align-self: center; }
-#pricing-calculator output { display: block; font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
-#pricing-calculator button { margin-top: .75rem; padding: .65rem 1rem; border: 0; border-radius: 6px; background: #087c74; color: white; }
-@media (max-width: 500px) { #pricing-calculator .offer-calc { grid-template-columns: minmax(0, 1fr); } }
+.quote-results { background: var(--soft); }
+.quote-results dl { margin: 1rem 0; }
+.quote-results dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  padding-block: .55rem;
+  border-bottom: 1px solid var(--line);
+}
+.quote-results dd {
+  margin: 0;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.quote-results small { font-size: .9375rem; }
+@media (max-width: 800px) { .quote-tool { grid-template-columns: 1fr; } }
+@media (max-width: 500px) { .quote-fields { grid-template-columns: 1fr; } }
