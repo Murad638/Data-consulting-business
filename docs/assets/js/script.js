@@ -261,17 +261,9 @@ function initCustomerJourney(){
  const script=document.querySelector('script[src*="assets/js/script.js"]');
  if(!script)return;
  const base=new URL('../../',script.src);
- const contact=new URL('pages/company/contact.html',base),lab=new URL('pages/analytics/work.html',base);
+ const contact=new URL('pages/company/contact.html',base);
  const sampleUrl=new URL(contact);sampleUrl.searchParams.set('sample','1');sampleUrl.hash='inquiry';
  const file=pageName(window.previewRoute||location.pathname);
- const topics={consulting:['profit','Product profitability'],engineering:['reliability','Pipeline reliability'],intelligence:['sales','Sales overview'],automation:['efficiency','Pipeline efficiency'],modelling:['plan','Actual vs plan'],partnership:['reliability','Pipeline reliability']};
- const topic=file;
- const service=Object.hasOwn(topics,topic)?topics[topic]:null;
- if(service){
-  const side=document.querySelector('.sidebox');
-  if(side&&!side.querySelector('.dp-related-demo')){const a=document.createElement('a'),url=new URL(lab);url.searchParams.set('demo',service[0]);a.className='link dp-related-demo';a.href=url.href;a.textContent='Explore example: '+service[1]+' ↗';side.append(a);}
-  sampleUrl.searchParams.set('topic',topic);
- }
  document.querySelectorAll('main .cta').forEach(el=>{
   const h=el.querySelector('h2'),p=el.querySelector('p'),a=el.querySelector('a.button');
   if(!h||!p||!a)return;

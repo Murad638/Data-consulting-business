@@ -1,4 +1,4 @@
-const pricingForm = document.querySelector('.offer-card .offer-calc');
+const pricingForm = document.querySelector('.offer-calc');
 const currency = new Intl.NumberFormat('en-IE', {style: 'currency', currency: 'EUR'});
 const price = pricingForm.elements.namedItem('price');
 const discount = pricingForm.elements.namedItem('discount');

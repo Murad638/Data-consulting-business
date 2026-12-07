@@ -48,13 +48,20 @@
 .offer-detail dt { font-weight: 700; }
 .offer-detail dd { margin: 4px 0 0; color: var(--muted); }
 .offer-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-@media (max-width: 1000px) {
+@media (min-width: 1200px) {
+  #main .home-services > .wrap { width: calc(100% - 64px); max-width: 1550px; }
+  .offer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .offer-card { padding: 18px; }
+  .offer-card h3 { font-size: 25px; }
+  .offer-card .offer-result output { font-size: 18px; }
+}
+@media (max-width: 699px) {
   .offer-grid { grid-template-columns: minmax(0,1fr); max-width: 620px; margin-inline: auto; }
 }
 @media (max-width: 600px) {
   .offer-detail dl { grid-template-columns: 1fr; }
 }
-@media (min-width: 1001px) {
+@media (min-width: 700px) {
   .offer-card {
     display: grid;
     grid-template-rows: subgrid;
@@ -86,7 +93,7 @@
   .offer-explanation .offer-example { margin-top: 10px; }
 }
 .offer-detail { padding: clamp(20px,3vw,44px); }
-.offer-detail .offer-lead { max-width: 90ch; margin: 14px 0 24px; }
+.offer-detail .offer-lead { max-width: none; margin: 14px 0 24px; }
 .offer-body { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(16px,3vw,40px); align-items: start; }
 .offer-body h3 { font-size: 20px; margin: 0 0 14px; }
 .offer-body dl { margin: 0; }
@@ -102,3 +109,5 @@
 .partnership-preview li { padding: 6px; border-bottom: 1px solid #dce5e8; }
 .partnership-preview li::before { content: none; }
 .partnership-preview li::marker { color: #087c74; font-weight: 700; }
+
+#main .services-intro .lead { max-width: none; }
