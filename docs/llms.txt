@@ -7,11 +7,9 @@ ProDelta helps businesses understand profitability, connect existing data source
 ## Services
 
 - [All services](https://prodelta.ee/pages/services/services): Overview of consulting, engineering, analytics and ongoing support.
-- [Business Analytics & Intelligence](https://prodelta.ee/pages/services/consulting): Identify useful business questions and reporting requirements.
-- [Data Management & Architecture](https://prodelta.ee/pages/services/engineering): Connect and organize data from existing systems.
-- [Dashboards & Reporting](https://prodelta.ee/pages/services/intelligence): Dashboards and business performance reporting.
-- [Data Engineering & Automation](https://prodelta.ee/pages/services/automation): Reduce repetitive reporting work.
-- [Data Modelling & Quality](https://prodelta.ee/pages/services/modelling): Build consistent business rules, reusable data models and quality checks.
+- [Dashboards & Analysis](https://prodelta.ee/pages/services/services#dashboards-analysis): Business intelligence, dashboards and reporting.
+- [Calculators & Simulators](https://prodelta.ee/pages/services/services#calculators-simulators): Interactive pricing and profitability tools and custom models.
+- [Data Integration & Automation](https://prodelta.ee/pages/services/services#data-integration): Data architecture, engineering, automation, modelling and quality checks.
 - [Ongoing Data Partnership](https://prodelta.ee/pages/services/services#ongoing-data-partnership): Continued analytics and reporting support.
 
 ## Explore and contact
