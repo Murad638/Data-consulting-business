@@ -62,7 +62,7 @@ function initPage(){
   engineering:'Data Integration & Automation',
   automation:'Data Integration & Automation',
   modelling:'Data Integration & Automation',
-  partnership:'Not sure yet'
+  partnership:'Ongoing Data Partnership'
  };
  const params=new URLSearchParams(window.previewQuery||location.search);
  if(Object.hasOwn(map,params.get('topic')))form.elements.topic.value=map[params.get('topic')];
