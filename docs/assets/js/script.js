@@ -26,7 +26,17 @@ function initPage(){
  });
  document.querySelectorAll('.static-help').forEach(button=>{const explanation=button.nextElementSibling;const set=open=>{explanation.hidden=!open;button.setAttribute('aria-expanded',String(open));};button.addEventListener('click',()=>set(explanation.hidden));button.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});document.addEventListener('pointerdown',e=>{if(!button.contains(e.target)&&!explanation.contains(e.target))set(false);});document.addEventListener('scroll',()=>{if(!explanation.hidden)set(false);},{capture:true,passive:true});});
  const form=document.querySelector('#inquiry');if(form){
- const map={consulting:'Business Analytics & Intelligence',engineering:'Data Management & Architecture',intelligence:'Dashboards & Reporting',automation:'Data Engineering & Automation',modelling:'Data Modelling & Quality',partnership:'Ongoing Data Partnership'};
+ const map={
+  'dashboards-analysis':'Dashboards & Analysis',
+  'calculators-simulators':'Calculators & Simulators',
+  'data-integration':'Data Integration & Automation',
+  consulting:'Dashboards & Analysis',
+  intelligence:'Dashboards & Analysis',
+  engineering:'Data Integration & Automation',
+  automation:'Data Integration & Automation',
+  modelling:'Data Integration & Automation',
+  partnership:'Not sure yet'
+ };
  const params=new URLSearchParams(window.previewQuery||location.search);
  if(Object.hasOwn(map,params.get('topic')))form.elements.topic.value=map[params.get('topic')];
  const status=form.querySelector('.formstatus'),button=form.querySelector('button[type="submit"]');
