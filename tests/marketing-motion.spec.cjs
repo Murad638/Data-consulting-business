@@ -74,7 +74,8 @@ test('touch previews replay on return to view and sample CTA is not floating',as
  await expect(page.locator('.cta a.button')).toHaveAttribute('href',/sample=1/);
  const card=page.locator('.home-services .offer-card').first();
  await card.scrollIntoViewIfNeeded();
- await expect(card.locator('p')).toBeVisible();
+ await expect(card.locator('.offer-explanation p').first()).toBeVisible();
+ await expect(card.locator('.offer-example')).toBeVisible();
  await expect(card.locator('li').first()).toBeVisible();
  await page.goto('pages/services/services.html');
  await expect(page.locator('.dp-mobile-contact')).toHaveCount(0);
