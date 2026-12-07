@@ -109,3 +109,5 @@
 .partnership-preview li { padding: 6px; border-bottom: 1px solid #dce5e8; }
 .partnership-preview li::before { content: none; }
 .partnership-preview li::marker { color: #087c74; font-weight: 700; }
+
+#main .services-intro .lead { max-width: none; }
