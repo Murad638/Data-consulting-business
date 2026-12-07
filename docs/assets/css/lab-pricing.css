@@ -57,3 +57,5 @@
 .quote-results small { font-size: .9375rem; }
 @media (max-width: 800px) { .quote-tool { grid-template-columns: 1fr; } }
 @media (max-width: 500px) { .quote-fields { grid-template-columns: 1fr; } }
+.quote-fields { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
+.quote-results [data-floor], .quote-results [data-volume] { margin-block: .6rem; }
