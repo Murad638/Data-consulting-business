@@ -63,3 +63,23 @@
     row-gap: 0;
   }
 }
+
+.offer-card:focus-within {
+  border-color: var(--violet);
+  box-shadow: 0 6px 20px rgb(8 127 120 / 15%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .offer-card:hover {
+    border-color: var(--violet);
+    box-shadow: 0 6px 20px rgb(8 127 120 / 15%);
+  }
+  .offer-card:hover > .link { text-decoration: underline; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .offer-card { transition: border-color 160ms ease, box-shadow 160ms ease; }
+}
+
+#main .engagement-summary { text-align: center; padding-block: clamp(32px, 4vw, 56px); }
+.engagement-summary h2 { margin: 0 0 16px; }
+.engagement-summary p { margin: 8px 0; }
+.engagement-summary .actions { justify-content: center; flex-wrap: wrap; margin-top: 20px; }
