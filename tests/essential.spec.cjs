@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 test.use({reducedMotion:'reduce'});
 async function open(page,path){const r=await page.goto(path);expect(r.status()).toBe(200);await expect(page.locator('main h1')).toBeVisible();}
 test('essential: pages and local links',async({page})=>{
- const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/services/consulting.html','pages/services/engineering.html','pages/services/intelligence.html','pages/services/automation.html','pages/services/modelling.html','pages/services/partnership.html'];
+ const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/services/consulting.html','pages/services/engineering.html','pages/services/intelligence.html','pages/services/automation.html','pages/services/modelling.html'];
  const links=new Set();
  for(const path of paths){await open(page,path);for(const url of await page.locator('a[href],link[href],script[src]').evaluateAll(ns=>ns.map(n=>n.href||n.src).filter(u=>u&&u.startsWith(location.origin+'/Data-consulting-business/')).map(u=>u.split('#')[0])))links.add(url);}
  await Promise.all([...links].map(async url=>expect((await page.request.get(url)).status(),url).toBe(200)));

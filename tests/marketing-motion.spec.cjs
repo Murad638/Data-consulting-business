@@ -23,10 +23,10 @@ test('reduced motion keeps hero static',async({page})=>{
 });
 test('shared service examples and integration motion markup',async({page})=>{
  await page.goto('./');
- await expect(page.locator('.home-services .offer-card')).toHaveCount(3);
+ await expect(page.locator('.home-services .offer-card')).toHaveCount(4);
  await expect(page.locator('.integration-diagram .motion-flow-dot')).toHaveCount(3);
  await page.goto('pages/services/services.html');
- await expect(page.locator('.offer-detail')).toHaveCount(3);
+ await expect(page.locator('.offer-detail')).toHaveCount(4);
  await expect(page.locator('.offer-detail .link').first()).toHaveAttribute('href',/consulting\.html$/);
 
 });
@@ -76,7 +76,7 @@ test('touch previews replay on return to view and sample CTA is not floating',as
  await card.scrollIntoViewIfNeeded();
  await expect(card.locator('.offer-explanation p').first()).toBeVisible();
  await expect(card.locator('.offer-example')).toBeVisible();
- await expect(card.locator('li').first()).toBeVisible();
+ await expect(card.locator(':scope > ul > li').first()).toBeVisible();
  await page.goto('pages/services/services.html');
  await expect(page.locator('.dp-mobile-contact')).toHaveCount(0);
  await page.goto('pages/analytics/work.html');

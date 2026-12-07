@@ -12,7 +12,7 @@ ProDelta helps businesses understand profitability, connect existing data source
 - [Dashboards & Reporting](https://prodelta.ee/pages/services/intelligence): Dashboards and business performance reporting.
 - [Data Engineering & Automation](https://prodelta.ee/pages/services/automation): Reduce repetitive reporting work.
 - [Data Modelling & Quality](https://prodelta.ee/pages/services/modelling): Build consistent business rules, reusable data models and quality checks.
-- [Ongoing Data Partnership](https://prodelta.ee/pages/services/partnership): Continued analytics and reporting support.
+- [Ongoing Data Partnership](https://prodelta.ee/pages/services/services#ongoing-data-partnership): Continued analytics and reporting support.
 
 ## Explore and contact
 
