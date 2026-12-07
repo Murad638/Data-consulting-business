@@ -23,11 +23,11 @@ test('reduced motion keeps hero static',async({page})=>{
 });
 test('shared service examples and integration motion markup',async({page})=>{
  await page.goto('./');
- await expect(page.locator('.home-services .motion-example-card')).toHaveCount(6);
+ await expect(page.locator('.home-services .offer-card')).toHaveCount(3);
  await expect(page.locator('.integration-diagram .motion-flow-dot')).toHaveCount(3);
  await page.goto('pages/services/services.html');
- await expect(page.locator('.motion-example-card')).toHaveCount(6);
- await expect(page.locator('.motion-example-card').first()).toHaveAttribute('href',/consulting\.html$/);
+ await expect(page.locator('.offer-detail')).toHaveCount(3);
+ await expect(page.locator('.offer-detail .link').first()).toHaveAttribute('href',/consulting\.html$/);
 
 });
 test('integration flow stays active while visible without pause button',async({page})=>{
@@ -72,10 +72,10 @@ test('touch previews replay on return to view and sample CTA is not floating',as
  }
  await expect(page.locator('.dp-mobile-contact')).toHaveCount(0);
  await expect(page.locator('.cta a.button')).toHaveAttribute('href',/sample=1/);
- const card=page.locator('.home-services .motion-example-card').first();
+ const card=page.locator('.home-services .offer-card').first();
  await card.scrollIntoViewIfNeeded();
- await expect(card.locator('.motion-card-description')).toHaveCSS('opacity','1');
- await expect(card.locator('.motion-example')).toHaveCSS('opacity','1');
+ await expect(card.locator('p')).toBeVisible();
+ await expect(card.locator('li').first()).toBeVisible();
  await page.goto('pages/services/services.html');
  await expect(page.locator('.dp-mobile-contact')).toHaveCount(0);
  await page.goto('pages/analytics/work.html');

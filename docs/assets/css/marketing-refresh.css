@@ -318,3 +318,16 @@ html[data-theme="dark"] #main .home-process-number {
 #main .page-about > .home-about-grid { row-gap: 24px; }
 #main .page-about .breadcrumb { grid-column: 1 / -1; margin: 0; }
 #main .page-about .actions { justify-content: flex-start; margin-top: 0; flex-wrap: wrap; }
+
+@media (min-width: 901px) {
+  /* Centre short introductions above full-width grids and the calculator. */
+  #main :is(.pd-demo-stories, .pd-tools, .dp-outcomes, .industry-section, #integrations, .home-approach, #calculator) .headrow {
+    display: block;
+    max-width: none;
+    text-align: center;
+  }
+
+  #main :is(.pd-demo-stories, .pd-tools, .dp-outcomes, .industry-section, #integrations, .home-approach, #calculator) .headrow :is(h2, p) {
+    margin-inline: auto;
+  }
+}

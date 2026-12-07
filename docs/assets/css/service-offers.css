@@ -1,0 +1,65 @@
+.home-services > .wrap > h2 { text-align: center; margin-bottom: 32px; }
+.offer-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
+.offer-card, .offer-detail {
+  padding: clamp(16px,1.8vw,28px);
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 12px;
+}
+.offer-card { min-width: 0; display: flex; flex-direction: column; align-items: stretch; }
+.offer-card:nth-child(2) { border-color: var(--violet); box-shadow: inset 0 0 0 1px var(--violet); }
+.offer-card h3 { margin: 24px 0 8px; font-size: clamp(20px,2vw,29px); }
+.offer-card ul { margin: 16px 0 22px; padding: 0; list-style: none; }
+.offer-card li { margin: 5px 0; }
+.offer-card li::before { content: '✓'; color: var(--violet); margin-right: 8px; }
+.offer-card > .link { margin-top: auto; align-self: flex-start; }
+.offer-card .offer-visual {
+  background: #f9fbfc; color: #14283b; border: 1px solid #dce5e8; border-radius: 8px;
+  padding: 14px; min-height: 232px; font-size: 13px;
+}
+.offer-card .offer-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.offer-card .offer-period { font-size: 11px; }
+.offer-card .offer-plot { height: 145px; margin-top: 15px; display: flex; gap: 8px; }
+.offer-card .offer-ticks { display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; }
+.offer-card .offer-bars, .offer-card .offer-mini { display: flex; align-items: end; justify-content: space-around; border-bottom: 1px solid #aeb9bd; }
+.offer-card .offer-bars { flex: 1; background: repeating-linear-gradient(to top,#dce4e6 0 1px,transparent 1px 25%); }
+.offer-card :is(.offer-bars,.offer-mini) i { width: 17%; background: linear-gradient(#46b4aa,#128980); }
+.offer-card .offer-labels { display: flex; margin-left: 35px; justify-content: space-around; font-size: 10px; }
+.offer-card .offer-calc { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; margin-top: 10px; }
+.offer-card .offer-fields { display: grid; gap: 5px; }
+.offer-card label { display: block; font-size: 12px; color: inherit; }
+.offer-card input { width: 100%; padding: 6px; border: 1px solid #aebec4; border-radius: 5px; background: white; color: #14283b; }
+.offer-card .offer-result { min-width: 0; }
+.offer-card .offer-result div { padding: 12px 8px; background: #e3f4f1; border-radius: 5px; }
+.offer-card output { display: block; font-size: clamp(16px,1.5vw,22px); font-weight: 700; overflow-wrap: anywhere; }
+.offer-card button { margin-top: 8px; width: 100%; padding: 8px; border: 0; border-radius: 5px; background: #087c74; color: white; }
+.offer-card .offer-flow { display: grid; grid-template-columns: 1fr 15% .85fr; align-items: center; }
+.offer-card .offer-sources { display: grid; gap: 12px; }
+.offer-card .offer-sources span, .offer-card .offer-report { background: white; border: 1px solid #d6e0e5; border-radius: 6px; padding: 8px 5px; }
+.offer-card .offer-sources b { color: #087f78; }
+.offer-card .offer-flow svg { width: 100%; height: 130px; }
+.offer-card .offer-report { text-align: center; }
+.offer-card .offer-mini { height: 52px; margin: 8px 3px; }
+.offer-partnership { margin: 24px 0 0; padding: 16px; text-align: center; background: var(--soft); border-radius: 8px; }
+.offer-partnership a { text-decoration: underline; }
+.offer-details { display: grid; gap: 24px; }
+.offer-detail { scroll-margin-top: 90px; }
+.offer-detail h2 { font-size: clamp(26px,3vw,40px); margin-bottom: 8px; }
+.offer-detail dl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.offer-detail dt { font-weight: 700; }
+.offer-detail dd { margin: 4px 0 0; color: var(--muted); }
+.offer-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+@media (max-width: 1000px) {
+  .offer-grid { grid-template-columns: minmax(0,1fr); max-width: 620px; margin-inline: auto; }
+}
+@media (max-width: 600px) {
+  .offer-detail dl { grid-template-columns: 1fr; }
+}
+@media (min-width: 1001px) {
+  .offer-card {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 5;
+    row-gap: 0;
+  }
+}
