@@ -15,5 +15,8 @@ Edit the JSON files in docs/assets/questions/ using GitHub or a local editor. Do
 ## Public session rules
 New sessions randomly select up to 20 unique questions from the selected topic and difficulty. Smaller pools use all available questions without duplication. Existing saved sessions and incorrect-answer retries retain their own question sets.
 
+## Coding challenges
+Edit `docs/assets/js/coding-tasks.js` to add or revise coding exercises. Each task has a stable ID, language, level, title, prompt, conceptual hint and reference query. The current SQL engine uses two synthetic SQLite datasets and compares returned values, ignoring row order. Keep reference outputs within the 200-row grading limit. Python and R are planned; they require separate execution and grading adapters, not just new catalog entries. In-session drafts and solved markers are temporary. Public solutions are not confidential.
+
 ## Future private recruitment
 Separate public practice from private versioned assessment blueprints and candidate-specific attempts. Use authenticated server-side evaluation, private CV storage, secure invitation links, expiration, role-scoped access, retention/deletion controls and manual review. No automatic hiring promises. Publish only real opportunities or clearly labelled expressions of interest.
