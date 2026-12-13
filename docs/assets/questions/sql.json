@@ -1,0 +1,730 @@
+[
+  {
+    "id": "q2",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A monthly dashboard joins order lines to campaign spend by day. Both sources have multiple rows per date. What is the correct approach for total daily contribution after ads?",
+    "options": [
+      "SUM(DISTINCT ad_spend) after joining",
+      "Join directly then group by date",
+      "Deduplicate campaign names before joining",
+      "Aggregate each source independently by date, join at date grain and reconcile both totals"
+    ],
+    "key": [
+      3
+    ],
+    "explanation": "Independent aggregation prevents many-to-many fan-out. SUM(DISTINCT) can incorrectly discard equal legitimate amounts.",
+    "difficulty": "intermediate",
+    "hint": "What does one row represent in each source before the join?"
+  },
+  {
+    "id": "q3",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A customer dimension uses SCD type 2. A sale occurred exactly at the boundary between two dimension versions. Which join avoids double counting?",
+    "options": [
+      "fact_time >= valid_from AND (fact_time < valid_to OR valid_to IS NULL)",
+      "fact_time BETWEEN valid_from AND valid_to",
+      "Join only the current row",
+      "Select the minimum valid_from per customer"
+    ],
+    "key": [
+      0
+    ],
+    "explanation": "Half-open intervals assign the boundary to exactly one version when intervals do not overlap.",
+    "difficulty": "advanced",
+    "hint": "At the exact boundary, could two versions qualify?"
+  },
+  {
+    "id": "q4",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "For a rolling seven-calendar-day revenue metric, the sales table omits days without orders. Which implementation is sound?",
+    "options": [
+      "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW on the sparse sales table",
+      "LAG(revenue,6)",
+      "Build a daily calendar spine, left join daily sales, fill known zero days, then use a seven-row window",
+      "Filter to the last seven rows of every month"
+    ],
+    "key": [
+      2
+    ],
+    "explanation": "A dense calendar makes seven rows correspond to seven calendar days. Unknown source gaps should not silently become zero.",
+    "difficulty": "advanced",
+    "hint": "Does a row always represent a calendar day in this input?"
+  },
+  {
+    "id": "q6",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A monthly cohort table reports month-one retention as 60%. What should its denominator represent?",
+    "options": [
+      "All customers active in the retention month",
+      "All orders in the acquisition month",
+      "Only customers who returned at least once",
+      "Distinct customers in the original acquisition cohort eligible for the observed month"
+    ],
+    "key": [
+      3
+    ],
+    "explanation": "Retention is measured against the original cohort, not orders or the returning population. Incomplete observation windows need explicit treatment.",
+    "difficulty": "intermediate",
+    "hint": "Which population existed at the beginning of the retention measurement?"
+  },
+  {
+    "id": "q8",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "Three rows have (ts, amount) = (09:00,10), (09:00,20), (10:00,5). In SQLite, SUM(amount) OVER (ORDER BY ts) uses the default RANGE frame. What are the sums in that row order?",
+    "options": [
+      "10, 30, 35",
+      "30, 30, 35",
+      "10, 20, 5",
+      "35, 35, 35"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "The default RANGE frame includes all peers with the same ordering value, so both 09:00 rows see 30. Use a stable tie-breaker and ROWS for a per-row running sum.",
+    "difficulty": "advanced",
+    "hint": "How does the default window frame treat rows with identical ordering values?"
+  },
+  {
+    "id": "q9",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A SQL anti-join uses WHERE customer_id NOT IN (SELECT customer_id FROM blocked). The subquery can return NULL. What is the issue?",
+    "options": [
+      "NULL is ignored automatically",
+      "NOT IN can evaluate to UNKNOWN for otherwise unmatched rows; use correlated NOT EXISTS with explicit null policy",
+      "NOT IN performs a cross join",
+      "The query becomes equivalent to LEFT JOIN regardless of NULL"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "SQL three-valued logic makes NOT IN unsafe when the comparison set contains NULL. NOT EXISTS avoids that trap.",
+    "difficulty": "intermediate",
+    "hint": "Consider SQL's three-valued logic when a comparison contains NULL."
+  },
+  {
+    "id": "q10",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "Two orders for a customer share the same timestamp. You need a reproducible running revenue total per order. What is required?",
+    "options": [
+      "ORDER BY timestamp alone with a default RANGE frame",
+      "SUM(revenue) grouped by customer",
+      "ORDER BY revenue DESC",
+      "ORDER BY timestamp, order_id with an explicit ROWS frame"
+    ],
+    "key": [
+      3
+    ],
+    "explanation": "A stable tie-breaker and explicit row frame make per-order accumulation reproducible.",
+    "difficulty": "advanced",
+    "hint": "What happens to ordering when timestamps tie?"
+  },
+  {
+    "id": "q11",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "Product A has revenue 900 and contribution 180; product B has revenue 100 and contribution 60. A manager reports a combined contribution margin of 40%. What is the correct overall margin and why?",
+    "options": [
+      "40%, because product margins should have equal weight",
+      "26.7%, because revenue-weighted averages use a harmonic mean",
+      "24%, because total contribution is 240 on total revenue of 1,000",
+      "20%, because the higher-revenue product dominates"
+    ],
+    "key": [
+      2
+    ],
+    "explanation": "The ratio of sums is (180+60)/(900+100)=24%. The unweighted average of 20% and 60% is misleading.",
+    "difficulty": "intermediate",
+    "hint": "Would giving both products equal weight reflect their different sales volumes?"
+  },
+  {
+    "id": "q16",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A has keys (1,1,2,NULL) and B has keys (1,1,1,3,NULL). Under ordinary SQL equality, how many rows does A LEFT JOIN B ON A.key=B.key return?",
+    "options": [
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "key": [
+      2
+    ],
+    "explanation": "The two key-1 rows each match three B rows (6); key 2 and NULL each contribute one unmatched row. NULL does not equal NULL under ordinary equality.",
+    "difficulty": "intermediate",
+    "hint": "Count the matches for each left-hand row separately, including NULL."
+  },
+  {
+    "id": "q17",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "Daily balances: account A has 100 on Jan 30 and 110 on Jan 31; B has 200 on Jan 30, with no Jan 31 record. The metric is last known balance as of Jan 31 per account, carried forward where permitted. What is the portfolio balance?",
+    "options": [
+      "110",
+      "310",
+      "410",
+      "510"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "Select each account's latest eligible snapshot: A=110, B=200. Sum across accounts, not across dates. Missing snapshots must follow the agreed carry-forward policy.",
+    "difficulty": "intermediate",
+    "hint": "Is a balance a flow or a snapshot?"
+  },
+  {
+    "id": "m2",
+    "topic": "sql",
+    "type": "multi",
+    "prompt": "A daily sales report joins transactions to independently recorded advertising spend. Which validations detect unintended fan-out or missing coverage? Select all that apply.",
+    "options": [
+      "Compare independent source totals with joined totals by date",
+      "Check uniqueness at the intended grain on both aggregated inputs",
+      "Use SUM(DISTINCT amount) to eliminate all repeated values",
+      "Inspect unmatched dates from both sources",
+      "Confirm only that the final query compiles"
+    ],
+    "key": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "Reconcile both measures, verify grain and inspect unmatched keys. Equal monetary values can be legitimate; DISTINCT is not a general fan-out fix.",
+    "difficulty": "intermediate",
+    "hint": "What properties would you expect to remain unchanged when combining independent sources?"
+  },
+  {
+    "id": "o2",
+    "topic": "sql",
+    "type": "order",
+    "prompt": "Arrange the logical CTE stages to calculate customer sessions using a 30-minute inactivity threshold.",
+    "options": [
+      "Partition events by customer and compute LAG(event_time) with a deterministic tie-breaker",
+      "Mark the first event and gaps greater than 30 minutes as session starts",
+      "Cumulatively sum start flags within each customer in event order",
+      "Group by customer and session number to calculate session metrics"
+    ],
+    "key": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "LAG determines the prior event, flags identify boundaries, a cumulative sum assigns sessions, and grouping produces session-level metrics.",
+    "difficulty": "advanced",
+    "hint": "What information is needed before a session identifier can be assigned?"
+  },
+  {
+    "id": "d1",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A report needs the latest version per order, retaining only currently completed orders. What is wrong with this query?",
+    "code": "WITH ranked AS (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC\n  ) AS rn\n  FROM order_events WHERE status = 'completed'\n)\nSELECT * FROM ranked WHERE rn = 1;",
+    "options": [
+      "The status predicate must be applied after selecting the latest version",
+      "ROW_NUMBER cannot partition by a business key",
+      "The CTE must be materialized for correctness",
+      "The ORDER BY must be ascending"
+    ],
+    "key": [
+      0
+    ],
+    "explanation": "Filtering completed events before ranking can revive an older completed order whose current version is cancelled. Rank all versions, then apply the status filter.",
+    "difficulty": "advanced",
+    "hint": "What happens to an order whose current status is cancelled?"
+  },
+  {
+    "id": "d2",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A LEFT JOIN is intended to keep customers with no qualifying orders. Which change preserves that behavior?",
+    "code": "SELECT c.id, COUNT(o.id)\nFROM customers c LEFT JOIN orders o ON c.id=o.customer_id\nWHERE o.status='completed'\nGROUP BY c.id;",
+    "options": [
+      "Change COUNT(o.id) to COUNT(*)",
+      "Move the status predicate into the JOIN ON condition",
+      "Add DISTINCT to the SELECT",
+      "Change LEFT JOIN to INNER JOIN"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "The WHERE predicate removes null-extended rows. The ON predicate restricts matched orders while keeping customers without a match.",
+    "difficulty": "intermediate",
+    "hint": "What happens to a customer with no matching order when a WHERE predicate is evaluated?"
+  },
+  {
+    "id": "sql-b001",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which clause filters individual rows before grouping?",
+    "options": [
+      "WHERE",
+      "HAVING",
+      "ORDER BY",
+      "GROUP BY"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Think about whether the condition applies to input rows or aggregated groups.",
+    "explanation": "WHERE filters rows before grouping; HAVING filters grouped results."
+  },
+  {
+    "id": "sql-b002",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A customer has no matching order. Which join keeps that customer in the result?",
+    "options": [
+      "INNER JOIN",
+      "LEFT JOIN from customers to orders",
+      "CROSS JOIN",
+      "Join only matched keys"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Which side contains the records you must preserve?",
+    "explanation": "A LEFT JOIN keeps every left-side row, with NULL values for missing right-side matches."
+  },
+  {
+    "id": "sql-v2-001",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which expression counts all rows, including rows with NULL amount?",
+    "options": [
+      "COUNT(amount)",
+      "COUNT(*)",
+      "SUM(amount)",
+      "COUNT(DISTINCT amount)"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Does the aggregate inspect a column value or count rows?",
+    "explanation": "COUNT(*) counts rows; COUNT(column) excludes NULL values."
+  },
+  {
+    "id": "sql-v2-002",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A table contains amounts 10, NULL and 20. What is AVG(amount)?",
+    "options": [
+      "10",
+      "15",
+      "30",
+      "NULL"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Consider which observations enter the denominator.",
+    "explanation": "AVG ignores NULL, so (10+20)/2=15."
+  },
+  {
+    "id": "sql-v2-003",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which predicate returns rows where shipped_at is missing?",
+    "options": [
+      "shipped_at = NULL",
+      "shipped_at != NULL",
+      "shipped_at IS NULL",
+      "shipped_at = 0"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Missing values use a special SQL predicate.",
+    "explanation": "IS NULL tests for missing values."
+  },
+  {
+    "id": "sql-v2-004",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which clause sorts query output by newest order first?",
+    "options": [
+      "GROUP BY ordered_at",
+      "ORDER BY ordered_at DESC",
+      "ORDER BY ordered_at ASC",
+      "HAVING ordered_at"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Consider direction as well as the operation.",
+    "explanation": "ORDER BY with DESC sorts later timestamps first."
+  },
+  {
+    "id": "sql-v2-005",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "What does GROUP BY customer_id produce when used with SUM(amount)?",
+    "options": [
+      "One aggregate per customer",
+      "One row per transaction",
+      "One row per distinct amount",
+      "Only customers with one order"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "What identifies a group?",
+    "explanation": "Each distinct customer group gets its own aggregate."
+  },
+  {
+    "id": "sql-v2-006",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which constraint prevents two rows sharing the same non-null primary identifier?",
+    "options": [
+      "DEFAULT",
+      "CHECK(amount>=0)",
+      "PRIMARY KEY",
+      "ORDER BY"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Think about the role of a row's identity.",
+    "explanation": "A primary key enforces unique, non-null identifiers in standard SQL; some SQLite legacy table definitions have exceptions for NULL."
+  },
+  {
+    "id": "sql-v2-007",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "What is the result of UNION ALL for two queries returning two rows each, with one identical row?",
+    "options": [
+      "3 rows",
+      "4 rows",
+      "2 rows",
+      "1 row"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Does this set operator remove duplicates?",
+    "explanation": "UNION ALL retains every row from both inputs."
+  },
+  {
+    "id": "sql-v2-008",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which expression returns 0 when discount is NULL and otherwise returns discount?",
+    "options": [
+      "NULLIF(discount,0)",
+      "COALESCE(discount,0)",
+      "COUNT(discount)",
+      "discount = NULL"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Look for a function that chooses an available value.",
+    "explanation": "COALESCE returns its first non-NULL argument."
+  },
+  {
+    "id": "sql-v2-009",
+    "topic": "sql",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A query groups orders by customer. You need customers with more than three orders. Which predicate is appropriate?",
+    "options": [
+      "WHERE COUNT(*)>3",
+      "HAVING COUNT(*)>3",
+      "ORDER BY COUNT(*)>3",
+      "WHERE order_id>3"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "At which stage does the customer count exist?",
+    "explanation": "HAVING filters aggregate groups after grouping."
+  },
+  {
+    "id": "sql-v2-010",
+    "topic": "sql",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "Products has 100 unique IDs; sales contains 150 rows, including 10 rows with NULL product_id. Every non-null ID exists in Products. How many rows does Sales INNER JOIN Products return?",
+    "options": [
+      "100",
+      "150",
+      "140",
+      "90"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Consider each sales row, including those without a usable key.",
+    "explanation": "Each non-null sales row matches one product; NULL matches none under equality."
+  },
+  {
+    "id": "sql-v2-011",
+    "topic": "sql",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "Values 10, 10, 20 are ranked ascending with RANK(). What ranks appear?",
+    "options": [
+      "1,2,3",
+      "1,1,2",
+      "1,1,3",
+      "2,2,3"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Think about ties and the position of the following row.",
+    "explanation": "RANK assigns peers equal ranks and leaves gaps."
+  },
+  {
+    "id": "sql-v2-012",
+    "topic": "sql",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A sales report must include categories with no transactions and show zero sales. Which combination is sound?",
+    "options": [
+      "Start from categories, LEFT JOIN aggregated sales, COALESCE total to zero",
+      "Start from sales, INNER JOIN categories",
+      "Filter unmatched categories in WHERE",
+      "UNION raw category names with transaction amounts"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Which source contains categories even when no sale exists?",
+    "explanation": "A dimension-first join preserves empty categories; zero is appropriate for known absent sales."
+  },
+  {
+    "id": "sql-v2-013",
+    "topic": "sql",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "Which query pattern finds customers with no orders without risking NULL poisoning?",
+    "options": [
+      "customer_id NOT IN (SELECT customer_id FROM orders)",
+      "WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id=c.customer_id)",
+      "WHERE customer_id != ALL orders",
+      "WHERE COUNT(order_id)=0 without grouping"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Think about whether the comparison depends on every value in a set.",
+    "explanation": "Correlated NOT EXISTS tests the absence of matching rows."
+  },
+  {
+    "id": "sql-v2-014",
+    "topic": "sql",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "An order table has 120 rows and 90 distinct customer IDs, all non-null. What does COUNT(DISTINCT customer_id) return?",
+    "options": [
+      "120",
+      "30",
+      "90",
+      "1"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Distinguish customers from transactions.",
+    "explanation": "Distinct counting counts each customer once."
+  },
+  {
+    "id": "sql-v2-015",
+    "topic": "sql",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A price history join returns two rows for a fact because two validity intervals overlap. What should happen before publishing?",
+    "options": [
+      "Average both prices",
+      "Use DISTINCT on all output columns",
+      "Flag and resolve the overlapping dimension intervals",
+      "Pick the highest price without documenting it"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Is the join returning two legitimate historical versions or an integrity violation?",
+    "explanation": "A temporal dimension should have a defined non-overlap contract; repair or quarantine ambiguity."
+  },
+  {
+    "id": "sql-v2-016",
+    "topic": "sql",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "You need the second distinct highest salary, including all employees tied at that salary. Which function is most suitable?",
+    "options": [
+      "ROW_NUMBER",
+      "DENSE_RANK",
+      "NTILE(2)",
+      "COUNT(*)"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Should tied values occupy a single rank without gaps?",
+    "explanation": "DENSE_RANK ranks distinct values consecutively."
+  },
+  {
+    "id": "sql-v2-017",
+    "topic": "sql",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A PostgreSQL transaction reads a row twice under READ COMMITTED; another transaction commits a change between statements. What can happen?",
+    "options": [
+      "Both reads must match",
+      "The second statement can see the newly committed value",
+      "The first read automatically locks the row until commit",
+      "The second read must fail"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Consider the lifetime of the visibility snapshot.",
+    "explanation": "In PostgreSQL READ COMMITTED, each statement takes its own snapshot."
+  },
+  {
+    "id": "sql-v2-018",
+    "topic": "sql",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "Two transactions read the same available stock of 1, each then sets stock to 0 and records a sale. Which approach prevents overselling in a relational database?",
+    "options": [
+      "Add DISTINCT to the stock query",
+      "Perform an atomic conditional decrement and verify affected rows in the sale transaction",
+      "Read stock twice outside the transaction",
+      "Store the stock value in a cache"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Where can the availability check and update be made indivisible?",
+    "explanation": "A conditional atomic update, with the sale in the same transaction, prevents both from claiming the final unit."
+  },
+  {
+    "id": "sql-v2-019",
+    "topic": "sql",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "An index is defined on (tenant_id, ordered_at). Which predicate is generally most aligned with a B-tree range scan?",
+    "options": [
+      "WHERE ordered_at >= :start only",
+      "WHERE tenant_id=:tenant AND ordered_at>=:start",
+      "WHERE lower(tenant_id)=:tenant",
+      "WHERE amount>0"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Consider the leading index column and the range column.",
+    "explanation": "Equality on the leading column followed by a range on the next is a natural composite index access pattern; plans depend on statistics."
+  },
+  {
+    "id": "sql-v2-020",
+    "topic": "sql",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A query uses ROWS BETWEEN 1 PRECEDING AND CURRENT ROW over ts. Several rows share ts and no tie-breaker is specified. Which risk remains?",
+    "options": [
+      "SQL always rejects duplicate timestamps",
+      "The frame becomes a RANGE frame",
+      "The preceding row can vary because peers have no deterministic order",
+      "NULL rows are automatically removed"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Can the engine uniquely identify which peer comes first?",
+    "explanation": "An explicit ROWS frame alone does not establish a total ordering."
+  },
+  {
+    "id": "sql-v2-021",
+    "topic": "sql",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A fact table is joined to a bridge assigning each sale to multiple segments. You need additive allocated revenue. What is required?",
+    "options": [
+      "Assign full revenue to every segment",
+      "Use allocation weights that sum to one per sale and reconcile totals",
+      "Divide by global segment count",
+      "Use COUNT(DISTINCT revenue)"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What must the total allocation for one sale equal?",
+    "explanation": "Per-fact normalized weights conserve revenue when it is distributed across segments."
+  },
+  {
+    "id": "sql-v2-022",
+    "topic": "sql",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A recursive hierarchy query must terminate even when corrupt records form a cycle. Which safeguard is appropriate?",
+    "options": [
+      "Use UNION ALL without a stopping rule",
+      "Sort the result by depth",
+      "Track visited identifiers per path and stop revisiting them, with a depth guard",
+      "Add an index on the parent column only"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "What distinguishes a newly discovered node from one already on the path?",
+    "explanation": "Cycle detection and a depth guard prevent uncontrolled traversal."
+  },
+  {
+    "id": "sql-v2-023",
+    "topic": "sql",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A report compares this month's daily revenue with the previous month using LAG(value,30). What is the central flaw?",
+    "options": [
+      "LAG cannot return numeric values",
+      "Thirty rows need not equal a comparable calendar date or month",
+      "LAG ignores all NULLs by default",
+      "Month lengths are always 30 days"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Think about calendar semantics rather than physical row positions.",
+    "explanation": "Use an explicitly defined calendar comparison, including month length and missing dates."
+  },
+  {
+    "id": "sql-v2-024",
+    "topic": "sql",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A DELETE and INSERT implement a daily partition rebuild. Readers must never see a partially rebuilt partition. Which design is best?",
+    "options": [
+      "Commit the DELETE then commit each INSERT independently",
+      "Run the replacement atomically in a transaction or use an atomic partition swap where supported",
+      "Delay queries for a fixed number of seconds",
+      "Use a larger batch size without transactional guarantees"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What happens to readers between the two operations?",
+    "explanation": "Atomic replacement exposes either the old consistent state or the new consistent state, subject to database isolation semantics."
+  }
+]

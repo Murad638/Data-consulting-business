@@ -1,0 +1,470 @@
+[
+  {
+    "id": "q14",
+    "topic": "analytics",
+    "type": "single",
+    "prompt": "A marketing report calculates ROAS as all company revenue divided by paid-search spend. What is the key interpretation problem?",
+    "options": [
+      "ROAS must always be expressed as a percentage",
+      "The denominator must include payroll",
+      "Company revenue is never relevant to marketing",
+      "The numerator is not necessarily attributable to paid search; label the ratio honestly or use a defined attribution model"
+    ],
+    "key": [
+      3
+    ],
+    "explanation": "Total revenue/spend is not attributed ROAS. Attribution scope and time windows must match.",
+    "difficulty": "intermediate",
+    "hint": "Does the numerator represent the same marketing scope as the denominator?"
+  },
+  {
+    "id": "q20",
+    "topic": "analytics",
+    "type": "single",
+    "prompt": "A client asks to forecast next month's profit from only three months of sales and incomplete cost data. What is the strongest professional response?",
+    "options": [
+      "Fit a complex model and report a precise single value",
+      "Refuse all analysis until a full year is available",
+      "Provide a transparent scenario range with cost assumptions and data limitations, and explain what evidence is needed for a reliable forecast",
+      "Use the average sales growth rate as guaranteed profit growth"
+    ],
+    "key": [
+      2
+    ],
+    "explanation": "A scenario analysis can be useful while honestly reflecting insufficient data and uncertainty.",
+    "difficulty": "intermediate",
+    "hint": "Which assumptions can you support with the available history?"
+  },
+  {
+    "id": "ana-b001",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Revenue is €500 and variable costs are €300. What is the contribution before fixed costs?",
+    "options": [
+      "€800",
+      "€500",
+      "€300",
+      "€200"
+    ],
+    "key": [
+      3
+    ],
+    "hint": "Which amounts remain after the costs directly associated with sales?",
+    "explanation": "Contribution is revenue minus variable costs: 500 − 300 = 200."
+  },
+  {
+    "id": "ana-b002",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A dashboard shows monthly sales. What should be agreed before comparing the numbers across months?",
+    "options": [
+      "Only the chart colour",
+      "A consistent metric definition and time period",
+      "The font size",
+      "The number of dashboard tabs"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What makes two numbers comparable?",
+    "explanation": "Consistent metric definitions, scope and time periods make comparisons meaningful."
+  },
+  {
+    "id": "ana-v2-001",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Sales increase from €200 to €250. What is the percentage increase?",
+    "options": [
+      "20%",
+      "25%",
+      "50%",
+      "125%"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Which value is the baseline?",
+    "explanation": "The increase is 50 divided by the original 200, or 25%."
+  },
+  {
+    "id": "ana-v2-002",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A store receives 400 visitors and 20 make a purchase. What is the visitor conversion rate?",
+    "options": [
+      "2%",
+      "5%",
+      "20%",
+      "40%"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Compare the purchasing visitors with the total visitor population.",
+    "explanation": "20/400 = 5%, assuming each purchasing visitor is counted once."
+  },
+  {
+    "id": "ana-v2-003",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which chart best shows monthly revenue over a two-year period?",
+    "options": [
+      "A line chart with a chronological axis",
+      "A pie chart with 24 slices",
+      "A single KPI without history",
+      "An unordered table of colours"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Which visual makes changes over time easiest to follow?",
+    "explanation": "A chronological line chart makes trends and seasonality visible."
+  },
+  {
+    "id": "ana-v2-004",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A product sells for €80 and costs €60 per unit. What is its gross margin percentage on sales?",
+    "options": [
+      "25%",
+      "33.3%",
+      "75%",
+      "20%"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "The denominator is the sales price, not the cost.",
+    "explanation": "Gross margin is (80−60)/80 = 25%."
+  },
+  {
+    "id": "ana-v2-005",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "There are 6 orders with total net sales of €300. What is average order value?",
+    "options": [
+      "€50",
+      "€60",
+      "€300",
+      "€1,800"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "What is the unit of observation?",
+    "explanation": "Divide total net sales by the number of orders."
+  },
+  {
+    "id": "ana-v2-006",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which measure is a stock rather than a flow?",
+    "options": [
+      "Monthly revenue",
+      "Daily units sold",
+      "Inventory on hand at closing time",
+      "Weekly shipping expenses"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Does the measure describe a moment or activity over a period?",
+    "explanation": "Inventory on hand is a point-in-time balance."
+  },
+  {
+    "id": "ana-v2-007",
+    "topic": "analytics",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A product costs €40 and sells for €50. A 10% discount is applied, while unit cost stays fixed. What is the new contribution per unit?",
+    "options": [
+      "€10",
+      "€9",
+      "€5",
+      "€4"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Apply the discount to selling price, not the contribution.",
+    "explanation": "Discounted price is €45; contribution is €5."
+  },
+  {
+    "id": "ana-v2-008",
+    "topic": "analytics",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A campaign costs €1,000 and acquires 40 new customers; 10 purchases are from existing customers. What is the new-customer acquisition cost?",
+    "options": [
+      "€20",
+      "€25",
+      "€100",
+      "€40"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Which customers belong in the denominator?",
+    "explanation": "CAC is campaign cost divided by acquired new customers: 1000/40."
+  },
+  {
+    "id": "ana-v2-009",
+    "topic": "analytics",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A dashboard shows a conversion rate of 10% last week and 12% this week. What is the change in percentage points?",
+    "options": [
+      "20 points",
+      "2 points",
+      "12 points",
+      "0.2 points"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Distinguish absolute rate differences from relative growth.",
+    "explanation": "12%−10%=2 percentage points; the relative increase is 20%."
+  },
+  {
+    "id": "ana-v2-010",
+    "topic": "analytics",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A product has a €15 unit contribution and fixed costs are €3,000. Under constant unit economics, how many units break even?",
+    "options": [
+      "45",
+      "150",
+      "200",
+      "450"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "At break-even, accumulated contribution offsets fixed cost.",
+    "explanation": "3000/15 = 200 units."
+  },
+  {
+    "id": "ana-v2-011",
+    "topic": "analytics",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "Monthly recurring revenue starts at €10,000. Existing customers add €800, contract by €300 and churn €500. New customers add €1,000. What is net revenue retention for the starting cohort?",
+    "options": [
+      "100%",
+      "110%",
+      "95%",
+      "108%"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Exclude customers who joined during the measurement period.",
+    "explanation": "(10000+800−300−500)/10000=100%."
+  },
+  {
+    "id": "ana-v2-012",
+    "topic": "analytics",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A warehouse has 1,000 available machine hours and records 750 productive hours. What is productive utilization under this definition?",
+    "options": [
+      "25%",
+      "75%",
+      "133%",
+      "100%"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Compare the realized productive hours with available capacity.",
+    "explanation": "750/1000=75%."
+  },
+  {
+    "id": "ana-v2-013",
+    "topic": "analytics",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "Two regions have refund rates of 5% on 100 orders and 10% on 900 orders. What is the overall order refund rate?",
+    "options": [
+      "7.5%",
+      "9.5%",
+      "5.5%",
+      "10%"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "The regions have very different order counts.",
+    "explanation": "(5+90)/1000=9.5%; do not take an unweighted mean."
+  },
+  {
+    "id": "ana-v2-014",
+    "topic": "analytics",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A report compares January revenue with February revenue, but February data ends on the 12th. Which comparison is most useful?",
+    "options": [
+      "Full January against partial February with no label",
+      "Comparable elapsed periods, with February clearly marked incomplete",
+      "Annual revenue against partial February",
+      "Extrapolate February without stating assumptions"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Are the periods equally complete?",
+    "explanation": "A like-for-like elapsed-period comparison avoids confusing incomplete data with decline."
+  },
+  {
+    "id": "ana-v2-015",
+    "topic": "analytics",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "Two channels each improve conversion, but aggregate conversion falls because traffic shifts toward the lower-converting channel. What explains this?",
+    "options": [
+      "A change in channel mix can reverse the aggregate trend",
+      "Averages cannot decrease when every subgroup improves",
+      "Every conversion event must be duplicated",
+      "The numerator must be negative"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Consider changing subgroup weights.",
+    "explanation": "Simpson's paradox can occur when aggregation weights change."
+  },
+  {
+    "id": "ana-v2-016",
+    "topic": "analytics",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A randomized experiment reports €5 higher average spend among buyers in treatment. Treatment also changes the probability of buying. Which primary metric preserves the randomized comparison for revenue?",
+    "options": [
+      "Revenue per assigned visitor, including non-buyers",
+      "Revenue per buyer only",
+      "Revenue per returning buyer only",
+      "Revenue per visitor who clicked the treatment"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Does conditioning on a post-assignment behavior preserve comparable groups?",
+    "explanation": "Intent-to-treat revenue per assigned visitor retains all randomized units."
+  },
+  {
+    "id": "ana-v2-017",
+    "topic": "analytics",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "An advertiser pauses a campaign and revenue falls 15% the next week. What evidence is needed to interpret the decline as causal?",
+    "options": [
+      "The temporal sequence alone",
+      "A credible counterfactual, such as a randomized holdout or defensible quasi-experiment",
+      "A higher dashboard refresh rate",
+      "A larger attribution window only"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What would sales have been without the campaign change?",
+    "explanation": "Causal impact requires a credible estimate of the counterfactual."
+  },
+  {
+    "id": "ana-v2-018",
+    "topic": "analytics",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A forecast is evaluated on randomly split daily time-series observations, with features calculated using the entire series. What is the central risk?",
+    "options": [
+      "Information from future periods leaks into training and validation",
+      "A random split guarantees out-of-time accuracy",
+      "Time-series errors must always be zero",
+      "Daily observations cannot be used in forecasting"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Would all the features be available on the forecast date?",
+    "explanation": "Use chronological validation and features constructed from information available at prediction time."
+  },
+  {
+    "id": "ana-v2-019",
+    "topic": "analytics",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A business tests 30 independent KPIs at significance level 5%, all null hypotheses true. Approximately how many false positives are expected?",
+    "options": [
+      "0",
+      "1.5",
+      "5",
+      "30"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Multiply the number of tests by the per-test error probability.",
+    "explanation": "The expected false positives are 30×0.05=1.5; multiple-testing controls may be appropriate."
+  },
+  {
+    "id": "ana-v2-020",
+    "topic": "analytics",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A company reports churn on all accounts, including those created after the start of the month. What is a defensible starting-cohort churn denominator?",
+    "options": [
+      "Accounts active at the start of the month and eligible to churn",
+      "All accounts ever created",
+      "Only accounts that churned",
+      "All new signups during the month"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Define the risk population before the observation period.",
+    "explanation": "Starting-cohort churn uses the population at risk at the start."
+  },
+  {
+    "id": "ana-v2-021",
+    "topic": "analytics",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A staffing decision is based on average handling time; two teams handle cases of very different complexity. What analysis better supports the comparison?",
+    "options": [
+      "Rank raw averages without further analysis",
+      "Stratify or adjust for case mix, inspect distributions and quality outcomes",
+      "Exclude every slow case",
+      "Compare only the smallest team"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What else might explain differences in handling time?",
+    "explanation": "Case mix and service quality affect interpretation of productivity metrics."
+  },
+  {
+    "id": "ana-v2-022",
+    "topic": "analytics",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A business considers replacing a product with contribution €20/unit. It uses two hours of a constrained machine. An alternative contributes €15/unit and uses one hour. If machine time is the only binding resource and demand is sufficient, which has higher contribution per constrained hour?",
+    "options": [
+      "Current product",
+      "Alternative product",
+      "They are equal",
+      "Cannot calculate from these data"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Use the scarce resource as the denominator.",
+    "explanation": "Current product contributes €10/hour; alternative contributes €15/hour."
+  }
+]
