@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "sql",
+      "label": "SQL",
+      "file": "sql.json"
+    },
+    {
+      "id": "engineering",
+      "label": "Data Engineering",
+      "file": "engineering.json"
+    },
+    {
+      "id": "analytics",
+      "label": "Business Analytics",
+      "file": "analytics.json"
+    }
+  ]
+}
