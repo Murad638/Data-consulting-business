@@ -19,10 +19,15 @@ test('essential: navigation',async({page})=>{
  await page.locator('[data-flow="2"]').click();await expect(page.locator('#flow-title')).toHaveText('Meet ProDelta');
  await page.getByRole('link',{name:'Open assessments →'}).click();
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
+ await expect(page.locator('#catalog-count')).toContainText('33 available');
+ await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText('6 available');
+ await page.locator('#difficulty-select').selectOption('all');
  await page.locator('#start-session').click();
  const target=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));const index=s.ids.findIndex(id=>window.prodeltaQuestionBank.find(q=>q.id===id).type==='single');const q=window.prodeltaQuestionBank.find(q=>q.id===s.ids[index]);return {index,wrong:q.options.findIndex((_,i)=>!q.key.includes(i))};});
  await page.locator('#navigator button').nth(target.index).click();
  await page.locator('#question input[data-choice="'+target.wrong+'"]').check();
+ await page.locator('.guidance-hint summary').click();await expect(page.locator('.guidance-hint p')).toBeVisible();
+ await expect(page.locator('#question [data-outcome]')).toHaveCount(0);
  await page.locator('#check-answer').click();
  const wrongAnswer=page.locator('#question [data-outcome="wrong"]'),rightAnswer=page.locator('#question [data-outcome="correct"]');
  await expect(wrongAnswer).toHaveCSS('background-color','rgb(252, 235, 237)');
@@ -34,7 +39,7 @@ test('essential: navigation',async({page})=>{
  await page.locator('#flag').click();await expect(page.locator('#flag')).toHaveAttribute('aria-pressed','true');
  await page.reload();await page.locator('#resume-session').click();await expect(page.locator('#flag')).toHaveAttribute('aria-pressed','true');
  await page.locator('#finish').click();await page.locator('#confirm-submit').click();
- await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText('26 unanswered');
+ await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText('29 unanswered');
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
  await page.locator('.workspace-exit').click();await page.getByRole('link',{name:'Open SQL Lab →'}).click();
