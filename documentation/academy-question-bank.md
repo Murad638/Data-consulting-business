@@ -1,0 +1,16 @@
+# Managing ProDelta Academy questions
+
+Edit the JSON files in docs/assets/questions/ using GitHub or a local editor. Do not edit the assessment engine to add questions.
+
+- catalog.json lists topic IDs, display labels and JSON filenames.
+- sql.json, engineering.json and analytics.json contain questions.
+- Add a new topic by creating its JSON array and registering its filename in catalog.json. Topic IDs must match the topic field of each record.
+- Each question has a globally unique, permanent id, topic, difficulty (beginner/intermediate/advanced), type (single/multi/order), prompt, options, key (zero-based option indexes; ordered for ordering questions), hint and explanation. Optional code is displayed as a code block.
+- Hints are conceptual prompts, not answers, SQL solutions or exact implementation steps. Explanations may reveal answers after checking or submitting an attempted question.
+- Do not change option order, correct keys or meaning under an existing ID once published; create a new ID for a material revision. Removing old IDs can invalidate saved sessions.
+- All existing questions are public practice content. The browser loads answer keys, so never put confidential hiring questions, applicant data, CVs or actual client data here.
+- Use small reviewed batches and unique IDs. The current loader fetches every topic; introduce per-topic loading and indexed storage when the bank grows materially.
+- Branch from test, open a PR to test only, and review question accuracy before release. Main is controlled by the owner.
+
+## Future private recruitment
+Separate public practice from private versioned assessment blueprints and candidate-specific attempts. Use authenticated server-side evaluation, private CV storage, secure invitation links, expiration, role-scoped access, retention/deletion controls and manual review. No automatic hiring promises. Publish only real opportunities or clearly labelled expressions of interest.
