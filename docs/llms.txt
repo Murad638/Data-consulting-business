@@ -37,3 +37,5 @@ ProDelta helps businesses understand profitability, connect existing data source
 - [Replay-safe data pipelines](https://prodelta.ee/pages/insights/replay-safe-data-pipelines): Advanced guide to CDC, retries, source versions, checkpoints and reconciliation.
 
 - [SME business priorities](https://prodelta.ee/pages/insights/what-small-businesses-should-focus-on): Practical guide to cash flow, profitable growth, customers, operations and decision-making.
+
+- [Working with CDC and streaming data](https://prodelta.ee/pages/insights/working-with-cdc-and-streaming-data): Advanced guide to event time, source ordering, watermarks and late corrections.
