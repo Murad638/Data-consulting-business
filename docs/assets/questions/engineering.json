@@ -1,0 +1,625 @@
+[
+  {
+    "id": "q1",
+    "topic": "engineering",
+    "type": "single",
+    "prompt": "An order CDC feed contains multiple versions per order. A late arrival has an older updated_at than the current version. Which deduplication rule is correct? ",
+    "options": [
+      "Keep latest ingestion timestamp only",
+      "ROW_NUMBER by order_id ordered by updated_at DESC, ingested_at DESC, event_id DESC",
+      "Keep MAX(event_id) only",
+      "DISTINCT on all fields"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "Business version time takes precedence; ingestion time and a stable ID break ties deterministically.",
+    "difficulty": "advanced",
+    "hint": "Which timestamp represents the business change, rather than its arrival? What happens when timestamps tie?"
+  },
+  {
+    "id": "q5",
+    "topic": "engineering",
+    "type": "single",
+    "prompt": "An incremental pipeline uses MAX(event_time) as its sole watermark. Source records can arrive three days late. What design best prevents missing data?",
+    "options": [
+      "Read only event_time greater than the watermark",
+      "Use ingestion/change tracking or an overlapping lookback with idempotent upsert and reconciliation",
+      "Reset all destination data daily regardless of volume",
+      "Deduplicate on event_date only"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "Change tracking or a bounded reprocessing window captures late data. An idempotent key-based write prevents duplicates.",
+    "difficulty": "advanced",
+    "hint": "Compare the event clock with the arrival clock. What happens when a record arrives behind the watermark?"
+  },
+  {
+    "id": "q7",
+    "topic": "engineering",
+    "type": "single",
+    "prompt": "In pandas, merging transactions with a supposedly unique product master unexpectedly doubles revenue. Which action is most useful?",
+    "options": [
+      "Use merge(validate='many_to_one'), investigate duplicate dimension keys, and reconcile before and after",
+      "Call drop_duplicates() on the merged frame without a key",
+      "Switch the join from left to inner",
+      "Set all duplicate product prices to zero"
+    ],
+    "key": [
+      0
+    ],
+    "explanation": "Cardinality validation makes the contract explicit, and reconciliation detects unintended measure multiplication.",
+    "difficulty": "intermediate",
+    "hint": "What relationship did you expect between the two join keys?"
+  },
+  {
+    "id": "q12",
+    "topic": "engineering",
+    "type": "single",
+    "prompt": "A reconciliation compares source and target only by grand total. Both totals match, but two days have offsetting errors. What additional check is appropriate?",
+    "options": [
+      "Round totals to the nearest thousand",
+      "Compare the number of columns",
+      "Reconcile by stable keys or business partitions with unmatched-row and variance checks",
+      "Compare only the most recent record"
+    ],
+    "key": [
+      2
+    ],
+    "explanation": "Granular reconciliation catches cancelling errors, missing keys and duplicated records that grand totals conceal.",
+    "difficulty": "intermediate",
+    "hint": "Can errors cancel each other out at the grand-total level?"
+  },
+  {
+    "id": "q13",
+    "topic": "engineering",
+    "type": "single",
+    "prompt": "A Python ETL reads an API with cursor pagination. A retry of the same cursor can return overlapping records. How should the destination behave?",
+    "options": [
+      "Append every returned record to preserve all retries",
+      "Use stable business/event keys, idempotent writes, and persist cursor progress only after durable success",
+      "Trust the page count as proof of uniqueness",
+      "Use the request time as the unique record key"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "Checkpointing after durable writes and deduplication by stable keys make retries and overlapping pages safe.",
+    "difficulty": "advanced",
+    "hint": "Imagine the same API page being processed twice after a crash."
+  },
+  {
+    "id": "q15",
+    "topic": "engineering",
+    "type": "single",
+    "prompt": "A pipeline silently replaces missing unit costs with zero. Sales are complete, but some cost records are delayed. What is a defensible reporting approach?",
+    "options": [
+      "Publish completeness flags, separate provisional margin from confirmed margin, and backfill when costs arrive",
+      "Treat all missing costs as free inventory",
+      "Exclude affected revenue without disclosing it",
+      "Use average margin as the final accounting result"
+    ],
+    "key": [
+      0
+    ],
+    "explanation": "Missing costs are unknown, not zero. Explicit quality flags and controlled backfill protect decision quality.",
+    "difficulty": "intermediate",
+    "hint": "Is an unknown cost equivalent to an actual zero cost?"
+  },
+  {
+    "id": "q18",
+    "topic": "engineering",
+    "type": "single",
+    "prompt": "A report must reproduce the result as originally published, even when source records are corrected later. Which design best supports that requirement?",
+    "options": [
+      "Overwrite all historical values with the newest version",
+      "Cache the latest dashboard screenshot",
+      "Use only current dimension values",
+      "Preserve versioned inputs or bitemporal/snapshot history and the calculation version"
+    ],
+    "key": [
+      3
+    ],
+    "explanation": "Reproducibility requires the historical data state and transformation logic used for publication.",
+    "difficulty": "advanced",
+    "hint": "What data state existed at the original publication time?"
+  },
+  {
+    "id": "q19",
+    "topic": "engineering",
+    "type": "single",
+    "prompt": "A dashboard refresh slows from 2 to 25 minutes after a new many-to-many relationship. What should you investigate first?",
+    "options": [
+      "Inspect query plans, join cardinalities and intermediate row counts before changing indexes or hardware",
+      "Increase every database timeout",
+      "Add indexes to every column indiscriminately",
+      "Remove all validation steps"
+    ],
+    "key": [
+      0
+    ],
+    "explanation": "Measure the actual bottleneck and detect cardinality explosions before applying a fix.",
+    "difficulty": "intermediate",
+    "hint": "What evidence would tell you where the extra processing occurs?"
+  },
+  {
+    "id": "m1",
+    "topic": "engineering",
+    "type": "multi",
+    "prompt": "A CDC consumer must handle retries, late events and deletes. Which controls are required for an idempotent current-state table? Select all that apply.",
+    "options": [
+      "Use a stable source business key and deterministic version ordering",
+      "Apply delete/tombstone semantics to the winning version",
+      "Commit the checkpoint before the destination write",
+      "Persist the checkpoint only after the destination write is durable",
+      "Use a new random destination key on every retry"
+    ],
+    "key": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "Stable keys and version order preserve the winning event, tombstones preserve deletes, and durable writes before checkpoint advancement prevent lost changes. Retrying a durable write must be idempotent.",
+    "difficulty": "advanced",
+    "hint": "Consider the consequences of a retry after the write but before progress is saved."
+  },
+  {
+    "id": "o1",
+    "topic": "engineering",
+    "type": "order",
+    "prompt": "Arrange the stages of a retry-safe incremental pipeline. Assume an atomic destination transaction and an external checkpoint written only after successful commit.",
+    "options": [
+      "Read the previous committed checkpoint and fetch the next change batch",
+      "Validate schema, keys and version order; quarantine invalid records",
+      "Apply deterministic changes in the destination transaction",
+      "Commit the destination transaction",
+      "Advance the external checkpoint"
+    ],
+    "key": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "explanation": "Read from a known durable position, validate input, apply deterministic changes, commit the data, then advance the checkpoint. A retry between commit and checkpoint must safely reapply the batch.",
+    "difficulty": "advanced",
+    "hint": "Imagine a crash between each adjacent pair of operations. Which states would be recoverable?"
+  },
+  {
+    "id": "c1",
+    "topic": "engineering",
+    "type": "multi",
+    "prompt": "A daily revenue pipeline reports a sudden 30% decline. The source API recently changed pagination. What should the engineer do before reporting a business decline? Select all that apply.",
+    "options": [
+      "Reconcile source counts and totals by business date and status",
+      "Check pagination completion, cursor progress and source freshness",
+      "Replace missing dates with zero and publish immediately",
+      "Compare current and previous extraction coverage and inspect rejected records",
+      "Increase forecasted revenue to match the previous month"
+    ],
+    "key": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "Confirm completeness and source behavior before interpreting the drop. Missing extraction coverage is not evidence of lower actual sales.",
+    "difficulty": "intermediate",
+    "hint": "What evidence would distinguish a real decline from an incomplete extraction?"
+  },
+  {
+    "id": "eng-b001",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "An automated job fails. Which information is most useful for investigating the failed run?",
+    "options": [
+      "Only the job name",
+      "The last successful run's screenshot",
+      "Run logs, error message and execution time",
+      "The number of dashboards"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "What evidence would help locate the failing step?",
+    "explanation": "Logs, errors and run metadata help identify where and when a pipeline failed."
+  },
+  {
+    "id": "eng-b002",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A source file contains the same business record twice. What should you determine before removing duplicates?",
+    "options": [
+      "Whether the records share the intended business key and represent the same event",
+      "Whether both rows have the same colour",
+      "Whether the file is larger than yesterday",
+      "Whether the column names are alphabetical"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "What identifies a real business event rather than a similar-looking row?",
+    "explanation": "Duplicate detection requires an agreed grain and business or event key."
+  },
+  {
+    "id": "eng-v2-001",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "In an ETL process, where is data transformed before loading the final target?",
+    "options": [
+      "In the transformation stage",
+      "Only in the final dashboard",
+      "Only in the source application",
+      "After the data has been deleted"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Think about the sequence represented by the acronym.",
+    "explanation": "ETL means extract, transform, load."
+  },
+  {
+    "id": "eng-v2-002",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A pipeline consumes a CSV with a newly added column. What should you check first?",
+    "options": [
+      "Whether the schema contract permits the change",
+      "Whether the file name is shorter",
+      "Whether the dashboard uses blue",
+      "Whether the server clock is UTC"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "What agreement exists between producers and consumers?",
+    "explanation": "Schema compatibility determines whether a structural change is safe."
+  },
+  {
+    "id": "eng-v2-003",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which artifact describes when and how a dataset was produced?",
+    "options": [
+      "Data lineage and run metadata",
+      "A chart legend",
+      "A random UUID without context",
+      "A password hash"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Think about traceability.",
+    "explanation": "Lineage connects sources, transformations and outputs; run metadata identifies execution details."
+  },
+  {
+    "id": "eng-v2-004",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "What is a full load?",
+    "options": [
+      "Load all records in the defined source scope",
+      "Load only rows modified today",
+      "Load only invalid records",
+      "Load the table schema without data"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Compare complete and incremental refreshes.",
+    "explanation": "A full load processes the complete defined dataset."
+  },
+  {
+    "id": "eng-v2-005",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A secret is needed to access a database. Where should it be kept?",
+    "options": [
+      "In a public repository",
+      "In a managed secret store or protected runtime configuration",
+      "In the dashboard title",
+      "In the exported CSV"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Who should be able to read credentials?",
+    "explanation": "Secrets should be managed outside source code and exposed only to authorized workloads."
+  },
+  {
+    "id": "eng-v2-006",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which check detects rows without a required customer identifier?",
+    "options": [
+      "Null or completeness check",
+      "Chart comparison",
+      "File compression",
+      "Sort order check"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "What property does a required field need?",
+    "explanation": "Completeness checks identify missing required values."
+  },
+  {
+    "id": "eng-v2-007",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Why schedule a pipeline with dependencies?",
+    "options": [
+      "To ensure required inputs finish before downstream work starts",
+      "To make every job run simultaneously",
+      "To avoid recording failures",
+      "To hide the execution order"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Consider a report that requires an upstream table.",
+    "explanation": "Dependencies prevent downstream tasks from running before prerequisites are ready."
+  },
+  {
+    "id": "eng-v2-008",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A pipeline receives a valid file twice. Which design allows safe repeated processing?",
+    "options": [
+      "Append all records on every run",
+      "Use deterministic record keys and idempotent writes",
+      "Rename every row randomly",
+      "Disable retries"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What should the final state be after a repeated successful run?",
+    "explanation": "Idempotent operations converge on the intended state instead of duplicating output."
+  },
+  {
+    "id": "eng-v2-009",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A DAG has A and B independent; C requires both. Which execution plan is valid?",
+    "options": [
+      "C then A and B",
+      "A and B concurrently, then C after both succeed",
+      "A then C while B has not started",
+      "C only"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Identify the prerequisites of C.",
+    "explanation": "Independent tasks may run concurrently, but C must wait for both."
+  },
+  {
+    "id": "eng-v2-010",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "An API returns HTTP 429 with Retry-After. What is the preferred retry behavior?",
+    "options": [
+      "Retry continuously without delay",
+      "Respect Retry-After and use bounded backoff",
+      "Treat the response as a successful empty page",
+      "Delete the checkpoint"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "The server is communicating a temporary request limit.",
+    "explanation": "Respect rate-limit guidance and use controlled retries."
+  },
+  {
+    "id": "eng-v2-011",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A source adds an optional nullable field. Consumers read only named existing fields. What should you do?",
+    "options": [
+      "Assume it always breaks every consumer",
+      "Validate compatibility, update metadata and verify consumers",
+      "Drop all historical data",
+      "Change every field to text"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Consider whether the change alters existing consumer contracts.",
+    "explanation": "An additive optional field can be compatible, but validation and metadata updates are still needed."
+  },
+  {
+    "id": "eng-v2-012",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "Daily files sometimes arrive after a report is due. What is a good operational response?",
+    "options": [
+      "Publish missing data as zero with no warning",
+      "Track freshness, mark incomplete reports and reprocess when input arrives",
+      "Never refresh previous days",
+      "Fill all missing records with averages"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Distinguish a missing input from a real business zero.",
+    "explanation": "Freshness monitoring and controlled backfills preserve reporting integrity."
+  },
+  {
+    "id": "eng-v2-013",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A batch contains 1% invalid records, and the agreed policy allows valid rows through. How should invalid records be handled?",
+    "options": [
+      "Silently discard them",
+      "Quarantine with reason codes and reconcile counts",
+      "Coerce every field to a default",
+      "Stop monitoring the source"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What evidence is needed to investigate rejected records?",
+    "explanation": "Quarantine and count reconciliation make partial processing auditable."
+  },
+  {
+    "id": "eng-v2-014",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A job takes 40 minutes but runs every 15 minutes. What should be examined before changing resources?",
+    "options": [
+      "Concurrency limits, overlapping runs and actual stage timings",
+      "Only the logo",
+      "The query result column order",
+      "The number of users logged into email"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Can a later run begin before an earlier run completes?",
+    "explanation": "Measure stage bottlenecks and define overlap policy to prevent resource contention."
+  },
+  {
+    "id": "eng-v2-015",
+    "topic": "engineering",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A streaming aggregation uses event-time windows. Events arrive after the watermark and allowed lateness. What should the design specify?",
+    "options": [
+      "Every late event is guaranteed to update the result",
+      "A late-data policy, such as side output, correction or documented discard",
+      "Change all event timestamps to processing time",
+      "Disable all state expiration"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What happens once the system considers a window complete?",
+    "explanation": "Late-event behavior depends on the engine and configured policy; corrections require explicit handling."
+  },
+  {
+    "id": "eng-v2-016",
+    "topic": "engineering",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A Kafka consumer writes to a database and commits offsets separately. It crashes after the write but before committing the offset. What must be expected?",
+    "options": [
+      "The event cannot be replayed",
+      "The event may be replayed, so sink writes need deduplication or idempotency",
+      "The database automatically rolls back after the offset failure",
+      "The broker removes all older events"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Consider the order of the two durability boundaries.",
+    "explanation": "Separate commits can produce at-least-once delivery; the sink must tolerate retries."
+  },
+  {
+    "id": "eng-v2-017",
+    "topic": "engineering",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A distributed join has one key responsible for 60% of rows. Most tasks finish quickly but one remains slow. Which approach may address the bottleneck?",
+    "options": [
+      "Increase every task timeout only",
+      "Investigate skew and use suitable key salting or skew-aware joins",
+      "Sort only the small output table",
+      "Force a single partition for the entire job"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Look at the distribution of work across partitions.",
+    "explanation": "Skew-aware strategies distribute hot-key work while preserving correct joins."
+  },
+  {
+    "id": "eng-v2-018",
+    "topic": "engineering",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A historical backfill must use the transformation logic in effect when the original report was generated. Which assets are needed?",
+    "options": [
+      "Only the latest notebook",
+      "Versioned code, input snapshots or reproducible source history, and run configuration",
+      "Only aggregate output totals",
+      "Only the current schema"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What must be held constant to reproduce an earlier computation?",
+    "explanation": "Reproducible backfills require both historical inputs and the correct logic and configuration."
+  },
+  {
+    "id": "eng-v2-019",
+    "topic": "engineering",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "Two independent writers update the same logical partition. Which control protects against a lost update?",
+    "options": [
+      "Allow last writer to win without checking versions",
+      "Coordinate ownership or use transactional conflict detection and retry",
+      "Use different log filenames only",
+      "Increase the number of workers"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Consider what happens when both writers start from the same state.",
+    "explanation": "Ownership or optimistic concurrency controls prevent silent conflicting replacements."
+  },
+  {
+    "id": "eng-v2-020",
+    "topic": "engineering",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A CDC table keeps only the latest state but an upstream delete arrives before an older update is replayed. What must the consumer retain?",
+    "options": [
+      "Only rows that currently exist",
+      "Version information for deleted keys or tombstones until replay safety is assured",
+      "The oldest update only",
+      "A count of deletes without keys"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Could an older event resurrect a deleted entity?",
+    "explanation": "Retaining delete version information prevents stale updates from reviving removed records."
+  },
+  {
+    "id": "eng-v2-021",
+    "topic": "engineering",
+    "difficulty": "advanced",
+    "type": "single",
+    "prompt": "A pipeline uses a staging table then publishes a manifest identifying the new snapshot. When should the manifest become visible?",
+    "options": [
+      "Before staging begins",
+      "After all referenced data is durable and validated, through an atomic publication operation",
+      "After the first file is uploaded",
+      "At any time if file names are unique"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What would a reader encounter if the manifest appeared too early?",
+    "explanation": "Publish metadata only when the referenced snapshot is complete and consistent."
+  }
+]
