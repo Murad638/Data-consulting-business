@@ -1,0 +1,2 @@
+'use strict';
+(()=>{const b=document.getElementById('workspace-fullscreen');if(!b)return;if(!document.documentElement.requestFullscreen){b.hidden=true;return}b.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){b.textContent='Full screen unavailable'}};document.addEventListener('fullscreenchange',()=>{b.textContent=document.fullscreenElement?'Exit full screen':'Full screen'});})();
