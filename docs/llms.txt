@@ -21,6 +21,11 @@ ProDelta helps businesses understand profitability, connect existing data source
 
 - [LinkedIn](https://www.linkedin.com/company/prodelta-ee/): Official ProDelta company page.
 
+## Education and insights
+
+- [Academy](https://prodelta.ee/pages/academy/academy): Corporate training, sample learning materials and practice assessments.
+- [Insights](https://prodelta.ee/pages/insights/insights): Articles on business analytics and engineering.
+
 ## Optional
 
 - [Privacy notice](https://prodelta.ee/pages/company/privacy): Website data handling information.
