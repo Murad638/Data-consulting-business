@@ -9,6 +9,7 @@ function initPage(){
   let hoverOpened = false;
   drop.onpointerenter = event => {
    if (event.pointerType === 'mouse' && !toggle.offsetWidth && !drop.open) {
+    document.querySelectorAll('.drop').forEach(other=>{if(other!==drop)other.open=false});
     drop.open = true;
     hoverOpened = true;
    }
@@ -16,6 +17,7 @@ function initPage(){
   drop.querySelector('summary').onclick = event => {
    if (event.detail && hoverOpened && drop.open) event.preventDefault();
    hoverOpened = false;
+   if(!drop.open)document.querySelectorAll('.drop').forEach(other=>{if(other!==drop)other.open=false});
   };
   drop.onpointerleave = () => {
    if (hoverOpened && !drop.querySelector('.dropmenu :focus')) drop.open = false;
@@ -97,7 +99,7 @@ function initPage(){
  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}}),{threshold:.08});document.querySelectorAll('main .servicecard, main .step, main .feature').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight){el.classList.add('reveal');obs.observe(el);}});}
 }
 function scrollProgress(){const el=document.querySelector('.progress');if(el){const height=document.documentElement.scrollHeight-innerHeight;el.style.width=(height>0?scrollY/height*100:0)+'%';}}
-window.addEventListener('scroll',scrollProgress,{passive:true});window.addEventListener('resize',scrollProgress);document.addEventListener('click',e=>{const d=document.querySelector('.drop');if(d&&!d.contains(e.target))d.open=false;});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.drop');if(d?.open){d.open=false;d.querySelector('summary').focus();}const nav=document.querySelector('.nav');if(nav?.classList.contains('open')){nav.classList.remove('open');const t=document.querySelector('.navtoggle');t.setAttribute('aria-expanded','false');t.focus();}}});
+window.addEventListener('scroll',scrollProgress,{passive:true});window.addEventListener('resize',scrollProgress);document.addEventListener('click',e=>{document.querySelectorAll('.drop').forEach(d=>{if(!d.contains(e.target))d.open=false});});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const d=document.querySelector('.drop[open]');if(d){d.open=false;d.querySelector('summary').focus();}const nav=document.querySelector('.nav');if(nav?.classList.contains('open')){nav.classList.remove('open');const t=document.querySelector('.navtoggle');t.setAttribute('aria-expanded','false');t.focus();}}});
 document.addEventListener('DOMContentLoaded',()=>{initPage();scrollProgress();});
 
 
