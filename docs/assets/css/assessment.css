@@ -42,3 +42,57 @@ html[data-theme=dark] .workspace-page{--ws-answered:#9bcaff;--ws-answered-bg:#24
 .question-number{display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 3px}.nav-status-mark{font-size:13px;font-weight:800}.nav-flag-mark{position:absolute;top:-5px;right:-3px;background:var(--ws-flag-bg);color:var(--ws-flag);border:1px solid var(--ws-flag);border-radius:4px;padding:0 3px;font-size:12px;line-height:16px}.question-nav{grid-template-columns:repeat(auto-fit,minmax(45px,1fr));gap:8px}.question-number[data-status=correct] .nav-status-mark{color:var(--ws-good)}.question-number[data-status=wrong] .nav-status-mark{color:var(--ws-bad)}
 
 .catalog-fields{display:grid;align-content:start;gap:8px}.exam-start .catalog-fields label{padding:0;border:0;margin:3px 0 0;font-weight:650;cursor:default}.catalog-fields select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}.catalog-fields p{font-size:14px;margin-top:8px}.guidance-hint{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--paper)}.guidance-hint summary{cursor:pointer;font-weight:650;color:var(--violet)}.guidance-hint p{margin-top:8px}
+
+/* Assessment landing: useful library and resume information, not decorative filler. */
+.exam-start .setup-dashboard{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px;margin-top:24px}.setup-panel{min-width:0;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:20px}.setup-panel h2{font-size:21px;margin:0 0 9px}.setup-panel-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.setup-panel-heading h2{margin:0}.setup-panel-heading p{margin:0}.topic-library{display:grid;gap:9px}.topic-library-card{display:block;width:100%;text-align:left;padding:13px 15px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;cursor:pointer;font:inherit}.topic-library-card:hover,.topic-library-card[aria-pressed=true]{border-color:var(--ws-active);background:var(--soft)}.topic-library-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.topic-library-title strong{font-size:17px}.topic-library-title>span{font-size:14px;color:var(--muted)}.topic-levels{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted)}.topic-levels span{display:inline-flex;align-items:center;gap:6px}.topic-levels span::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ws-answered)}.topic-levels [data-level=intermediate]::before{background:var(--ws-active)}.topic-levels [data-level=advanced]::before{background:var(--ws-flag)}.setup-library>p{margin-top:12px}.setup-progress-body{display:grid;gap:10px;margin:16px 0}.setup-progress-body>strong{font-size:19px}.setup-progress-body p{margin:0;color:var(--muted);font-size:15px}.setup-progress-body progress{width:100%;height:12px;accent-color:var(--ws-active)}.setup-practical{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.setup-practical>div+div{border-left:1px solid var(--line);padding-left:20px}.setup-practical p{font-size:15px;color:var(--muted);margin:0 0 12px}.setup-note{margin-top:16px!important}.exam-start .catalog-fields{align-content:space-between}.exam-start .catalog-fields select{font:inherit}
+@media(max-width:700px){.exam-start .setup-dashboard,.setup-practical{grid-template-columns:minmax(0,1fr);gap:10px}.setup-panel{padding:14px}.setup-practical>div+div{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}.setup-panel h2{font-size:19px}.topic-library-card{padding:12px}.topic-library-title strong{font-size:16px}.setup-panel-heading{gap:4px}.setup-dashboard{margin-top:16px!important}}
+
+/* Comfortable reading at full width. Keep the site theme preference, not the marketing typography. */
+body.workspace-page{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.55;letter-spacing:normal;color:var(--ink);background:var(--paper)}
+body.workspace-page #main.exam-main,body.workspace-page #main.sql-main{width:100%;max-width:none;margin:0;padding:16px 22px 22px;background:var(--paper);color:var(--ink)}
+body.workspace-page .workspace-bar{padding-inline:22px}
+body.workspace-page .workspace-title,body.workspace-page .workspace-exit,body.workspace-page .workspace-brand-sub{font-size:15px}
+body.workspace-page .ws-muted,body.workspace-page .setup-note{font-size:15px;line-height:1.65}
+body.workspace-page .button,body.workspace-page .ws-btn{font-size:16px;min-height:44px}
+body.workspace-page h1,body.workspace-page h2,body.workspace-page h3{letter-spacing:-.02em}
+body.workspace-page h1{font-size:clamp(28px,2.4vw,36px)}body.workspace-page h2{font-size:23px}body.workspace-page h3{font-size:20px}
+body.workspace-page .exam-start>p,body.workspace-page .exam-start small{font-size:16px;line-height:1.6}
+body.workspace-page .exam-start legend,body.workspace-page .catalog-fields label{font-size:17px}
+body.workspace-page .exam-start select{font-size:17px}
+body.workspace-page .topic-library-card{padding:16px}
+body.workspace-page .topic-library-title strong{font-size:19px}
+body.workspace-page .topic-library-title>span{font-size:20px;color:var(--violet)}
+body.workspace-page .topic-description{font-size:16px;line-height:1.55;color:var(--muted);margin:7px 0}
+body.workspace-page .topic-levels{font-size:15px;gap:8px 16px}
+body.workspace-page .question-meta,body.workspace-page .exam-progress,body.workspace-page .exam-timer{font-size:15px}
+body.workspace-page #question legend{font-size:calc(21px * var(--question-scale));line-height:1.55;font-weight:650}
+body.workspace-page .answer-option{font-size:calc(18px * var(--question-scale));line-height:1.6}
+body.workspace-page .feedback-panel p,body.workspace-page .feedback-panel li{font-size:calc(17px * var(--question-scale));line-height:1.65}
+body.workspace-page .nav-legend,body.workspace-page .review-topic{font-size:15px}
+body.workspace-page .exam-code{font-size:calc(16px * var(--question-scale));line-height:1.65}
+body.workspace-page .sql-workspace>p,body.workspace-page .sql-workspace .note{font-size:16px;line-height:1.6}
+body.workspace-page .sql-workspace .sql-layout{grid-template-columns:minmax(235px,.82fr) minmax(0,1.8fr) minmax(0,1.15fr);align-items:start;gap:14px}
+body.workspace-page .sql-workspace .sql-tasks,body.workspace-page .sql-workspace .sql-editor-area,body.workspace-page .sql-results{padding:18px;gap:13px}
+body.workspace-page .sql-workspace .sql-editor-area{min-height:520px}
+body.workspace-page #sql-task-description,body.workspace-page #sql-status,body.workspace-page #sql-hint,body.workspace-page .sql-workspace details p{font-size:17px;line-height:1.65}
+body.workspace-page .sql-workspace label,body.workspace-page .sql-workspace summary{font-size:16px;font-weight:650}
+body.workspace-page #sql-editor{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:17px;line-height:1.7;min-height:310px;flex:0 0 auto;resize:vertical;tab-size:2;background:#f0f3f5;color:#182a36;border-color:#bac8cf}
+html[data-theme=dark] body.workspace-page #sql-editor{background:#121c1a;color:#e4eeeb;border-color:#43574e}
+body.workspace-page .sql-workspace .schema-list p{font-size:16px;line-height:1.6;margin:10px 0;overflow-wrap:anywhere}
+body.workspace-page .sql-workspace .project-code{font-size:16px;line-height:1.65}
+body.workspace-page .sql-workspace .project-table th,body.workspace-page .sql-workspace .project-table td{font-size:15px;padding:10px 12px}
+body.workspace-page .sql-task-list{display:grid;gap:8px;max-height:48vh;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px}
+body.workspace-page .sql-task-list button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);font:inherit;line-height:1.4}
+body.workspace-page .sql-task-list button strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+body.workspace-page .sql-task-list button small{font-size:14px;color:var(--muted)}
+body.workspace-page .sql-task-list button[aria-pressed=true]{border-color:var(--ws-active);background:var(--soft)}
+body.workspace-page .sql-tasks select{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}
+.coding-language{display:flex;flex-wrap:wrap;gap:7px;font-size:14px;align-items:center}
+.coding-language span{padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.coding-language .active-language{background:var(--soft);color:var(--violet);font-weight:700}
+.coding-language .future-language{color:var(--muted)}
+.sql-task-level{font-size:15px;font-weight:650;color:var(--violet);text-transform:capitalize}
+#sql-status[data-outcome=correct],#sql-status[data-outcome=wrong]{border-left:3px solid var(--ws-good);background:var(--ws-good-bg);padding:12px;color:var(--ws-good);border-radius:5px}
+#sql-status[data-outcome=wrong]{border-color:var(--ws-bad);background:var(--ws-bad-bg);color:var(--ws-bad)}
+@media(max-width:1100px){body.workspace-page .sql-workspace .sql-layout{grid-template-columns:minmax(210px,.7fr) minmax(0,1.6fr)}body.workspace-page .sql-results{grid-column:1/-1}}
+@media(max-width:700px){body.workspace-page #main.exam-main,body.workspace-page #main.sql-main{padding:12px}body.workspace-page .workspace-bar{padding-inline:10px}body.workspace-page .workspace-exit,body.workspace-page .workspace-tools .ws-btn{font-size:13px}body.workspace-page .sql-workspace .sql-layout{grid-template-columns:minmax(0,1fr)}body.workspace-page .sql-workspace .sql-tasks{display:flex}body.workspace-page .sql-results{grid-column:auto}body.workspace-page .sql-task-list{max-height:260px}body.workspace-page .sql-workspace .sql-tasks,body.workspace-page .sql-workspace .sql-editor-area,body.workspace-page .sql-results{padding:14px}body.workspace-page .sql-workspace .sql-editor-area{min-height:0}body.workspace-page #sql-editor{min-height:240px;font-size:16px}body.workspace-page #question legend{font-size:calc(19px * var(--question-scale))}body.workspace-page .answer-option{font-size:calc(16px * var(--question-scale))}body.workspace-page .question-controls .ws-btn,body.workspace-page .question-controls .button{font-size:14px}body.workspace-page .setup-panel{padding:14px}body.workspace-page .topic-levels{font-size:14px}body.workspace-page .exam-progress{font-size:13px}}
