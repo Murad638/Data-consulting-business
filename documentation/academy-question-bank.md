@@ -9,7 +9,7 @@ Edit the JSON files in docs/assets/questions/ using GitHub or a local editor. Do
 - Hints are conceptual prompts, not answers, SQL solutions or exact implementation steps. Explanations may reveal answers after checking or submitting an attempted question.
 - Do not change option order, correct keys or meaning under an existing ID once published; create a new ID for a material revision. Removing old IDs can invalidate saved sessions.
 - All existing questions are public practice content. The browser loads answer keys, so never put confidential hiring questions, applicant data, CVs or actual client data here.
-- Use small reviewed batches and unique IDs. The current loader fetches every topic; introduce per-topic loading and indexed storage when the bank grows materially.
+- Use small reviewed batches and unique IDs. After editing any topic file or the catalog, run `npm run build:questions` from the repository root and commit the regenerated `docs/assets/js/assessment-bank.js` together with the JSON changes. The existing unit command checks that the bundle matches the source files. The browser loads this generated bundle without fetching JSON at runtime. Do not edit the generated bundle manually. For thousands of questions, move to indexed storage or per-topic bundles and a private administration interface.
 - Branch from test, open a PR to test only, and review question accuracy before release. Main is controlled by the owner.
 
 ## Future private recruitment
