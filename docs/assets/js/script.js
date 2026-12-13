@@ -59,6 +59,7 @@ function initPage(){
   'data-integration':'Data Integration & Automation',
   consulting:'Dashboards & Analysis',
   intelligence:'Dashboards & Analysis',
+  training:'Corporate training',
   engineering:'Data Integration & Automation',
   automation:'Data Integration & Automation',
   modelling:'Data Integration & Automation',
