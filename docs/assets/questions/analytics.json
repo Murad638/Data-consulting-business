@@ -1,0 +1,74 @@
+[
+  {
+    "id": "q14",
+    "topic": "analytics",
+    "type": "single",
+    "prompt": "A marketing report calculates ROAS as all company revenue divided by paid-search spend. What is the key interpretation problem?",
+    "options": [
+      "ROAS must always be expressed as a percentage",
+      "The denominator must include payroll",
+      "Company revenue is never relevant to marketing",
+      "The numerator is not necessarily attributable to paid search; label the ratio honestly or use a defined attribution model"
+    ],
+    "key": [
+      3
+    ],
+    "explanation": "Total revenue/spend is not attributed ROAS. Attribution scope and time windows must match.",
+    "difficulty": "intermediate",
+    "hint": "Does the numerator represent the same marketing scope as the denominator?"
+  },
+  {
+    "id": "q20",
+    "topic": "analytics",
+    "type": "single",
+    "prompt": "A client asks to forecast next month's profit from only three months of sales and incomplete cost data. What is the strongest professional response?",
+    "options": [
+      "Fit a complex model and report a precise single value",
+      "Refuse all analysis until a full year is available",
+      "Provide a transparent scenario range with cost assumptions and data limitations, and explain what evidence is needed for a reliable forecast",
+      "Use the average sales growth rate as guaranteed profit growth"
+    ],
+    "key": [
+      2
+    ],
+    "explanation": "A scenario analysis can be useful while honestly reflecting insufficient data and uncertainty.",
+    "difficulty": "intermediate",
+    "hint": "Which assumptions can you support with the available history?"
+  },
+  {
+    "id": "ana-b001",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Revenue is €500 and variable costs are €300. What is the contribution before fixed costs?",
+    "options": [
+      "€800",
+      "€500",
+      "€300",
+      "€200"
+    ],
+    "key": [
+      3
+    ],
+    "hint": "Which amounts remain after the costs directly associated with sales?",
+    "explanation": "Contribution is revenue minus variable costs: 500 − 300 = 200."
+  },
+  {
+    "id": "ana-b002",
+    "topic": "analytics",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A dashboard shows monthly sales. What should be agreed before comparing the numbers across months?",
+    "options": [
+      "Only the chart colour",
+      "A consistent metric definition and time period",
+      "The font size",
+      "The number of dashboard tabs"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "What makes two numbers comparable?",
+    "explanation": "Consistent metric definitions, scope and time periods make comparisons meaningful."
+  }
+]
