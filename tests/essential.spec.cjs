@@ -8,7 +8,7 @@ test('essential: pages and local links',async({page})=>{
  await Promise.all([...links].map(async url=>expect((await page.request.get(url)).status(),url).toBe(200)));
 });
 test('essential: navigation',async({page})=>{
- await open(page,'pages/academy/academy.html');await page.locator('[data-training="2"]').click();await expect(page.locator('#training-name')).toHaveText('Data preparation & automation');await expect(page.locator('#training-tools')).toHaveText('SQL · Python · source exports');await expect(page.locator('#training-sales')).toHaveCount(0);await page.locator('[data-training="1"]').click();await expect(page.locator('#training-name')).toHaveText('Power BI dashboards & reporting');
+ await open(page,'pages/academy/academy.html');await page.locator('[data-training="2"]').click();await expect(page.locator('#training-name')).toHaveText('Data automation with Python');await expect(page.locator('#training-tools')).toHaveText('Python · SQL · source exports');await expect(page.locator('#training-sales')).toHaveCount(0);await page.locator('[data-training="1"]').click();await expect(page.locator('#training-name')).toHaveText('SQL & business reporting');await page.locator('[data-training-step="2"]').click();await expect(page.locator('#training-step-title')).toHaveText('Practise together');await expect(page.locator('[data-training-step="2"]')).toHaveAttribute('aria-pressed','true');
  await open(page,'index.html');
  const toggle=page.locator('.navtoggle');
  if(await toggle.isVisible())await toggle.click();
@@ -20,7 +20,7 @@ test('essential: navigation',async({page})=>{
  await page.locator('[data-flow="2"]').click();await expect(page.locator('#flow-title')).toHaveText('Meet ProDelta');
  await page.getByRole('link',{name:'Open assessments →'}).click();
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
- await expect(page.locator('#start-session')).toBeEnabled();
+ await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
  await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
  await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText(counts.beginner<20?'fewer than 20 questions':'20 randomly selected questions per session');
