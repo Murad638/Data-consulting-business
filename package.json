@@ -3,7 +3,8 @@
   "private": true,
   "version": "6.1.0",
   "scripts": {
-    "test:unit": "node --test tests/unit.test.cjs",
+    "build:questions": "node scripts/build-question-bank.cjs",
+    "test:unit": "node scripts/build-question-bank.cjs --check && node --test tests/unit.test.cjs",
     "test:browser": "playwright test",
     "test": "npm run test:unit && npm run test:browser"
   },
