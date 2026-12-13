@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 test.use({reducedMotion:'reduce'});
-async function open(page,path){const r=await page.goto(path);expect(r.status()).toBe(200);await expect(page.locator('main h1')).toBeVisible();}
+async function open(page,path){const r=await page.goto(path);expect(r.status()).toBe(200);await expect(page.locator('main h1:visible')).toBeVisible();}
 test('essential: pages and local links',async({page})=>{
  const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/academy/academy.html','pages/academy/learners.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/insights/insights.html'];
  const links=new Set();
