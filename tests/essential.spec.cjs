@@ -21,11 +21,11 @@ test('essential: navigation',async({page})=>{
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
- await expect(page.locator('#catalog-count')).toContainText(counts.total+' available');
- await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText(counts.beginner+' available');
+ await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
+ await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText(counts.beginner<20?'fewer than 20 questions':'20 randomly selected questions per session');
  await page.locator('#difficulty-select').selectOption('all');
  await expect(page.locator('#question-limit')).toHaveCount(0);
- await expect(page.locator('#catalog-count')).toContainText('20 randomly selected per session');
+ await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
  await expect(page.locator('.topic-library-card').first()).toBeVisible();
  await page.locator('#start-session').click();
  await expect(page.locator('#navigator button')).toHaveCount(Math.min(counts.total,20));
@@ -49,6 +49,9 @@ test('essential: navigation',async({page})=>{
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
  await page.locator('.workspace-exit').click();await page.getByRole('link',{name:'Open SQL Lab →'}).click();
+ await expect(page.locator('#sql-task-list button')).toHaveCount(24);
+ await page.locator('#sql-level').selectOption('beginner');await expect(page.locator('#sql-task-list button')).toHaveCount(8);
+ await page.locator('#sql-level').selectOption('advanced');await expect(page.locator('#sql-task-list button')).toHaveCount(8);
  await page.locator('#sql-hint-panel summary').click();await expect(page.locator('#sql-solution')).toBeHidden();
  await page.locator('#sql-editor').fill('WITH ranked AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY order_id ORDER BY updated_at DESC,ingested_at DESC,event_id DESC) AS rn FROM order_events) SELECT order_id,customer_id,ordered_at FROM ranked WHERE rn=1 AND status=\'completed\';');
  await page.locator('#sql-check').click();await expect(page.locator('#sql-status')).toContainText('matched both dataset variants',{timeout:15000});
