@@ -1,0 +1,298 @@
+[
+  {
+    "id": "q2",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A monthly dashboard joins order lines to campaign spend by day. Both sources have multiple rows per date. What is the correct approach for total daily contribution after ads?",
+    "options": [
+      "SUM(DISTINCT ad_spend) after joining",
+      "Join directly then group by date",
+      "Deduplicate campaign names before joining",
+      "Aggregate each source independently by date, join at date grain and reconcile both totals"
+    ],
+    "key": [
+      3
+    ],
+    "explanation": "Independent aggregation prevents many-to-many fan-out. SUM(DISTINCT) can incorrectly discard equal legitimate amounts.",
+    "difficulty": "intermediate",
+    "hint": "What does one row represent in each source before the join?"
+  },
+  {
+    "id": "q3",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A customer dimension uses SCD type 2. A sale occurred exactly at the boundary between two dimension versions. Which join avoids double counting?",
+    "options": [
+      "fact_time >= valid_from AND (fact_time < valid_to OR valid_to IS NULL)",
+      "fact_time BETWEEN valid_from AND valid_to",
+      "Join only the current row",
+      "Select the minimum valid_from per customer"
+    ],
+    "key": [
+      0
+    ],
+    "explanation": "Half-open intervals assign the boundary to exactly one version when intervals do not overlap.",
+    "difficulty": "advanced",
+    "hint": "At the exact boundary, could two versions qualify?"
+  },
+  {
+    "id": "q4",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "For a rolling seven-calendar-day revenue metric, the sales table omits days without orders. Which implementation is sound?",
+    "options": [
+      "ROWS BETWEEN 6 PRECEDING AND CURRENT ROW on the sparse sales table",
+      "LAG(revenue,6)",
+      "Build a daily calendar spine, left join daily sales, fill known zero days, then use a seven-row window",
+      "Filter to the last seven rows of every month"
+    ],
+    "key": [
+      2
+    ],
+    "explanation": "A dense calendar makes seven rows correspond to seven calendar days. Unknown source gaps should not silently become zero.",
+    "difficulty": "advanced",
+    "hint": "Does a row always represent a calendar day in this input?"
+  },
+  {
+    "id": "q6",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A monthly cohort table reports month-one retention as 60%. What should its denominator represent?",
+    "options": [
+      "All customers active in the retention month",
+      "All orders in the acquisition month",
+      "Only customers who returned at least once",
+      "Distinct customers in the original acquisition cohort eligible for the observed month"
+    ],
+    "key": [
+      3
+    ],
+    "explanation": "Retention is measured against the original cohort, not orders or the returning population. Incomplete observation windows need explicit treatment.",
+    "difficulty": "intermediate",
+    "hint": "Which population existed at the beginning of the retention measurement?"
+  },
+  {
+    "id": "q8",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "Three rows have (ts, amount) = (09:00,10), (09:00,20), (10:00,5). In SQLite, SUM(amount) OVER (ORDER BY ts) uses the default RANGE frame. What are the sums in that row order?",
+    "options": [
+      "10, 30, 35",
+      "30, 30, 35",
+      "10, 20, 5",
+      "35, 35, 35"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "The default RANGE frame includes all peers with the same ordering value, so both 09:00 rows see 30. Use a stable tie-breaker and ROWS for a per-row running sum.",
+    "difficulty": "advanced",
+    "hint": "How does the default window frame treat rows with identical ordering values?"
+  },
+  {
+    "id": "q9",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A SQL anti-join uses WHERE customer_id NOT IN (SELECT customer_id FROM blocked). The subquery can return NULL. What is the issue?",
+    "options": [
+      "NULL is ignored automatically",
+      "NOT IN can evaluate to UNKNOWN for otherwise unmatched rows; use correlated NOT EXISTS with explicit null policy",
+      "NOT IN performs a cross join",
+      "The query becomes equivalent to LEFT JOIN regardless of NULL"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "SQL three-valued logic makes NOT IN unsafe when the comparison set contains NULL. NOT EXISTS avoids that trap.",
+    "difficulty": "intermediate",
+    "hint": "Consider SQL's three-valued logic when a comparison contains NULL."
+  },
+  {
+    "id": "q10",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "Two orders for a customer share the same timestamp. You need a reproducible running revenue total per order. What is required?",
+    "options": [
+      "ORDER BY timestamp alone with a default RANGE frame",
+      "SUM(revenue) grouped by customer",
+      "ORDER BY revenue DESC",
+      "ORDER BY timestamp, order_id with an explicit ROWS frame"
+    ],
+    "key": [
+      3
+    ],
+    "explanation": "A stable tie-breaker and explicit row frame make per-order accumulation reproducible.",
+    "difficulty": "advanced",
+    "hint": "What happens to ordering when timestamps tie?"
+  },
+  {
+    "id": "q11",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "Product A has revenue 900 and contribution 180; product B has revenue 100 and contribution 60. A manager reports a combined contribution margin of 40%. What is the correct overall margin and why?",
+    "options": [
+      "40%, because product margins should have equal weight",
+      "26.7%, because revenue-weighted averages use a harmonic mean",
+      "24%, because total contribution is 240 on total revenue of 1,000",
+      "20%, because the higher-revenue product dominates"
+    ],
+    "key": [
+      2
+    ],
+    "explanation": "The ratio of sums is (180+60)/(900+100)=24%. The unweighted average of 20% and 60% is misleading.",
+    "difficulty": "intermediate",
+    "hint": "Would giving both products equal weight reflect their different sales volumes?"
+  },
+  {
+    "id": "q16",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A has keys (1,1,2,NULL) and B has keys (1,1,1,3,NULL). Under ordinary SQL equality, how many rows does A LEFT JOIN B ON A.key=B.key return?",
+    "options": [
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "key": [
+      2
+    ],
+    "explanation": "The two key-1 rows each match three B rows (6); key 2 and NULL each contribute one unmatched row. NULL does not equal NULL under ordinary equality.",
+    "difficulty": "intermediate",
+    "hint": "Count the matches for each left-hand row separately, including NULL."
+  },
+  {
+    "id": "q17",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "Daily balances: account A has 100 on Jan 30 and 110 on Jan 31; B has 200 on Jan 30, with no Jan 31 record. The metric is last known balance as of Jan 31 per account, carried forward where permitted. What is the portfolio balance?",
+    "options": [
+      "110",
+      "310",
+      "410",
+      "510"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "Select each account's latest eligible snapshot: A=110, B=200. Sum across accounts, not across dates. Missing snapshots must follow the agreed carry-forward policy.",
+    "difficulty": "intermediate",
+    "hint": "Is a balance a flow or a snapshot?"
+  },
+  {
+    "id": "m2",
+    "topic": "sql",
+    "type": "multi",
+    "prompt": "A daily sales report joins transactions to independently recorded advertising spend. Which validations detect unintended fan-out or missing coverage? Select all that apply.",
+    "options": [
+      "Compare independent source totals with joined totals by date",
+      "Check uniqueness at the intended grain on both aggregated inputs",
+      "Use SUM(DISTINCT amount) to eliminate all repeated values",
+      "Inspect unmatched dates from both sources",
+      "Confirm only that the final query compiles"
+    ],
+    "key": [
+      0,
+      1,
+      3
+    ],
+    "explanation": "Reconcile both measures, verify grain and inspect unmatched keys. Equal monetary values can be legitimate; DISTINCT is not a general fan-out fix.",
+    "difficulty": "intermediate",
+    "hint": "What properties would you expect to remain unchanged when combining independent sources?"
+  },
+  {
+    "id": "o2",
+    "topic": "sql",
+    "type": "order",
+    "prompt": "Arrange the logical CTE stages to calculate customer sessions using a 30-minute inactivity threshold.",
+    "options": [
+      "Partition events by customer and compute LAG(event_time) with a deterministic tie-breaker",
+      "Mark the first event and gaps greater than 30 minutes as session starts",
+      "Cumulatively sum start flags within each customer in event order",
+      "Group by customer and session number to calculate session metrics"
+    ],
+    "key": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "explanation": "LAG determines the prior event, flags identify boundaries, a cumulative sum assigns sessions, and grouping produces session-level metrics.",
+    "difficulty": "advanced",
+    "hint": "What information is needed before a session identifier can be assigned?"
+  },
+  {
+    "id": "d1",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A report needs the latest version per order, retaining only currently completed orders. What is wrong with this query?",
+    "code": "WITH ranked AS (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY order_id ORDER BY updated_at DESC, event_id DESC\n  ) AS rn\n  FROM order_events WHERE status = 'completed'\n)\nSELECT * FROM ranked WHERE rn = 1;",
+    "options": [
+      "The status predicate must be applied after selecting the latest version",
+      "ROW_NUMBER cannot partition by a business key",
+      "The CTE must be materialized for correctness",
+      "The ORDER BY must be ascending"
+    ],
+    "key": [
+      0
+    ],
+    "explanation": "Filtering completed events before ranking can revive an older completed order whose current version is cancelled. Rank all versions, then apply the status filter.",
+    "difficulty": "advanced",
+    "hint": "What happens to an order whose current status is cancelled?"
+  },
+  {
+    "id": "d2",
+    "topic": "sql",
+    "type": "single",
+    "prompt": "A LEFT JOIN is intended to keep customers with no qualifying orders. Which change preserves that behavior?",
+    "code": "SELECT c.id, COUNT(o.id)\nFROM customers c LEFT JOIN orders o ON c.id=o.customer_id\nWHERE o.status='completed'\nGROUP BY c.id;",
+    "options": [
+      "Change COUNT(o.id) to COUNT(*)",
+      "Move the status predicate into the JOIN ON condition",
+      "Add DISTINCT to the SELECT",
+      "Change LEFT JOIN to INNER JOIN"
+    ],
+    "key": [
+      1
+    ],
+    "explanation": "The WHERE predicate removes null-extended rows. The ON predicate restricts matched orders while keeping customers without a match.",
+    "difficulty": "intermediate",
+    "hint": "What happens to a customer with no matching order when a WHERE predicate is evaluated?"
+  },
+  {
+    "id": "sql-b001",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Which clause filters individual rows before grouping?",
+    "options": [
+      "WHERE",
+      "HAVING",
+      "ORDER BY",
+      "GROUP BY"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Think about whether the condition applies to input rows or aggregated groups.",
+    "explanation": "WHERE filters rows before grouping; HAVING filters grouped results."
+  },
+  {
+    "id": "sql-b002",
+    "topic": "sql",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A customer has no matching order. Which join keeps that customer in the result?",
+    "options": [
+      "INNER JOIN",
+      "LEFT JOIN from customers to orders",
+      "CROSS JOIN",
+      "Join only matched keys"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Which side contains the records you must preserve?",
+    "explanation": "A LEFT JOIN keeps every left-side row, with NULL values for missing right-side matches."
+  }
+]
