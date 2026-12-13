@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 test.use({reducedMotion:'reduce'});
 async function open(page,path){const r=await page.goto(path);expect(r.status()).toBe(200);await expect(page.locator('main h1:visible')).toBeVisible();}
 test('essential: pages and local links',async({page})=>{
- const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/academy/academy.html','pages/academy/learners.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/insights/insights.html','pages/insights/replay-safe-data-pipelines.html','pages/insights/what-small-businesses-should-focus-on.html','pages/insights/revenue-is-not-profit.html','pages/insights/data-grain-before-joining.html'];
+ const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/academy/academy.html','pages/academy/learners.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/insights/insights.html','pages/insights/replay-safe-data-pipelines.html','pages/insights/what-small-businesses-should-focus-on.html','pages/insights/revenue-is-not-profit.html','pages/insights/data-grain-before-joining.html','pages/insights/working-with-cdc-and-streaming-data.html'];
  const links=new Set();
  for(const path of paths){await open(page,path);for(const url of await page.locator('a[href],link[href],script[src]').evaluateAll(ns=>ns.map(n=>n.href||n.src).filter(u=>u&&u.startsWith(location.origin+'/Data-consulting-business/')).map(u=>u.split('#')[0])))links.add(url);}
  await Promise.all([...links].map(async url=>expect((await page.request.get(url)).status(),url).toBe(200)));
@@ -35,6 +35,11 @@ test('essential: navigation',async({page})=>{
  expect(await page.locator('#topic-library').evaluate(el=>el.clientHeight)).toBe(coverageHeight);
  await expect(page.locator('.coverage-skills p').first()).not.toBeEmpty();
  await expect(page.locator('#topic-library')).toContainText('Watermarks and streaming semantics');
+ await expect(page.locator('#recommended-learning')).toContainText('Working with CDC and streaming data');
+ await expect(page.locator('#recommended-learning')).not.toContainText('Revenue is not profit');
+ await page.locator('#topic-select').selectOption('analytics');await page.locator('#difficulty-select').selectOption('beginner');
+ await expect(page.locator('#recommended-learning')).toContainText('Revenue is not profit');
+ await expect(page.locator('#recommended-learning')).not.toContainText('Working with CDC and streaming data');
  await page.locator('#topic-select').selectOption('all');await page.locator('#difficulty-select').selectOption('all');
  await page.locator('#start-session').click();
  await expect(page.locator('#navigator button')).toHaveCount(Math.min(counts.total,20));
