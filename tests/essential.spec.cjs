@@ -2,13 +2,13 @@ const {test,expect}=require('@playwright/test');
 test.use({reducedMotion:'reduce'});
 async function open(page,path){const r=await page.goto(path);expect(r.status()).toBe(200);await expect(page.locator('main h1:visible')).toBeVisible();}
 test('essential: pages and local links',async({page})=>{
- const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/academy/academy.html','pages/academy/learners.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/insights/insights.html','pages/insights/replay-safe-data-pipelines.html'];
+ const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/academy/academy.html','pages/academy/learners.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/insights/insights.html','pages/insights/replay-safe-data-pipelines.html','pages/insights/what-small-businesses-should-focus-on.html','pages/insights/revenue-is-not-profit.html','pages/insights/data-grain-before-joining.html'];
  const links=new Set();
  for(const path of paths){await open(page,path);for(const url of await page.locator('a[href],link[href],script[src]').evaluateAll(ns=>ns.map(n=>n.href||n.src).filter(u=>u&&u.startsWith(location.origin+'/Data-consulting-business/')).map(u=>u.split('#')[0])))links.add(url);}
  await Promise.all([...links].map(async url=>expect((await page.request.get(url)).status(),url).toBe(200)));
 });
 test('essential: navigation',async({page})=>{
- await open(page,'pages/academy/academy.html');await page.locator('[data-training="2"]').click();await expect(page.locator('#training-name')).toHaveText('Data preparation & automation');await page.locator('#training-sales').fill('12000');await expect(page.locator('#training-margin')).toHaveText('45.8%');
+ await open(page,'pages/academy/academy.html');await page.locator('[data-training="2"]').click();await expect(page.locator('#training-name')).toHaveText('Data preparation & automation');await expect(page.locator('#training-tools')).toHaveText('SQL · Python · source exports');await expect(page.locator('#training-sales')).toHaveCount(0);await page.locator('[data-training="1"]').click();await expect(page.locator('#training-name')).toHaveText('Power BI dashboards & reporting');
  await open(page,'index.html');
  const toggle=page.locator('.navtoggle');
  if(await toggle.isVisible())await toggle.click();
@@ -27,9 +27,13 @@ test('essential: navigation',async({page})=>{
  await page.locator('#difficulty-select').selectOption('all');
  await expect(page.locator('#question-limit')).toHaveCount(0);
  await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
- await expect(page.locator('.coverage-topic')).toHaveCount(3);
+ await expect(page.locator('.coverage-topic')).toHaveCount(9);
+ const coverageHeight=await page.locator('#topic-library').evaluate(el=>el.clientHeight);
+ expect(await page.locator('#topic-library').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
  await page.locator('#topic-select').selectOption('engineering');await page.locator('#difficulty-select').selectOption('advanced');
  await expect(page.locator('.coverage-topic')).toHaveCount(1);await expect(page.locator('.coverage-level')).toHaveCount(1);
+ expect(await page.locator('#topic-library').evaluate(el=>el.clientHeight)).toBe(coverageHeight);
+ await expect(page.locator('.coverage-skills p').first()).not.toBeEmpty();
  await expect(page.locator('#topic-library')).toContainText('Watermarks and streaming semantics');
  await page.locator('#topic-select').selectOption('all');await page.locator('#difficulty-select').selectOption('all');
  await page.locator('#start-session').click();
