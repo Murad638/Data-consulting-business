@@ -19,8 +19,10 @@ test('essential: navigation',async({page})=>{
  await page.locator('[data-flow="2"]').click();await expect(page.locator('#flow-title')).toHaveText('Meet ProDelta');
  await page.getByRole('link',{name:'Open assessments →'}).click();
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
- await expect(page.locator('#catalog-count')).toContainText('33 available');
- await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText('6 available');
+ await expect(page.locator('#start-session')).toBeEnabled();
+ const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
+ await expect(page.locator('#catalog-count')).toContainText(counts.total+' available');
+ await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText(counts.beginner+' available');
  await page.locator('#difficulty-select').selectOption('all');
  await page.locator('#start-session').click();
  const target=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));const index=s.ids.findIndex(id=>window.prodeltaQuestionBank.find(q=>q.id===id).type==='single');const q=window.prodeltaQuestionBank.find(q=>q.id===s.ids[index]);return {index,wrong:q.options.findIndex((_,i)=>!q.key.includes(i))};});
@@ -39,10 +41,11 @@ test('essential: navigation',async({page})=>{
  await page.locator('#flag').click();await expect(page.locator('#flag')).toHaveAttribute('aria-pressed','true');
  await page.reload();await page.locator('#resume-session').click();await expect(page.locator('#flag')).toHaveAttribute('aria-pressed','true');
  await page.locator('#finish').click();await page.locator('#confirm-submit').click();
- await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText('29 unanswered');
+ await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText((Math.min(counts.total,30)-1)+' unanswered');
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
  await page.locator('.workspace-exit').click();await page.getByRole('link',{name:'Open SQL Lab →'}).click();
+ await page.locator('#sql-hint-panel summary').click();await expect(page.locator('#sql-solution')).toBeHidden();
  await page.locator('#sql-editor').fill('WITH ranked AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY order_id ORDER BY updated_at DESC,ingested_at DESC,event_id DESC) AS rn FROM order_events) SELECT order_id,customer_id,ordered_at FROM ranked WHERE rn=1 AND status=\'completed\';');
  await page.locator('#sql-check').click();await expect(page.locator('#sql-status')).toContainText('matched both dataset variants',{timeout:15000});
  await expect(page.locator('#sql-output tbody tr')).toHaveCount(56);
