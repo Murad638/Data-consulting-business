@@ -56,7 +56,6 @@ content:
         label: Draft (exclude from generated website)
         type: boolean
         default: true
-        required: true
       - name: topics
         label: Recommend in these assessment topics
         type: select
