@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://prodelta.ee/</loc></url>
+  <url><loc>https://prodelta.ee/pages/services/services</loc></url>
+  <url><loc>https://prodelta.ee/pages/analytics/work</loc></url>
+  <url><loc>https://prodelta.ee/pages/company/about</loc></url>
+  <url><loc>https://prodelta.ee/pages/company/contact</loc></url>
+  <url><loc>https://prodelta.ee/pages/company/privacy</loc></url>
+  <url><loc>https://prodelta.ee/pages/academy/academy</loc></url>
+  <url><loc>https://prodelta.ee/pages/insights/insights</loc></url>
+  <url><loc>https://prodelta.ee/pages/academy/learners</loc></url>
+  <url><loc>https://prodelta.ee/pages/academy/assessment</loc></url>
+  <url><loc>https://prodelta.ee/pages/academy/sql-lab</loc></url>
+@@ARTICLE_URLS@@</urlset>

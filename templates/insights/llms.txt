@@ -1,0 +1,39 @@
+# ProDelta
+
+> Boutique data and analytics consultancy for small and growing businesses in Estonia.
+
+ProDelta helps businesses understand profitability, connect existing data sources and simplify reporting. Dedicated data expertise without the cost of building an internal data team. The Analytics Lab contains illustrative synthetic data, not actual customer results.
+
+## Services
+
+- [All services](https://prodelta.ee/pages/services/services): Overview of consulting, engineering, analytics and ongoing support.
+- [Dashboards & Analysis](https://prodelta.ee/pages/services/services#dashboards-analysis): Business intelligence, dashboards and reporting.
+- [Calculators & Simulators](https://prodelta.ee/pages/services/services#calculators-simulators): Interactive pricing and profitability tools and custom models.
+- [Data Integration & Automation](https://prodelta.ee/pages/services/services#data-integration): Data architecture, engineering, automation, modelling and quality checks.
+- [Ongoing Data Partnership](https://prodelta.ee/pages/services/services#ongoing-data-partnership): Continued analytics and reporting support.
+
+## Explore and contact
+
+- [Home](https://prodelta.ee/): ProDelta's approach and business benefits.
+- [Analytics Lab](https://prodelta.ee/pages/analytics/work): Interactive synthetic-data demonstrations.
+- [About](https://prodelta.ee/pages/company/about): Background and approach.
+- [Contact](https://prodelta.ee/pages/company/contact): Request a consultation.
+
+- [LinkedIn](https://www.linkedin.com/company/prodelta-ee/): Official ProDelta company page.
+
+## Education and insights
+
+- [Academy](https://prodelta.ee/pages/academy/academy): Corporate data training for businesses.
+- [Professional learning](https://prodelta.ee/pages/academy/learners): Industry-style practice assessments and SQL challenges.
+- [Insights](https://prodelta.ee/pages/insights/insights): Articles on business analytics and engineering.
+
+## Optional
+
+- [Privacy notice](https://prodelta.ee/pages/company/privacy): Website data handling information.
+
+- [Professional assessments](https://prodelta.ee/pages/academy/assessment): Self-assessed professional practice and timed exams.
+- [SQL Lab](https://prodelta.ee/pages/academy/sql-lab): Browser-based SQL challenges across beginner, intermediate and advanced levels.
+
+## Insights articles
+
+@@ARTICLE_LINKS@@

@@ -4,11 +4,14 @@
   "version": "6.1.0",
   "scripts": {
     "build:questions": "node scripts/build-question-bank.cjs",
-    "test:unit": "node scripts/build-question-bank.cjs --check && node --test tests/unit.test.cjs",
+    "test:unit": "node scripts/build-insights.cjs --check && node scripts/build-question-bank.cjs --check && node --test tests/unit.test.cjs",
     "test:browser": "playwright test",
-    "test": "npm run test:unit && npm run test:browser"
+    "test": "npm run test:unit && npm run test:browser",
+    "build:insights": "node scripts/build-insights.cjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.56.1"
+    "@playwright/test": "1.56.1",
+    "marked": "16.4.2",
+    "yaml": "2.9.1"
   }
 }
