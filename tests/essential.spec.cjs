@@ -2,10 +2,56 @@ const {test,expect}=require('@playwright/test');
 test.use({reducedMotion:'reduce'});
 async function open(page,path){const r=await page.goto(path);expect(r.status()).toBe(200);await expect(page.locator('main h1:visible')).toBeVisible();}
 test('essential: pages and local links',async({page})=>{
- const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/academy/academy.html','pages/academy/learners.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/insights/insights.html','pages/insights/replay-safe-data-pipelines.html','pages/insights/what-small-businesses-should-focus-on.html','pages/insights/revenue-is-not-profit.html','pages/insights/data-grain-before-joining.html','pages/insights/working-with-cdc-and-streaming-data.html'];
+ const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/academy/academy.html','pages/academy/learners.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/insights/insights.html'];
+ await page.setViewportSize({width:1920,height:1000});
+ await open(page,'pages/insights/insights.html');
+ const indexAlignment=await page.evaluate(()=>({header:document.querySelector('.site-header .navrow').getBoundingClientRect().left,title:document.querySelector('.insights-intro .wrap').getBoundingClientRect().left,listing:document.querySelector('.insights-index').getBoundingClientRect().left}));
+ expect(Math.abs(indexAlignment.header-indexAlignment.title)).toBeLessThan(1);
+ expect(Math.abs(indexAlignment.header-indexAlignment.listing)).toBeLessThan(1);
+ const articlePaths=await page.locator('.insights-list article h2 a').evaluateAll(as=>as.map(a=>new URL(a.getAttribute('href'),location.href).pathname.split('/Data-consulting-business/').pop()));
+ paths.push(...articlePaths);
  const links=new Set();
- for(const path of paths){await open(page,path);for(const url of await page.locator('a[href],link[href],script[src]').evaluateAll(ns=>ns.map(n=>n.href||n.src).filter(u=>u&&u.startsWith(location.origin+'/Data-consulting-business/')).map(u=>u.split('#')[0])))links.add(url);}
+ for(const path of paths){await open(page,path);
+ if(!path.endsWith('/assessment.html')&&!path.endsWith('/sql-lab.html')){
+  const bounds=await page.evaluate(()=>{
+   const header=document.querySelector('.site-header .navrow').getBoundingClientRect();
+   const wraps=[...document.querySelectorAll('main .wrap, footer .wrap')].filter(el=>!el.parentElement.closest('.wrap')&&el.getBoundingClientRect().width>0);
+   return {width:header.width,left:header.left,wraps:wraps.map(el=>({left:el.getBoundingClientRect().left,width:el.getBoundingClientRect().width,className:el.className}))};
+  });
+  expect(bounds.width,path).toBeCloseTo(1440,0);
+  for(const item of bounds.wraps){
+   expect(Math.abs(item.left-bounds.left),path+' '+item.className).toBeLessThan(1);
+   expect(Math.abs(item.width-bounds.width),path+' '+item.className).toBeLessThan(1);
+  }
+ }
+ if(path.startsWith('pages/insights/')&&path!=='pages/insights/insights.html'){
+  const alignment=await page.evaluate(()=>({header:document.querySelector('.site-header .navrow').getBoundingClientRect().left,article:document.querySelector('.editorial-story').getBoundingClientRect().left}));
+  expect(Math.abs(alignment.header-alignment.article)).toBeLessThan(1);
+  const blocks=page.locator('.editorial-body pre');
+  const count=await blocks.count();
+  if(count){
+   await expect(page.locator('.article-code-frame')).toHaveCount(count);
+   await expect(page.locator('.article-code-language').first()).not.toBeEmpty();
+   await expect(page.locator('.article-code-copy').first()).toBeVisible();
+   if(path.endsWith('point-in-time-correctness.html')){
+    await expect(blocks.first().locator('.syntax-keyword').first()).toHaveText('SELECT');
+    await expect(blocks.first().locator('code')).toContainText('FROM orders AS o');
+   }
+  }
+ }
+ for(const url of await page.locator('a[href],link[href],script[src]').evaluateAll(ns=>ns.map(n=>n.href||n.src).filter(u=>u&&u.startsWith(location.origin+'/Data-consulting-business/')).map(u=>u.split('#')[0])))links.add(url);}
  await Promise.all([...links].map(async url=>expect((await page.request.get(url)).status(),url).toBe(200)));
+ for(const width of [820,390]){
+  await page.setViewportSize({width,height:900});
+  for(const path of ['index.html','pages/analytics/work.html','pages/academy/academy.html','pages/insights/insights.html','pages/insights/point-in-time-correctness.html']){
+   await open(page,path);
+   const alignment=await page.evaluate(()=>{const header=document.querySelector('.site-header .navrow').getBoundingClientRect();const content=document.querySelector('main .wrap').getBoundingClientRect();return {left:header.left,width:header.width,delta:Math.abs(header.left-content.left),widthDelta:Math.abs(header.width-content.width)}});
+   expect(alignment.left,path).toBeCloseTo(width<=680?16:20,0);
+   expect(alignment.width,path).toBeCloseTo(width-2*(width<=680?16:20),0);
+   expect(alignment.delta,path).toBeLessThan(1);
+   expect(alignment.widthDelta,path).toBeLessThan(1);
+  }
+ }
 });
 test('essential: navigation',async({page})=>{
  await open(page,'pages/academy/academy.html');await page.locator('[data-training="2"]').click();await expect(page.locator('#training-name')).toHaveText('Data automation with Python');await expect(page.locator('#training-tools')).toHaveText('Python · SQL · source exports');await expect(page.locator('#training-sales')).toHaveCount(0);await page.locator('[data-training="1"]').click();await expect(page.locator('#training-name')).toHaveText('SQL & business reporting');await page.locator('[data-training-step="2"]').click();await expect(page.locator('#training-step-title')).toHaveText('Practise together');await expect(page.locator('[data-training-step="2"]')).toHaveAttribute('aria-pressed','true');

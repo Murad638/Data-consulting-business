@@ -1,0 +1,44 @@
+name: Build Insights (test only)
+on:
+  push:
+    branches: [test]
+    paths:
+      - 'content/articles/**'
+      - 'templates/insights/**'
+      - 'scripts/build-insights.cjs'
+      - 'docs/assets/images/insights/**'
+      - '.github/workflows/build-insights.yml'
+  workflow_dispatch:
+concurrency:
+  group: prodelta-insights-test
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build:insights
+      - run: npm run test:unit
+      - name: Commit generated website files to test only
+        run: |
+          git add -A -- docs/pages/insights docs/assets/js/insights-resources.js docs/sitemap.xml docs/llms.txt
+          if git diff --cached --quiet; then
+            echo "Generated content is current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build Insights from article content"
+          git push origin HEAD:refs/heads/test
