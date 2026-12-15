@@ -39,3 +39,5 @@ ProDelta helps businesses understand profitability, connect existing data source
 - [SME business priorities](https://prodelta.ee/pages/insights/what-small-businesses-should-focus-on): Practical guide to cash flow, profitable growth, customers, operations and decision-making.
 
 - [Working with CDC and streaming data](https://prodelta.ee/pages/insights/working-with-cdc-and-streaming-data): Advanced guide to event time, source ordering, watermarks and late corrections.
+
+- [Point-in-time correctness](https://prodelta.ee/pages/insights/point-in-time-correctness): Historical joins, SCD Type 2, temporal integrity and reproducible reporting.
