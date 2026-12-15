@@ -56,6 +56,8 @@ test('essential: pages and local links',async({page})=>{
 test('essential: navigation',async({page})=>{
  await open(page,'pages/academy/academy.html');await page.locator('[data-training="2"]').click();await expect(page.locator('#training-name')).toHaveText('Data automation with Python');await expect(page.locator('#training-tools')).toHaveText('Python · SQL · source exports');await expect(page.locator('#training-sales')).toHaveCount(0);await page.locator('[data-training="1"]').click();await expect(page.locator('#training-name')).toHaveText('SQL & business reporting');await page.locator('[data-training-step="2"]').click();await expect(page.locator('#training-step-title')).toHaveText('Practise together');await expect(page.locator('[data-training-step="2"]')).toHaveAttribute('aria-pressed','true');
  await open(page,'index.html');
+ await expect(page.locator('.integration-next a[href$="#data-integration"]')).toHaveText('Explore data integration');
+ await expect(page.locator('main a[href$="#ongoing-data-partnership"]').filter({hasText:'Explore ongoing partnership'})).toHaveCount(2);
  const toggle=page.locator('.navtoggle');
  if(await toggle.isVisible())await toggle.click();
  const services=page.locator('.drop').filter({has:page.locator('summary').getByText('Services',{exact:true})});
