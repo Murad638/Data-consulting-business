@@ -4,6 +4,9 @@ async function open(page,path){const r=await page.goto(path);expect(r.status()).
 test('essential: pages and local links',async({page})=>{
  const paths=['index.html','pages/services/services.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/company/privacy.html','pages/academy/academy.html','pages/academy/learners.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/insights/insights.html'];
  await open(page,'pages/insights/insights.html');
+ const indexAlignment=await page.evaluate(()=>({header:document.querySelector('.site-header .navrow').getBoundingClientRect().left,title:document.querySelector('.insights-intro .wrap').getBoundingClientRect().left,listing:document.querySelector('.insights-index').getBoundingClientRect().left}));
+ expect(Math.abs(indexAlignment.header-indexAlignment.title)).toBeLessThan(1);
+ expect(Math.abs(indexAlignment.header-indexAlignment.listing)).toBeLessThan(1);
  const articlePaths=await page.locator('.insights-list article h2 a').evaluateAll(as=>as.map(a=>new URL(a.getAttribute('href'),location.href).pathname.split('/Data-consulting-business/').pop()));
  paths.push(...articlePaths);
  const links=new Set();
