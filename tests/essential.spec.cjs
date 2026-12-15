@@ -7,7 +7,21 @@ test('essential: pages and local links',async({page})=>{
  const articlePaths=await page.locator('.insights-list article h2 a').evaluateAll(as=>as.map(a=>new URL(a.getAttribute('href'),location.href).pathname.split('/Data-consulting-business/').pop()));
  paths.push(...articlePaths);
  const links=new Set();
- for(const path of paths){await open(page,path);for(const url of await page.locator('a[href],link[href],script[src]').evaluateAll(ns=>ns.map(n=>n.href||n.src).filter(u=>u&&u.startsWith(location.origin+'/Data-consulting-business/')).map(u=>u.split('#')[0])))links.add(url);}
+ for(const path of paths){await open(page,path);
+ if(path.startsWith('pages/insights/')&&path!=='pages/insights/insights.html'){
+  const blocks=page.locator('.editorial-body pre');
+  const count=await blocks.count();
+  if(count){
+   await expect(page.locator('.article-code-frame')).toHaveCount(count);
+   await expect(page.locator('.article-code-language').first()).not.toBeEmpty();
+   await expect(page.locator('.article-code-copy').first()).toBeVisible();
+   if(path.endsWith('point-in-time-correctness.html')){
+    await expect(blocks.first().locator('.syntax-keyword').first()).toHaveText('SELECT');
+    await expect(blocks.first().locator('code')).toContainText('FROM orders AS o');
+   }
+  }
+ }
+ for(const url of await page.locator('a[href],link[href],script[src]').evaluateAll(ns=>ns.map(n=>n.href||n.src).filter(u=>u&&u.startsWith(location.origin+'/Data-consulting-business/')).map(u=>u.split('#')[0])))links.add(url);}
  await Promise.all([...links].map(async url=>expect((await page.request.get(url)).status(),url).toBe(200)));
 });
 test('essential: navigation',async({page})=>{

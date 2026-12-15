@@ -24,3 +24,5 @@ The public site remains static (docs/ on main). Article source files live in con
 - Pages CMS can upload images into docs/assets/images/insights; use descriptive alt text. No SVG uploads or scripts/forms/iframes in article content. Do not allow untrusted users to edit repository source.
 - Unpublishing by checking Draft removes only generated pages, not original Markdown. Renaming and deleting are disabled in CMS to avoid breaking URLs. If a URL must change, plan redirects deliberately.
 - For future custom code, all assistant development PRs still originate from test and target test only. The CMS owner edits content on test; the generator's only write target is test. Production remains founder-controlled.
+
+- Code examples: use fenced Markdown with a language (e.g. sql, python, json, r, javascript). The article template automatically adds local syntax highlighting, a language label, line numbers and a copy button; old unlabelled SQL/JSON examples are detected. Unknown languages remain readable plain text. No code is executed.
