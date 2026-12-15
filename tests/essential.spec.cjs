@@ -9,6 +9,8 @@ test('essential: pages and local links',async({page})=>{
  const links=new Set();
  for(const path of paths){await open(page,path);
  if(path.startsWith('pages/insights/')&&path!=='pages/insights/insights.html'){
+  const alignment=await page.evaluate(()=>({header:document.querySelector('.site-header .navrow').getBoundingClientRect().left,article:document.querySelector('.editorial-story').getBoundingClientRect().left}));
+  expect(Math.abs(alignment.header-alignment.article)).toBeLessThan(1);
   const blocks=page.locator('.editorial-body pre');
   const count=await blocks.count();
   if(count){
