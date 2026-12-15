@@ -2,7 +2,8 @@
 media:
   input: docs/assets/images/insights
   output: /assets/images/insights
-  categories: [image]
+  extensions: [png, jpg, jpeg, webp, gif, avif]
+  rename: safe
 content:
   - name: articles
     label: Insights articles
@@ -62,9 +63,9 @@ content:
         options:
           multiple: true
           values:
-            - {label: SQL, value: sql}
-            - {label: Data Engineering, value: engineering}
-            - {label: Business Analytics, value: analytics}
+            - {label: SQL, name: sql}
+            - {label: Data Engineering, name: engineering}
+            - {label: Business Analytics, name: analytics}
       - name: levels
         label: Recommend for these assessment levels
         type: select
