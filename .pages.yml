@@ -1,0 +1,96 @@
+# Owner-only editorial workflow: select test in Pages CMS, never main.
+media:
+  input: docs/assets/images/insights
+  output: /assets/images/insights
+  categories: [image]
+content:
+  - name: articles
+    label: Insights articles
+    type: collection
+    path: content/articles
+    format: yaml-frontmatter
+    filename:
+      template: "{primary}.md"
+      field: create
+    subfolders: false
+    operations:
+      rename: false
+      delete: false
+    view:
+      primary: title
+      fields: [title, category, difficulty, date, draft]
+      sort: [date, title]
+      search: [title, description, category]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Article title
+        type: string
+        required: true
+      - name: description
+        label: Short introduction and SEO description
+        type: text
+        required: true
+      - name: summary
+        label: Insights listing and Academy recommendation summary
+        type: text
+      - name: category
+        type: select
+        required: true
+        options:
+          values: [Data Engineering, Business Analytics, SME Strategy, Automation, SQL, Other]
+      - name: difficulty
+        type: select
+        default: All levels
+        options:
+          values: [All levels, Beginner, Intermediate, Advanced]
+      - name: date
+        label: Publication date
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: draft
+        label: Draft (exclude from generated website)
+        type: boolean
+        default: true
+        required: true
+      - name: topics
+        label: Recommend in these assessment topics
+        type: select
+        options:
+          multiple: true
+          values:
+            - {label: SQL, value: sql}
+            - {label: Data Engineering, value: engineering}
+            - {label: Business Analytics, value: analytics}
+      - name: levels
+        label: Recommend for these assessment levels
+        type: select
+        options:
+          multiple: true
+          values: [beginner, intermediate, advanced]
+      - name: illustrative
+        label: Label as illustrative case study
+        type: boolean
+        default: false
+      - name: cover
+        label: Optional cover image
+        type: image
+        options:
+          extensions: [png, jpg, jpeg, webp, gif, avif]
+      - name: cover_alt
+        label: Cover image alternative text (required with image)
+        type: string
+      - name: body
+        label: Article content
+        type: rich-text
+        required: true
+        options:
+          format: markdown
+          html:
+            keep: [div.project-table, div.editorial-callout, div.editorial-flow, div.learn-note]
+      - name: legacy_order
+        type: number
+        hidden: true
