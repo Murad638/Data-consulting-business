@@ -16,19 +16,23 @@ test('essential: pages and local links',async({page})=>{
   const bounds=await page.evaluate(()=>{
    const header=document.querySelector('.site-header .navrow').getBoundingClientRect();
    const wraps=[...document.querySelectorAll('main .wrap, footer .wrap')].filter(el=>!el.parentElement.closest('.wrap')&&el.getBoundingClientRect().width>0);
-   return {width:header.width,left:header.left,wraps:wraps.map(el=>({left:el.getBoundingClientRect().left,width:el.getBoundingClientRect().width,className:el.className}))};
+   return {width:header.width,left:header.left,wraps:wraps.map(el=>({left:el.getBoundingClientRect().left,width:el.getBoundingClientRect().width,className:el.className,wide:el.matches('#dashboards.analytics-wide > .wrap')}))};
   });
   expect(bounds.width,path).toBeCloseTo(1440,0);
   for(const item of bounds.wraps){
-   expect(Math.abs(item.left-bounds.left),path+' '+item.className).toBeLessThan(1);
-   expect(Math.abs(item.width-bounds.width),path+' '+item.className).toBeLessThan(1);
+   const expectedWidth=item.wide?1600:bounds.width;
+   const expectedLeft=bounds.left+(bounds.width-expectedWidth)/2;
+   expect(Math.abs(item.left-expectedLeft),path+' '+item.className).toBeLessThan(1);
+   expect(Math.abs(item.width-expectedWidth),path+' '+item.className).toBeLessThan(1);
   }
  }
  if(path.startsWith('pages/insights/')&&path!=='pages/insights/insights.html'){
   const alignment=await page.evaluate(()=>({header:document.querySelector('.site-header .navrow').getBoundingClientRect().left,article:document.querySelector('.editorial-story').getBoundingClientRect().left}));
   expect(Math.abs(alignment.header-alignment.article)).toBeLessThan(1);
-  const reading=await page.evaluate(()=>({story:document.querySelector('.editorial-story').getBoundingClientRect(),aside:document.querySelector('.editorial-aside').getBoundingClientRect(),bodyFont:parseFloat(getComputedStyle(document.querySelector('.editorial-body')).fontSize)}));
-  expect(reading.story.width).toBeLessThanOrEqual(961);
+  const reading=await page.evaluate(()=>({story:document.querySelector('.editorial-story').getBoundingClientRect(),aside:document.querySelector('.editorial-aside').getBoundingClientRect(),shell:document.querySelector('.editorial-shell').getBoundingClientRect(),bodyFont:parseFloat(getComputedStyle(document.querySelector('.editorial-body')).fontSize)}));
+  expect(reading.story.width).toBeGreaterThanOrEqual(1000);
+  expect(reading.story.width).toBeLessThanOrEqual(1150);
+  expect(Math.abs(reading.aside.right-reading.shell.right)).toBeLessThan(1);
   expect(reading.aside.left-reading.story.right).toBeLessThanOrEqual(49);
   expect(reading.bodyFont).toBe(18);
   await expect(page.locator('.editorial-mobile-toc')).toBeHidden();
@@ -55,6 +59,11 @@ test('essential: pages and local links',async({page})=>{
    expect(alignment.width,path).toBeCloseTo(width-2*(width<=680?16:20),0);
    expect(alignment.delta,path).toBeLessThan(1);
    expect(alignment.widthDelta,path).toBeLessThan(1);
+   if(path.endsWith('/analytics/work.html')){
+    const dashboard=await page.locator('#dashboards > .wrap').boundingBox();
+    expect(dashboard.width,path).toBeCloseTo(alignment.width,0);
+    expect(dashboard.x,path).toBeCloseTo(alignment.left,0);
+   }
    if(path.endsWith('point-in-time-correctness.html')){
     const toc=page.locator('.editorial-mobile-toc');
     await expect(toc).toBeVisible();

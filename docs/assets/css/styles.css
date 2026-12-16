@@ -366,3 +366,6 @@ main:has(.pagehero) .partnerlist>div:nth-child(4n+4) svg{color:#416b9f}
 /* Shared responsive gutters: narrower breakpoints must follow wider ones. */
 @media(max-width:900px){:root{--site-gutter:20px}}
 @media(max-width:680px){:root{--site-gutter:16px}}
+
+/* Interactive dashboards have an intentional wider canvas, not a separate page grid. */
+#dashboards.analytics-wide > .wrap{--site-content-width:1600px}
