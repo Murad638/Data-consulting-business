@@ -27,6 +27,11 @@ test('essential: pages and local links',async({page})=>{
  if(path.startsWith('pages/insights/')&&path!=='pages/insights/insights.html'){
   const alignment=await page.evaluate(()=>({header:document.querySelector('.site-header .navrow').getBoundingClientRect().left,article:document.querySelector('.editorial-story').getBoundingClientRect().left}));
   expect(Math.abs(alignment.header-alignment.article)).toBeLessThan(1);
+  const reading=await page.evaluate(()=>({story:document.querySelector('.editorial-story').getBoundingClientRect(),aside:document.querySelector('.editorial-aside').getBoundingClientRect(),bodyFont:parseFloat(getComputedStyle(document.querySelector('.editorial-body')).fontSize)}));
+  expect(reading.story.width).toBeLessThanOrEqual(961);
+  expect(reading.aside.left-reading.story.right).toBeLessThanOrEqual(49);
+  expect(reading.bodyFont).toBe(18);
+  await expect(page.locator('.editorial-mobile-toc')).toBeHidden();
   const blocks=page.locator('.editorial-body pre');
   const count=await blocks.count();
   if(count){
@@ -50,6 +55,15 @@ test('essential: pages and local links',async({page})=>{
    expect(alignment.width,path).toBeCloseTo(width-2*(width<=680?16:20),0);
    expect(alignment.delta,path).toBeLessThan(1);
    expect(alignment.widthDelta,path).toBeLessThan(1);
+   if(path.endsWith('point-in-time-correctness.html')){
+    const toc=page.locator('.editorial-mobile-toc');
+    await expect(toc).toBeVisible();
+    await expect(toc).not.toHaveAttribute('open','');
+    await expect(page.locator('.editorial-aside')).toBeHidden();
+    await toc.locator('summary').click();
+    await expect(toc.locator('nav a').first()).toBeVisible();
+    await toc.locator('summary').click();
+   }
   }
  }
 });
