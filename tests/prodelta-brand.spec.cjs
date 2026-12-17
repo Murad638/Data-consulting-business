@@ -6,8 +6,9 @@ test('ProDelta dark branding, homepage story and responsive layout', async ({pag
   const card=page.locator('.prodelta-story-card');
   async function checkBrandCard(dark){
     await expect(card).toHaveCSS('background-color',dark?'rgb(24, 33, 31)':'rgb(255, 255, 255)');
-    await expect(card.locator('.prodelta-wordmark-large')).toHaveCSS('font-weight','400');
-    await expect(card.locator('.prodelta-wordmark-large em')).toHaveCSS('color',dark?'rgb(83, 199, 186)':'rgb(8, 127, 120)');
+    const logo=card.locator('.prodelta-wordmark-large');
+    await expect(logo).toBeVisible();
+    await expect(logo).toHaveCSS('background-image',dark?/prodelta-light[.]webp/:/prodelta[.]webp/);
     for(const [i,label] of ['PRO','Δ'].entries()){
       const row=card.locator('.prodelta-story-row').nth(i),symbol=row.locator('.prodelta-story-symbol');
       await expect(symbol).toHaveText(label);await expect(symbol).toBeVisible();
@@ -27,7 +28,7 @@ test('ProDelta dark branding, homepage story and responsive layout', async ({pag
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await checkBrandCard(true);
   await expect(page.locator('.site-header .brand')).toHaveAccessibleName('ProDelta home');
-  await expect(page.locator('.site-header .brand')).toContainText('PROΔELTA');
+  await expect(page.locator('.site-header .brand')).toContainText('ProDelta');
   await expect(page.locator('body')).toHaveCSS('background-color','rgb(16, 20, 19)');
   await expect(page.locator('.hero-dashboard')).toHaveCSS('background-color','rgb(255, 255, 255)');
   await expect(page.locator('.prodelta-story')).toContainText('Professionalism for us.');
@@ -145,7 +146,7 @@ test('approved original styling and ProDelta brand voice',async({page})=>{
   await expect(page.locator('.hero h1')).toHaveText('Dedicated data team, without the cost of hiring one.');
   await expect(page.locator('.hero .eyebrow')).toHaveText('Data & Analytics Consulting · Estonia');
   await expect(page.locator('.hero .button').first()).toHaveCSS('border-radius','999px');
-  await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
+  await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(15, 31, 66)');
   await expect(page.locator('.hero-dashboard')).toHaveCSS('border-radius','16px');
   expect(await page.locator('html').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('system-ui');
   await expect(page.locator('main')).not.toContainText('not claimed production experience');
@@ -179,10 +180,10 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
     await expect(root).toHaveAttribute('data-theme',theme);
     await expect(toggle).toHaveCSS('border-radius','50%');
     const size=await toggle.boundingBox();expect(Math.abs(size.width-size.height)).toBeLessThanOrEqual(1);
-    await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
-    await expect(page.locator('footer')).toHaveCSS('background-color',theme==='light'?'rgb(36, 75, 75)':'rgb(21, 45, 45)');
-    await expect(page.locator('footer .footerlinks a').first()).toHaveCSS('color','rgb(208, 227, 223)');
-    const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
+    await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(15, 31, 66)');
+    await expect(page.locator('footer')).toHaveCSS('background-color',theme==='light'?'rgb(15, 31, 66)':'rgb(9, 21, 47)');
+    await expect(page.locator('footer .footerlinks a').first()).toHaveCSS('color','rgb(216, 228, 255)');
+    const color=theme==='light'?'rgb(32, 86, 207)':'rgb(131, 189, 255)';
     await expect(benefit).toHaveCSS('color',color);
     await expect(links).toHaveCount(4);
     for(const link of await links.all())await expect(link).toHaveCSS('color',color);
@@ -193,9 +194,9 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
     if(theme==='light')await toggle.click();
   }
   await page.goto('pages/services/services.html');
-  for(const link of await page.locator('.offer-detail .link').all())await expect(link).toHaveCSS('color','rgb(92, 201, 184)');
+  for(const link of await page.locator('.offer-detail .link').all())await expect(link).toHaveCSS('color','rgb(131, 189, 255)');
   await toggle.click();
-  for(const link of await page.locator('.offer-detail .link').all())await expect(link).toHaveCSS('color','rgb(8, 127, 120)');
+  for(const link of await page.locator('.offer-detail .link').all())await expect(link).toHaveCSS('color','rgb(32, 86, 207)');
   await expect(page.locator('footer').getByRole('link',{name:'LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');
 });
 
@@ -256,7 +257,7 @@ test('homepage delivery process and reasons to choose ProDelta remain readable i
  for(const theme of ['light','dark']){
   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
   await expect(process.locator('.home-process-number').first()).toHaveCSS('border-radius','50%');
-  const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
+  const color=theme==='light'?'rgb(32, 86, 207)':'rgb(131, 189, 255)';
   for(const icon of await why.locator('.home-why-icon').all())await expect(icon).toHaveCSS('color',color);
   const width=await page.evaluate(()=>innerWidth);
   const columns=await why.locator('.home-why-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
