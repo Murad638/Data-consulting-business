@@ -35,7 +35,7 @@
 .offer-card .offer-flow { display: grid; grid-template-columns: 1fr 15% .85fr; align-items: center; }
 .offer-card .offer-sources { display: grid; gap: 12px; }
 .offer-card .offer-sources span, .offer-card .offer-report { background: white; border: 1px solid #d6e0e5; border-radius: 6px; padding: 8px 5px; }
-.offer-card .offer-sources b { color: #2056cf; }
+.offer-card .offer-sources b { color: #087f78; }
 .offer-card .offer-flow svg { width: 100%; height: 130px; }
 .offer-card .offer-report { text-align: center; }
 .offer-card .offer-mini { height: 52px; margin: 8px 3px; }
