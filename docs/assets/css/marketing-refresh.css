@@ -7,30 +7,30 @@ main .button, .site-header .button {
   border-radius: 999px;
 }
 :root {
-  --pd-trust-bg: #0f1f42;
+  --pd-trust-bg: #244b4b;
 }
 /* Scope the trust strip to main so older grouped dark-theme selectors cannot override it. */
 html[data-theme] #main .strip {
   background: var(--pd-trust-bg);
-  border-color: #465a81;
+  border-color: #567675;
 }
 /* Keep the brand teal in light mode and a deeper teal in dark mode. */
 html[data-theme] .footer {
   background: var(--pd-trust-bg);
-  border-top-color: #465a81;
-  --line: #465a81;
-  --muted: #d8e4ff;
+  border-top-color: #567675;
+  --line: #567675;
+  --muted: #d0e3df;
 }
 html[data-theme="dark"] .footer {
-  background: #09152f;
-  border-top-color: #293d65;
-  --line: #293d65;
+  background: #152d2d;
+  border-top-color: #354f4e;
+  --line: #354f4e;
 }
 html[data-theme] .footer :is(p,.footerlinks,.footerlinks a,.footnote) {
-  color: #d8e4ff;
+  color: #d0e3df;
 }
-html[data-theme] .footer .footnote { border-color: #465a81; }
-html[data-theme="dark"] .footer .footnote { border-color: #293d65; }
+html[data-theme] .footer .footnote { border-color: #567675; }
+html[data-theme="dark"] .footer .footnote { border-color: #354f4e; }
 .profilecard .profile-linkedin { margin-top: 16px; }
 html[data-theme] .footer .footerlinks a:is(:hover,:focus-visible) { color: #fff; }
 
@@ -44,9 +44,9 @@ html[data-theme] main .dp-benefit .link {
   color: var(--violet);
 }
 html[data-theme] .stripgrid strong { color: #fff; }
-html[data-theme] .stripgrid small { color: #d8e4ff; }
+html[data-theme] .stripgrid small { color: #d0e3df; }
 html[data-theme] .stripgrid svg { color: #b5d9d2; }
-html[data-theme] .stripgrid > div { border-color: #465a81; }
+html[data-theme] .stripgrid > div { border-color: #567675; }
 
 /* Homepage only: an open, outcome-led services grid. Internal cards are unchanged. */
 #main .home-services .headrow {
@@ -135,7 +135,7 @@ html[data-theme] .stripgrid > div { border-color: #465a81; }
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: #2056cf;
+  color: #087f78;
   background: #e2f1ed;
   font-weight: 700;
 }
