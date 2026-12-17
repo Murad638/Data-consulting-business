@@ -10,7 +10,8 @@
 .prodelta-story-card{--story-bg:#fff;--story-ink:#10243a;--story-muted:#526175;--story-line:#dce4eb;--story-green:#137c46;--brand-delta:#087f78;display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.05fr);align-items:center;gap:clamp(24px,4vw,56px);padding:clamp(24px,3.2vw,44px);border:1px solid var(--story-line);border-radius:16px;background:var(--story-bg);color:var(--story-ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif}
 html[data-theme="dark"] .prodelta-story-card{--story-bg:#18211f;--story-ink:#f3f6f5;--story-muted:#b3bfbd;--story-line:#35443f;--story-green:#39c970;--brand-delta:#53c7ba}
 .prodelta-story-top{text-align:left;min-width:0}
-.prodelta-story .prodelta-wordmark-large{font-family:Arial,Helvetica,sans-serif;font-size:clamp(37px,4.5vw,61px);letter-spacing:.005em;font-weight:650;line-height:1.12;color:var(--story-green)}
+.prodelta-story .prodelta-wordmark-large{font-family:Arial,Helvetica,sans-serif;font-size:clamp(37px,4.5vw,61px);letter-spacing:.005em;font-weight:400;line-height:1.12;color:var(--story-ink)}
+.prodelta-story .prodelta-wordmark-large em{color:var(--brand-delta);font-weight:400}
 .prodelta-story .prodelta-descriptor{margin:18px 0 10px;font-size:clamp(12px,1.2vw,16px);line-height:1.4;letter-spacing:.025em;text-transform:uppercase;color:var(--story-muted);font-weight:550}
 .prodelta-story h2{font-size:clamp(20px,2.1vw,28px);font-weight:650;letter-spacing:-.025em;line-height:1.3;color:var(--story-ink)}
 .prodelta-story-values{min-width:0;border-left:1px solid var(--story-line);padding-left:clamp(24px,4vw,48px)}

@@ -6,10 +6,9 @@ test('ProDelta dark branding, homepage story and responsive layout', async ({pag
   const card=page.locator('.prodelta-story-card');
   async function checkBrandCard(dark){
     await expect(card).toHaveCSS('background-color',dark?'rgb(24, 33, 31)':'rgb(255, 255, 255)');
-    const delta=card.locator('.prodelta-wordmark-large');
-    await expect(delta).toHaveText('Δ');
-    await expect(delta).toHaveCSS('color',dark?'rgb(57, 201, 112)':'rgb(19, 124, 70)');
-    await expect(delta).toHaveCSS('background-image','none');
+    await expect(card.locator('.prodelta-wordmark-large')).toHaveText('PROΔELTA');
+    await expect(card.locator('.prodelta-wordmark-large')).toHaveCSS('font-weight','400');
+    await expect(card.locator('.prodelta-wordmark-large em')).toHaveCSS('color',dark?'rgb(83, 199, 186)':'rgb(8, 127, 120)');
     await expect(page.locator('.site-header .prodelta-wordmark')).toHaveCSS('background-image',dark?/prodelta-light[.]webp/:/prodelta[.]webp/);
     for(const [i,label] of ['PRO','Δ'].entries()){
       const row=card.locator('.prodelta-story-row').nth(i),symbol=row.locator('.prodelta-story-symbol');
