@@ -350,18 +350,3 @@ html[data-theme="dark"] .pd-tools .pd-tool-detail-label,html[data-theme="dark"] 
  .pd-marquee:not(.is-resuming) .pd-tool:hover{border-color:var(--tool-accent);background:var(--tool-tint)}
  html[data-theme="dark"] .pd-marquee:not(.is-resuming) .pd-tool:hover{border-color:var(--tool-dark);background:var(--tool-dark-tint)}
 }
-
-/* Use the full logo only in navigation and footer links. */
-.brand .prodelta-wordmark {
-  vertical-align: middle;
-  width: 5.6em;
-  max-width: 100%;
-  aspect-ratio: 800 / 233;
-  overflow: hidden;
-  text-indent: -9999px;
-  background: url(../images/prodelta.webp) center / contain no-repeat;
-}
-html[data-theme="dark"] .brand .prodelta-wordmark,
-.footer .brand .prodelta-wordmark {
-  background-image: url(../images/prodelta-light.webp);
-}

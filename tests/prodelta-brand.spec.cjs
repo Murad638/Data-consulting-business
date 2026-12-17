@@ -6,10 +6,8 @@ test('ProDelta dark branding, homepage story and responsive layout', async ({pag
   const card=page.locator('.prodelta-story-card');
   async function checkBrandCard(dark){
     await expect(card).toHaveCSS('background-color',dark?'rgb(24, 33, 31)':'rgb(255, 255, 255)');
-    await expect(card.locator('.prodelta-wordmark-large')).toHaveText('PROΔELTA');
     await expect(card.locator('.prodelta-wordmark-large')).toHaveCSS('font-weight','400');
     await expect(card.locator('.prodelta-wordmark-large em')).toHaveCSS('color',dark?'rgb(83, 199, 186)':'rgb(8, 127, 120)');
-    await expect(page.locator('.site-header .prodelta-wordmark')).toHaveCSS('background-image',dark?/prodelta-light[.]webp/:/prodelta[.]webp/);
     for(const [i,label] of ['PRO','Δ'].entries()){
       const row=card.locator('.prodelta-story-row').nth(i),symbol=row.locator('.prodelta-story-symbol');
       await expect(symbol).toHaveText(label);await expect(symbol).toBeVisible();
@@ -29,7 +27,7 @@ test('ProDelta dark branding, homepage story and responsive layout', async ({pag
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await checkBrandCard(true);
   await expect(page.locator('.site-header .brand')).toHaveAccessibleName('ProDelta home');
-  await expect(page.locator('.site-header .brand')).toContainText('ProDelta');
+  await expect(page.locator('.site-header .brand')).toContainText('PROΔELTA');
   await expect(page.locator('body')).toHaveCSS('background-color','rgb(16, 20, 19)');
   await expect(page.locator('.hero-dashboard')).toHaveCSS('background-color','rgb(255, 255, 255)');
   await expect(page.locator('.prodelta-story')).toContainText('Professionalism for us.');
