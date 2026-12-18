@@ -27,3 +27,24 @@
   });
   window.addEventListener('storage',event=>{if(event.key===key)apply(event.newValue==='dark'?'dark':'light');});
 })();
+
+// Supply the same icons to pages still using the original SVG-only header.
+(function () {
+  const icon = document.querySelector('link[rel="icon"][href$="assets/images/favicon.svg"]');
+  if (!icon || document.querySelector('link[rel="apple-touch-icon"]')) return;
+  const root = new URL('../../', icon.href);
+  for (const [rel, size, file] of [
+    ['apple-touch-icon', 180, 'apple-touch-icon.png'],
+    ['icon', 192, 'favicon-192.png'],
+    ['icon', 32, 'favicon-32.png']
+  ]) {
+    const link = document.createElement('link');
+    link.rel = rel;
+    link.type = 'image/png';
+    link.sizes = size + 'x' + size;
+    link.href = new URL(file, root).href;
+    icon.before(link);
+  }
+  icon.sizes = 'any';
+  icon.href = new URL('assets/images/favicon.svg?v=4', root).href;
+})();
