@@ -134,14 +134,14 @@
   choose(Math.max(0,paths.findIndex(p => p.topic === selected)));
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   if (projects) return;
-  // A local section link keeps this page mounted. Dismiss its menu on activation.
-  document.getElementById('nav').addEventListener('click', event => {
-    const link = event.target.closest('a');
-    if (!link || !link.hash || link.pathname !== location.pathname) return;
-    link.closest('details')?.removeAttribute('open');
-    byId('nav').classList.remove('open');
-    document.querySelector('.navtoggle').setAttribute('aria-expanded', 'false');
-  });
+  function revealSection() {
+    const name = location.hash.slice(1);
+    const section = name === 'progress-tracker' ? 'paths' : name;
+    if (section === 'paths' || section === 'interviews') byId(section).open = true;
+  }
+  if (selected && new URLSearchParams(location.search).has('path')) byId('paths').open = true;
+  window.addEventListener('hashchange', revealSection);
+  revealSection();
 
   // Rotate existing SQL Lab exercises by calendar month.
   const monthly = [
@@ -162,6 +162,6 @@
   const [task,title,brief] = monthly[now.getMonth()];
   byId('month').textContent = now.toLocaleString('en',{month:'long'}) + ' · SQL challenge';
   byId('challenge-title').textContent = title;
-  byId('brief').textContent = brief;
+  byId('challenge').title = brief;
   byId('challenge').href = 'sql-lab.html?task=sql-' + task;
 })();
