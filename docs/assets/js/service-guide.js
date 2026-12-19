@@ -2,11 +2,6 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const lessons=[
-['Business analytics & KPIs','Owners and managers','Define a margin metric','Spot misleading comparisons','A KPI definition sheet','Investigate why a shop’s sales rose while its margin fell.'],
-['SQL & business reporting','Analysts and reporting teams','Join orders and payments','Check totals against source data','A reusable SQL report','Find the join that doubled revenue and rebuild the query.'],
-['Data automation with Python','Analysts and operations teams','Combine monthly files','Flag missing columns','A repeatable import script','Load three CSV exports and catch an unexpected column change.'],
-['Reliable data pipelines','Data engineering teams','Define validation rules','Handle retries safely','A pipeline recovery checklist','Replay a failed delivery without counting the same orders twice.']];
 const slugs = ['dashboards-analysis','calculators-simulators','data-integration','ongoing-data-partnership','corporate-training'];
 const panels = slugs.map($);
 const services = panels.map(panel => [panel.querySelector("h2").textContent]);
@@ -30,26 +25,13 @@ services.forEach((s,i)=>{const b=document.createElement('button');
   b.onclick=()=>selectService(i);
   $('choices').append(b)});
 
-function offer(label,items,note,example){
-  $('offer').innerHTML='<div class="service-row"><div><strong>'+label+'</strong><ul>'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul></div><div class="example"><small>'+note+'</small>'+example+'</div></div>'}
-
 function show(i){
   active=i;
   const train=i===4;
   $('mobile').value=i;
   [...$('choices').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   panels.forEach((panel,index) => { panel.hidden = index !== i; });
-$('workshop').hidden=!train;
-  if(train){
-    $('workshop').innerHTML='<label for="lesson">Explore a workshop</label><select id="lesson" aria-label="Workshop">'+opts(lessons)+'</select>';
-    const change=()=>{
-      const l=lessons[$('lesson').value];
-      offer(l[1],l.slice(2,5),'Workshop exercise',l[5]);
-    };
-    $('lesson').onchange=change;
-    change();
-  }
-  $('process').textContent=train?'How training works':'How we work';
+$('process').textContent=train?'How training works':'How we work';
   $('steps').replaceChildren();
   processes[i].map(row=>row[0]).forEach((x,j)=>{const b=document.createElement('button');
   b.innerHTML='<span>0'+(j+1)+'</span>'+x;
