@@ -216,5 +216,23 @@ window.prodeltaCodingTasks=[
     "prompt": "Using latest completed orders, return month (YYYY-MM-01), new_customer_sales and repeat_customer_sales. A customer's first completed order month is new; later months are repeat. Resolve versions using updated_at, ingested_at and event_id descending. Include sales months only; use zero for an absent category.",
     "hint": "Find the first eligible month before classifying each sale. A customer can buy several times in their first month.",
     "reference": "WITH ranked AS (SELECT *,ROW_NUMBER() OVER(PARTITION BY order_id ORDER BY updated_at DESC,ingested_at DESC,event_id DESC) AS rn FROM order_events), completed AS (SELECT * FROM ranked WHERE rn=1 AND status='completed'), firsts AS (SELECT customer_id,MIN(date(ordered_at,'start of month')) AS first_month FROM completed GROUP BY customer_id) SELECT date(c.ordered_at,'start of month') AS month,SUM(CASE WHEN date(c.ordered_at,'start of month')=f.first_month THEN l.quantity*l.unit_price-l.discount-l.refund ELSE 0 END),SUM(CASE WHEN date(c.ordered_at,'start of month')>f.first_month THEN l.quantity*l.unit_price-l.discount-l.refund ELSE 0 END) FROM completed c JOIN firsts f ON f.customer_id=c.customer_id JOIN order_lines l ON l.order_id=c.order_id GROUP BY 1;"
+  },
+  {
+    "id": "sql-025",
+    "language": "sql",
+    "level": "intermediate",
+    "title": "Audit conflicting order statuses",
+    "prompt": "The order_events contract allows retries but only one distinct status per (order_id, updated_at). Return order_id, updated_at and status_count for each pair with conflicting statuses. Count distinct statuses. Ignore ingestion time and event ID.",
+    "hint": "Group by the business key and business timestamp. Would two identical retries represent two different states?",
+    "reference": "SELECT order_id, updated_at,\n       COUNT(DISTINCT status) AS status_count\nFROM order_events\nGROUP BY order_id, updated_at\nHAVING COUNT(DISTINCT status) > 1;"
+  },
+  {
+    "id": "sql-026",
+    "language": "sql",
+    "level": "intermediate",
+    "title": "Build one row per order",
+    "prompt": "Build a reporting view as a SELECT. For every order with lines, return order_id, customer_id, event_count, line_count and net_sales. The customer is fixed for an order. Include all statuses and all event rows, even retries. Each line contributes quantity * unit_price - discount - refund exactly once. Every order has events.",
+    "hint": "An order with three events and two lines produces six joined rows. Reduce each source to one row per order before joining.",
+    "reference": "WITH events AS (\n  SELECT order_id, customer_id, COUNT(*) AS event_count\n  FROM order_events\n  GROUP BY order_id, customer_id\n), amounts AS (\n  SELECT order_id, COUNT(*) AS line_count,\n         SUM(quantity * unit_price - discount - refund) AS net_sales\n  FROM order_lines\n  GROUP BY order_id\n)\nSELECT e.order_id, e.customer_id, e.event_count,\n       a.line_count, a.net_sales\nFROM events AS e\nJOIN amounts AS a ON a.order_id = e.order_id;"
   }
 ];
