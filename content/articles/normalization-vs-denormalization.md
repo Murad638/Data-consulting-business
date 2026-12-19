@@ -70,4 +70,4 @@ Keep the row grain explicit and reconcile totals when building reporting tables.
 
 ## Test your knowledge
 
-Practice normal forms, dependencies and analytical design in [ProDelta Academy](/pages/academy/assessment.html).
+Practice normal forms, dependencies and analytical design in [ProDelta Academy](../academy/assessment.html).
