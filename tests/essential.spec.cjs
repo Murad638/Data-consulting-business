@@ -77,20 +77,21 @@ test('essential: pages and local links',async({page})=>{
  }
 });
 test('essential: navigation',async({page})=>{
- await open(page,'pages/academy/academy.html');await page.locator('[data-training="2"]').click();await expect(page.locator('#training-name')).toHaveText('Data automation with Python');await expect(page.locator('#training-tools')).toHaveText('Python · SQL · source exports');await expect(page.locator('#training-sales')).toHaveCount(0);await page.locator('[data-training="1"]').click();await expect(page.locator('#training-name')).toHaveText('SQL & business reporting');await page.locator('[data-training-step="2"]').click();await expect(page.locator('#training-step-title')).toHaveText('Practise together');await expect(page.locator('[data-training-step="2"]')).toHaveAttribute('aria-pressed','true');
+ await open(page,'pages/academy/academy.html');await expect(page.locator('#journey li')).toHaveCount(4);
  await open(page,'index.html');
  await expect(page.locator('.integration-next a[href$="#data-integration"]')).toHaveText('Explore data integration');
  await expect(page.locator('main a[href$="#ongoing-data-partnership"]').filter({hasText:'Explore ongoing partnership'})).toHaveCount(2);
  const toggle=page.locator('.navtoggle');
- if(await toggle.isVisible())await toggle.click();
+ if(await toggle.isVisible()){await toggle.click();await expect(toggle).toHaveAttribute("aria-expanded","true");}
  const services=page.locator('.drop').filter({has:page.locator('summary').getByText('Services',{exact:true})});
  await services.locator('summary').click();const dashboards=services.getByRole('link',{name:'Dashboards & Analysis',exact:true});await expect(dashboards).toBeVisible();await dashboards.click();await expect(page).toHaveURL(/services\.html#dashboards-analysis$/);
- if(await toggle.isVisible())await toggle.click();
+ await expect(page.locator("#interactive-services")).toBeVisible();
+ if(await toggle.isVisible()){await toggle.click();await expect(toggle).toHaveAttribute("aria-expanded","true");}
  const academy=page.locator('.drop').filter({has:page.locator('summary').getByText('Academy',{exact:true})});
- await academy.locator('summary').click();await academy.getByRole('link',{name:'For Learners',exact:true}).click();
- await expect(page).toHaveURL(/academy\/learners\.html$/);
- await page.locator('[data-flow="2"]').click();await expect(page.locator('#flow-title')).toHaveText('Meet ProDelta');
- await page.getByRole('link',{name:'Open assessments →'}).click();
+ await academy.locator('summary').click();await academy.getByRole('link',{name:'Academy home',exact:true}).click();
+ await expect(page).toHaveURL(/academy\/academy\.html$/);
+ await expect(page.getByRole('heading',{name:'ProDelta Academy'})).toBeVisible();
+ await page.locator('.academy-intro').getByRole('link',{name:/Assessments/}).click();
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
@@ -135,7 +136,7 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText((Math.min(counts.total,20)-1)+' unanswered');
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
- await page.locator('.workspace-exit').click();await page.getByRole('link',{name:'Open SQL Lab →'}).click();
+ await page.locator('.workspace-exit').click();await page.locator('.academy-intro').getByRole('link',{name:/SQL Lab/}).click();
  await expect(page.locator('#sql-task-list button')).toHaveCount(26);
  await page.locator('#sql-level').selectOption('intermediate');
  await expect(page.locator('#sql-task-list button')).toHaveCount(10);
@@ -181,4 +182,45 @@ test('essential: service-specific delivery steps, training and mobile deep links
   await steps.nth(2).click();
   await expect(page.locator('#outcome')).toContainText('workflow diagram');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test('essential: Academy paths, saved steps, projects and coaching inquiries', async ({page})=>{
+  const home = 'pages/academy/academy.html';
+  await open(page,home);
+  await expect(page.locator('#challenge')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d{3}/);
+  const names = ['sql','engineering','analytics'];
+  for (const [i, topic] of names.entries()) {
+    await page.locator('[data-path]').nth(i).click();
+    await expect(page.locator('#journey a').nth(2)).toHaveAttribute('href','assessment.html?topic='+topic);
+    await page.locator('#journey input').first().check();
+    await page.reload();
+    await expect(page.locator('#count')).toContainText('1 of 4');
+    await page.locator('#journey a').last().click();
+    await expect(page.locator('[data-path]').nth(i)).toHaveAttribute('aria-pressed','true');
+    await page.fill('#answer','0');
+    await page.locator('#check-answer button').click();
+    await expect(page.locator('#result')).toContainText('Try again');
+    await page.fill('#answer',['210','100','310'][i]);
+    await page.locator('#check-answer button').click();
+    await expect(page.locator('#result')).toContainText('Correct');
+    await page.locator('#return').click();
+    await expect(page.locator('#journey li')).toHaveCount(4);
+  }
+  await page.setViewportSize({width:360,height:800});
+  await page.locator('.navtoggle').click();
+  const menu = page.locator('.drop').filter({hasText:'Academy home'});
+  await menu.locator('summary').click();
+  await menu.getByRole('link',{name:'Interview preparation'}).click();
+  await expect(page.locator('.navtoggle')).toHaveAttribute('aria-expanded','false');
+  await expect(page.locator('#interviews')).toBeInViewport();
+  for(const [i,minutes] of ['30','60'].entries()){
+    if(i) await open(page,home+'#interviews');
+    await page.locator('#interviews article a').nth(i).click();
+    await expect(page.locator('#inquiry select')).toHaveValue(new RegExp(minutes+' min'));
+    await expect(page.locator('#inquiry h3')).toContainText('Request an interview session');
+    await expect(page.locator('#inquiry [name=business]')).toBeHidden();
+    await page.selectOption('#inquiry select','Corporate training');
+    await expect(page.locator('#inquiry [name=business]')).toBeVisible();
+    await expect(page.locator('#inquiry h3')).toHaveText('Describe your business needs');
+  }
 });
