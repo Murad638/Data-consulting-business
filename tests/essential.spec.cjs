@@ -85,6 +85,7 @@ test('essential: navigation',async({page})=>{
  if(await toggle.isVisible())await toggle.click();
  const services=page.locator('.drop').filter({has:page.locator('summary').getByText('Services',{exact:true})});
  await services.locator('summary').click();const dashboards=services.getByRole('link',{name:'Dashboards & Analysis',exact:true});await expect(dashboards).toBeVisible();await dashboards.click();await expect(page).toHaveURL(/services\.html#dashboards-analysis$/);
+ if(await toggle.isVisible())await toggle.click();
  const academy=page.locator('.drop').filter({has:page.locator('summary').getByText('Academy',{exact:true})});
  await academy.locator('summary').click();await academy.getByRole('link',{name:'For Learners',exact:true}).click();
  await expect(page).toHaveURL(/academy\/learners\.html$/);
@@ -93,6 +94,7 @@ test('essential: navigation',async({page})=>{
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
+ expect(counts.total).toBeGreaterThanOrEqual(110);
  await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
  await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText(counts.beginner<20?'fewer than 20 questions':'20 randomly selected questions per session');
  await page.locator('#difficulty-select').selectOption('all');
@@ -134,7 +136,9 @@ test('essential: navigation',async({page})=>{
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
  await page.locator('.workspace-exit').click();await page.getByRole('link',{name:'Open SQL Lab →'}).click();
- await expect(page.locator('#sql-task-list button')).toHaveCount(24);
+ await expect(page.locator('#sql-task-list button')).toHaveCount(26);
+ await page.locator('#sql-level').selectOption('intermediate');
+ await expect(page.locator('#sql-task-list button')).toHaveCount(10);
  await page.locator('#sql-level').selectOption('beginner');await expect(page.locator('#sql-task-list button')).toHaveCount(8);
  await page.locator('#sql-level').selectOption('advanced');await expect(page.locator('#sql-task-list button')).toHaveCount(8);
  await page.locator('#sql-hint-panel summary').click();await expect(page.locator('#sql-solution')).toBeHidden();
@@ -144,6 +148,6 @@ test('essential: navigation',async({page})=>{
 });
 test('essential: mobile layout',async({page})=>{await page.setViewportSize({width:390,height:844});for(const path of ['index.html','pages/services/services.html','pages/company/contact.html','pages/analytics/work.html','pages/academy/academy.html','pages/academy/learners.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/insights/insights.html']){await open(page,path);expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);}});
 test('essential: theme switch',async({page})=>{await open(page,'index.html');await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await open(page,'pages/academy/assessment.html');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await page.reload();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','light');});
-test('essential: contact form (mocked)',async({page})=>{await open(page,'pages/company/contact.html');const form=page.locator('#inquiry');expect(await form.evaluate(f=>f.checkValidity())).toBe(false);await form.locator('[name=email]').fill('test@example.com');await form.locator('[name=question]').fill('Test inquiry');await page.route('https://formspree.io/f/mqpqoolj',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"ok":true}'}));await form.locator('button[type=submit]').click();await expect(form.locator('[name=email]')).toHaveValue('');});
+test('essential: contact form (mocked)',async({page})=>{await open(page,'pages/company/contact.html');const form=page.locator('#inquiry');expect(await form.evaluate(f=>f.checkValidity())).toBe(false);await form.locator('[name=email]').fill('test@example.com');await form.locator('[name=question]').fill('Test inquiry');await page.route(await form.getAttribute('action'),r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"ok":true}'}));await form.locator('button[type=submit]').click();await expect(form.locator('[name=email]')).toHaveValue('');});
 test('essential: dashboard',async({page})=>{await open(page,'pages/analytics/work.html');const lab=page.locator('[data-lab]');await lab.locator('[data-demo="profit"]').click();await expect(lab.locator('.labmetric')).toHaveCount(4);await lab.locator('[data-period]').selectOption('first');await expect(lab.locator('[data-results]')).not.toContainText(/NaN|Infinity|undefined/);});
 

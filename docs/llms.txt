@@ -36,6 +36,8 @@ ProDelta helps businesses understand profitability, connect existing data source
 
 ## Insights articles
 
+- [Data Contracts: How to Catch a Broken Sales Report Before Breakfast](https://prodelta.ee/pages/insights/data-contracts): Find the extra €80 in a sales report and turn the investigation into checks that run before publication.
+- [Normalization vs Denormalization: Why Did January’s Sales Move to Tartu?](https://prodelta.ee/pages/insights/normalization-vs-denormalization): Follow one customer from Tallinn to Tartu and learn when to split tables, when to combine them and which facts to keep.
 - [Your SQL query is correct. Your historical data is wrong.](https://prodelta.ee/pages/insights/point-in-time-correctness): Learn how changing customer attributes can silently rewrite historical revenue, and how temporal joins, SCD Type 2 and integrity checks preserve the intended reporting semantics.
 - [Working with CDC and streaming data: event time, watermarks and late arrivals](https://prodelta.ee/pages/insights/working-with-cdc-and-streaming-data): Understand source ordering, event-time windows and late corrections with a worked example and practical operational checks.
 - [What small businesses should focus on when margins are under pressure](https://prodelta.ee/pages/insights/what-small-businesses-should-focus-on): What should small businesses prioritise when cash, capacity and margins are under pressure? Explore practical management measures and a 30-day action plan.
