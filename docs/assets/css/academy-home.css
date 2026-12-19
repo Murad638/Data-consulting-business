@@ -1,6 +1,6 @@
 
 #academy-home{--g:var(--violet);color:var(--ink);font:16px/1.53 Inter,system-ui,sans-serif;padding:30px 0 42px}
-#academy-home [hidden]{display:none}
+#academy-home [hidden]{display:none!important}
 #academy-home button,#academy-home a{color:inherit;text-decoration:none;font:inherit;cursor:pointer}
 #academy-home button{background:none;border:0;padding:0}
 #academy-home :focus-visible{outline:3px solid #e8a437;outline-offset:4px}
@@ -185,3 +185,22 @@ html[data-theme=dark] #academy-home .choice:is(:hover,[aria-pressed=true]){backg
  #academy-home .pair .box{min-width:0}
 }
 #academy-home h1:focus{outline:none}
+#academy-home .practice-strip,#academy-home .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+#academy-home .practice-strip>*{display:grid;gap:4px;text-align:left;background:var(--white);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:12px;padding:15px 20px}
+#academy-home .practice-strip>*:hover{border-color:var(--g)}
+#academy-home .filters{grid-template-columns:2fr 1fr 1fr}
+#academy-home .filters>*{min-width:0;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+#academy-home .box{min-width:0;overflow-wrap:anywhere}
+#academy-home #skills progress{display:block;width:100%;height:12px;accent-color:var(--g)}
+#academy-home #mistakes summary{cursor:pointer;font-weight:650}
+#academy-home #mistakes pre{white-space:pre-wrap}
+#academy-home #mistakes details{border-top:1px solid var(--line);padding-top:12px}
+#academy-home #week-log button:disabled{opacity:.65;cursor:default;text-decoration:none;color:var(--muted)}
+#academy-home #coach:not(:empty){border-left:3px solid var(--g);padding-left:12px}
+#academy-home #decisions button:disabled{cursor:default}
+#academy-home [data-page=tests]>.btn{margin-top:16px}
+@media(max-width:680px){
+ #academy-home .practice-strip{grid-template-columns:1fr}
+ #academy-home .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #academy-home .filters input{grid-column:1/-1}
+}

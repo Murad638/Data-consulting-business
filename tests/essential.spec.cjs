@@ -263,3 +263,54 @@ test('Academy sample feedback, history and workspace example', async ({page})=>{
   await expect(page.locator('[data-page=workspace]')).toBeVisible();
   await expect(page.locator('[data-go=board]')).toHaveCount(0);
 });
+
+test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
+  const home='pages/academy/academy.html';
+  await open(page,home);
+  await expect(page.locator('#daily')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d+/);
+  await page.click('[data-go=week]:visible');
+  await expect(page.locator('#advance')).toBeHidden();
+  for(const [i,pick] of [1,0,2,1,2].entries()){
+    await page.locator('#decisions button').nth(pick).click();
+    await expect(page.locator('#coach')).toContainText('Correct');
+    if(i===1)await page.reload();
+    else if(i<4)await page.click('#advance');
+  }
+  await expect(page.locator('#week-count')).toContainText('5 correct');
+  const result=page.waitForEvent('download');
+  await page.click('#export-week');
+  expect((await result).suggestedFilename()).toBe('North-Market-practice.txt');
+  await page.click('[data-go=home]:visible');
+  await page.click('.tile[data-go=tests]');
+  await page.fill('#search-tests','SQL');
+  await page.selectOption('#test-mode','exam');
+  await page.selectOption('#test-level','beginner');
+  await page.click('[data-page=tests] a[href*="topic=sql"]');
+  await expect(page.locator('#difficulty-select')).toHaveValue('beginner');
+  await expect(page.locator('[name=mode]:checked')).toHaveValue('exam');
+});
+
+test('Academy notebook retains wrong answers until a successful retry',async({page})=>{
+  await open(page,'pages/academy/assessment.html?topic=sql&difficulty=beginner');
+  await page.click('#start-session');
+  const target=await page.evaluate(()=>{
+    const ids=JSON.parse(localStorage.getItem('prodelta-assessment-v1')).ids;
+    const questions=ids.map(id=>window.prodeltaQuestionBank.find(q=>q.id===id));
+    const index=questions.findIndex(q=>q.type==='single');
+    return {index,right:questions[index].key[0]};
+  });
+  await page.locator('#navigator button').nth(target.index).click();
+  for(const correct of [false,true]){
+    const pick=correct?target.right:Number(target.right===0);
+    await page.locator('#question input[data-choice="'+pick+'"]').check();
+    await page.click('#finish');
+    await page.click('#confirm-submit');
+    await page.click('#result a[href="academy.html#workspace"]');
+    await expect(page.locator('#mistakes details')).toHaveCount(correct?0:1);
+    await expect(page.locator('#history .line')).toHaveCount(correct?2:1);
+    if(!correct){
+      await page.click('#retry');
+      await page.getByText('Retry 1 missed question',{exact:true}).click();
+    }
+  }
+});
