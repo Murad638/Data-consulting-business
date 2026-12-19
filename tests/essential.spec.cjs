@@ -241,3 +241,20 @@ test('essential: browse Insights by topic and search',async({page})=>{
   await page.locator('[data-topic=""]').click();
   await expect(page.locator('[data-category=engineering]').first()).toBeVisible();
 });
+
+test('essential: personal Academy practice, SQL and saved attempts',async({page})=>{
+  await open(page,'pages/academy/academy.html');
+  await page.locator('#answers button').nth(1).click();
+  await page.locator('#submit-task').click();
+  await expect(page.locator('#feedback')).toContainText('Correct');
+  await page.locator('#subjects button').nth(1).click();
+  await page.locator('#later').click();
+  await page.locator('#query').fill("SELECT SUM(amount) FROM orders WHERE status='paid'");
+  await page.locator('#submit-task').click();
+  await expect(page.locator('#feedback')).toContainText('Correct',{timeout:10000});
+  await page.reload();
+  await expect(page.locator('#solved')).toHaveText('2 / 9');
+  await page.locator('#my-space').click();
+  await expect(page.locator('#records button')).toHaveCount(2);
+  await expect(page.locator('#records')).toContainText('Saved');
+});
