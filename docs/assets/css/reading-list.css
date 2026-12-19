@@ -1,8 +1,12 @@
 .reading [hidden]{display:none!important}
-.reading .insights-intro .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reading{--sidebar-padding:clamp(20px,3vw,48px)}
+.reading .insights-intro .wrap{align-items:center}
+@media not all and (max-width:940px){
+ .reading .insights-intro .wrap,.reading .insights-index{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(230px,1fr);gap:clamp(35px,5vw,84px)}
+ .reading .insights-intro input{justify-self:end;min-width:0;width:calc(100% - var(--sidebar-padding) - 1px)}
+}
 .reading .insights-intro h1{margin:0}
 .reading input{font:inherit;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:24px;padding:11px 18px;width:min(34%,310px)}
-.reading .insights-index{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(230px,1fr);gap:clamp(35px,5vw,84px)}
 .reading #topics{display:flex;gap:26px;border-bottom:1px solid var(--line)}
 .reading button{padding:10px 0 15px;border:none;background:none;font:inherit;color:var(--muted);border-bottom:2px solid transparent}
 .reading button[aria-pressed=true]{color:var(--ink);border-color:var(--violet);font-weight:650}
@@ -17,7 +21,7 @@
 .reading .insight-art{grid-column:2;grid-row:1;aspect-ratio:3/2;min-height:0;width:100%;height:auto;border-radius:6px;overflow:hidden;padding:0;font-size:0;gap:0}
 .reading .insight-art img{height:100%;width:100%;object-fit:cover}
 .reading .insight-art svg{width:63%;height:auto}
-.reading aside{border-left:1px solid var(--line);padding-left:clamp(20px,3vw,48px)}
+.reading aside{border-left:1px solid var(--line);padding-left:var(--sidebar-padding)}
 .reading aside h2{font-size:21px;margin:10px 0 20px}
 .reading aside a{display:block;font-weight:680;line-height:1.38;margin:0 0 24px}
 .reading aside small{font-weight:500;margin-bottom:6px}
@@ -25,7 +29,8 @@
 .reading .practice-note p{font-size:16px;line-height:1.5;color:var(--muted)}
 .reading .practice-note a{color:var(--violet)}
 @media(max-width:940px){
- .reading .insights-index{grid-template-columns:minmax(0,1fr)}
+ .reading .insights-intro .wrap{display:flex;justify-content:space-between;gap:12px}
+ .reading .insights-index{display:grid;gap:clamp(35px,5vw,84px);grid-template-columns:minmax(0,1fr)}
  .reading aside{border:0;padding:0}
 }
 @media(max-width:620px){
