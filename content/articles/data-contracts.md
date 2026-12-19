@@ -67,4 +67,4 @@ Adding an optional field is often compatible, provided consumers tolerate extra 
 
 ## Test your knowledge
 
-Practice schema evolution, validation and ownership in [ProDelta Academy](/pages/academy/assessment.html).
+Practice schema evolution, validation and ownership in [ProDelta Academy](../academy/assessment.html).
