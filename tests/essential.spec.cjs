@@ -91,7 +91,8 @@ test('essential: navigation',async({page})=>{
  await page.locator('#nav').getByRole('link',{name:'Academy',exact:true}).click();
  await expect(page).toHaveURL(/academy\/academy\.html$/);
  await expect(page.getByRole('heading',{name:'ProDelta Academy'})).toBeVisible();
- await page.locator('.study-list').getByRole('link',{name:/assessments/i}).click();
+ await page.click('.tile[data-go=tests]');
+ await page.click('[data-page=tests] a[href="assessment.html"]');
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
@@ -136,7 +137,8 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText((Math.min(counts.total,20)-1)+' unanswered');
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
- await page.locator('.workspace-exit').click();await page.locator('.study-list').getByRole('link',{name:/SQL Lab/}).click();
+ await page.locator('.workspace-exit').click();await page.click('.tile[data-go=lab]');
+ await page.click('[data-page=lab] a[href="sql-lab.html"]');
  await expect(page.locator('#sql-task-list button')).toHaveCount(26);
  await page.locator('#sql-level').selectOption('intermediate');
  await expect(page.locator('#sql-task-list button')).toHaveCount(10);
@@ -192,7 +194,8 @@ test('essential: Academy paths, saved steps, projects and coaching inquiries', a
   await open(page,home);
   await expect(page.locator('#challenge')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d{3}/);
   await expect(page.locator('#paths')).not.toHaveAttribute('open','');
-  await page.locator('#paths summary').click();
+  await page.click('.tile[data-go=paths]');
+  await page.click('[data-page=paths] [data-go=analytics]');
   const names = ['sql','engineering','analytics'];
   for (const [i, topic] of names.entries()) {
     await page.locator('[data-path]').nth(i).click();
@@ -215,11 +218,11 @@ test('essential: Academy paths, saved steps, projects and coaching inquiries', a
   await page.locator('.navtoggle').click();
   await page.locator('#nav').getByRole('link',{name:'Academy',exact:true}).click();
   await expect(page.locator('#nav')).toBeHidden();
-  await page.locator('#interviews summary').click();
+  await page.locator('.tile[data-go=interviews]').click();
   await expect(page.locator('#interviews')).toBeInViewport();
   for(const [i,minutes] of ['30','60'].entries()){
     if(i) await open(page,home+'#interviews');
-    await page.locator('#interviews article a').nth(i).click();
+    await page.locator('#interviews a').nth(i).click();
     await expect(page.locator('#inquiry select')).toHaveValue(new RegExp(minutes+' min'));
     await expect(page.locator('#inquiry h3')).toContainText('Request an interview session');
     await expect(page.locator('#inquiry [name=business]')).toBeHidden();
@@ -240,4 +243,23 @@ test('essential: browse Insights by topic and search',async({page})=>{
   await page.locator('#search-stories').clear();
   await page.locator('[data-topic=""]').click();
   await expect(page.locator('[data-category=engineering]').first()).toBeVisible();
+});
+
+test('Academy sample feedback, history and workspace example', async ({page})=>{
+  await open(page,'pages/academy/academy.html');
+  await page.click('.tile[data-go=tests]');
+  for(const [i,answer] of [1,2,0].entries()){
+    await page.click('[data-go=sample'+i+']');
+    await page.click('[data-answer="'+answer+'"]:visible');
+    await expect(page.locator('.answer:visible')).toContainText('Correct.');
+    await page.click('[data-back]:visible');
+    await expect(page.locator('[data-page=tests]')).toBeVisible();
+  }
+  await page.click('[data-go=home]:visible');
+  await page.click('.tile[data-go=workspace]');
+  await page.click('[data-go=scorecard]:visible');
+  await expect(page.locator('[data-page=scorecard]')).toBeVisible();
+  await page.click('[data-back]:visible');
+  await expect(page.locator('[data-page=workspace]')).toBeVisible();
+  await expect(page.locator('[data-go=board]')).toHaveCount(0);
 });
