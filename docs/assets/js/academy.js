@@ -134,6 +134,14 @@
   choose(Math.max(0,paths.findIndex(p => p.topic === selected)));
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   if (projects) return;
+  // A local section link keeps this page mounted. Dismiss its menu on activation.
+  document.getElementById('nav').addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || !link.hash || link.pathname !== location.pathname) return;
+    link.closest('details')?.removeAttribute('open');
+    byId('nav').classList.remove('open');
+    document.querySelector('.navtoggle').setAttribute('aria-expanded', 'false');
+  });
 
   // Rotate existing SQL Lab exercises by calendar month.
   const monthly = [

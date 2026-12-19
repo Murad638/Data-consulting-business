@@ -28,7 +28,7 @@ html[data-theme=dark] .campus{--accent:#81e0c3;--surface:#18221f;--wash:#203c34}
 .campus .feature small{color:#abefd6}
 .campus .feature h2{max-width:79%;color:white}
 .campus .feature .go{margin-top:18px;background:#d0f8e6;color:#074738;border:0}
-.campus .paths{gap:7px;margin:20px 0 16px}
+.campus .paths{align-items:stretch;gap:7px;margin:20px 0 16px}
 .campus .paths button{padding:12px 8px;flex:1;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-weight:650;font-size:15px}
 .campus .paths button[aria-pressed=true]{background:var(--wash);color:var(--accent);border-color:var(--accent)}
 .campus .paths button:hover{border-color:var(--accent)}

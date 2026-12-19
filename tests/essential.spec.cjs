@@ -82,10 +82,11 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('.integration-next a[href$="#data-integration"]')).toHaveText('Explore data integration');
  await expect(page.locator('main a[href$="#ongoing-data-partnership"]').filter({hasText:'Explore ongoing partnership'})).toHaveCount(2);
  const toggle=page.locator('.navtoggle');
- if(await toggle.isVisible())await toggle.click();
+ if(await toggle.isVisible()){await toggle.click();await expect(toggle).toHaveAttribute("aria-expanded","true");}
  const services=page.locator('.drop').filter({has:page.locator('summary').getByText('Services',{exact:true})});
  await services.locator('summary').click();const dashboards=services.getByRole('link',{name:'Dashboards & Analysis',exact:true});await expect(dashboards).toBeVisible();await dashboards.click();await expect(page).toHaveURL(/services\.html#dashboards-analysis$/);
- if(await toggle.isVisible())await toggle.click();
+ await expect(page.locator("#interactive-services")).toBeVisible();
+ if(await toggle.isVisible()){await toggle.click();await expect(toggle).toHaveAttribute("aria-expanded","true");}
  const academy=page.locator('.drop').filter({has:page.locator('summary').getByText('Academy',{exact:true})});
  await academy.locator('summary').click();await academy.getByRole('link',{name:'Academy home',exact:true}).click();
  await expect(page).toHaveURL(/academy\/academy\.html$/);
@@ -203,10 +204,17 @@ test('essential: Academy paths, saved steps, projects and coaching inquiries', a
     await page.locator('#check-answer button').click();
     await expect(page.locator('#result')).toContainText('Correct');
     await page.locator('#return').click();
+    await expect(page.locator('#journey li')).toHaveCount(4);
   }
   await page.setViewportSize({width:360,height:800});
+  await page.locator('.navtoggle').click();
+  const menu = page.locator('.drop').filter({hasText:'Academy home'});
+  await menu.locator('summary').click();
+  await menu.getByRole('link',{name:'Interview preparation'}).click();
+  await expect(page.locator('.navtoggle')).toHaveAttribute('aria-expanded','false');
+  await expect(page.locator('#interviews')).toBeInViewport();
   for(const [i,minutes] of ['30','60'].entries()){
-    await open(page,home+'#interviews');
+    if(i) await open(page,home+'#interviews');
     await page.locator('#interviews article a').nth(i).click();
     await expect(page.locator('#inquiry select')).toHaveValue(new RegExp(minutes+' min'));
     await expect(page.locator('#inquiry h3')).toContainText('Request an interview session');
