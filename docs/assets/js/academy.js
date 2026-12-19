@@ -127,21 +127,13 @@
       choose(Number(button.dataset.path));
       const url = new URL(location.href);
       url.searchParams.set('path', paths[active].topic);
-      history.replaceState(null, '', url);
+      history.replaceState(history.state, '', url);
     };
   });
   const selected = new URLSearchParams(location.search).get('path') || saved.selected;
   choose(Math.max(0,paths.findIndex(p => p.topic === selected)));
   window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
   if (projects) return;
-  function revealSection() {
-    const name = location.hash.slice(1);
-    const section = name === 'progress-tracker' ? 'paths' : name;
-    if (section === 'paths' || section === 'interviews') byId(section).open = true;
-  }
-  if (selected && new URLSearchParams(location.search).has('path')) byId('paths').open = true;
-  window.addEventListener('hashchange', revealSection);
-  revealSection();
 
   // Rotate existing SQL Lab exercises by calendar month.
   const monthly = [
