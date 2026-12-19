@@ -151,3 +151,34 @@ test('essential: theme switch',async({page})=>{await open(page,'index.html');awa
 test('essential: contact form (mocked)',async({page})=>{await open(page,'pages/company/contact.html');const form=page.locator('#inquiry');expect(await form.evaluate(f=>f.checkValidity())).toBe(false);await form.locator('[name=email]').fill('test@example.com');await form.locator('[name=question]').fill('Test inquiry');await page.route(await form.getAttribute('action'),r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"ok":true}'}));await form.locator('button[type=submit]').click();await expect(form.locator('[name=email]')).toHaveValue('');});
 test('essential: dashboard',async({page})=>{await open(page,'pages/analytics/work.html');const lab=page.locator('[data-lab]');await lab.locator('[data-demo="profit"]').click();await expect(lab.locator('.labmetric')).toHaveCount(4);await lab.locator('[data-period]').selectOption('first');await expect(lab.locator('[data-results]')).not.toContainText(/NaN|Infinity|undefined/);});
 
+
+test('essential: service-specific delivery steps, training and mobile deep links', async ({page})=>{
+  const url = 'pages/services/services.html';
+  await open(page, url + '#corporate-training');
+  await expect(page.locator('#lesson option')).toHaveCount(4);
+  await page.selectOption('#lesson','2');
+  await expect(page.locator('#offer')).toContainText('CSV');
+  await expect(page.locator('#actions a').first()).toHaveAttribute('href', /topic=training#inquiry$/);
+  const steps = page.locator('#steps button');
+  const tasks = new Set();
+  for (const service of await page.locator('#choices button').all()) {
+    await service.click();
+    await expect(steps).toHaveCount(6);
+    for (let i=0;i<6;i++) {
+      await expect(steps.nth(i)).toHaveAttribute('aria-pressed','true');
+      await expect(page.locator('.service-detail p')).toHaveCount(3);
+      tasks.add(await page.locator('#task p').innerText());
+      await page.locator('#next').click();
+    }
+    await expect(steps.first()).toHaveAttribute('aria-pressed','true');
+  }
+  expect(tasks.size).toBe(30);
+  await page.setViewportSize({width:390,height:850});
+  await page.selectOption('#mobile','2');
+  await expect(page).toHaveURL(/#data-integration$/);
+  await page.reload();
+  await expect(page.locator('#mobile')).toHaveValue('2');
+  await steps.nth(2).click();
+  await expect(page.locator('#outcome')).toContainText('workflow diagram');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
