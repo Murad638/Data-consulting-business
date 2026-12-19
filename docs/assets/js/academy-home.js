@@ -23,6 +23,7 @@
       if (index >= 0 && paths[index].getAttribute('aria-pressed') !== 'true') paths[index].click();
       root.querySelector('#study-title').textContent = root.querySelector('[data-path][aria-pressed=true]').textContent;
     }
+    if (current.dataset.page === 'workspace') window.renderPracticeWorkspace();
     const heading = current.querySelector('h1');
     heading.tabIndex = -1;
     heading.focus({preventScroll:true});
