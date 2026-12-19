@@ -156,9 +156,9 @@ test('essential: dashboard',async({page})=>{await open(page,'pages/analytics/wor
 test('essential: service-specific delivery steps, training and mobile deep links', async ({page})=>{
   const url = 'pages/services/services.html';
   await open(page, url + '#corporate-training');
-  await expect(page.locator('#lesson option')).toHaveCount(4);
-  await page.selectOption('#lesson','2');
-  await expect(page.locator('#offer')).toContainText('CSV');
+  await expect(page.locator('#corporate-training select')).toHaveCount(0);
+  await expect(page.locator('#corporate-training dt')).toHaveCount(4);
+  await expect(page.locator('#corporate-training')).toContainText('Data automation with Python');
   await expect(page.locator('#actions a').first()).toHaveAttribute('href', /topic=training#inquiry$/);
   const steps = page.locator('#steps button');
   const tasks = new Set();
