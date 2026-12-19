@@ -1,5 +1,5 @@
 
-#interactive-services[hidden],#service-fallback[hidden]{display:none}
+#interactive-services[hidden],#guide [hidden]{display:none}
 #guide{--g:#08766a;--l:#dbe5e1;--card:white;--tint:#eff7f3;--picked:#e2f4ee;--strong:#075e50;line-height:1.5;padding-bottom:24px}
 html[data-theme="dark"] #guide{--g:#72d9c8;--l:#384c46;--card:#18211f;--tint:#20342f;--picked:#1b423a;--strong:#a2efdd}
 #guide .service-row,#guide .service-actions{display:flex;align-items:center;gap:26px}
@@ -21,10 +21,10 @@ html[data-theme="dark"] #guide{--g:#72d9c8;--l:#384c46;--card:#18211f;--tint:#20
 #guide h2 {font-size:29px}
 #guide p {color:var(--muted)}
 #interactive-services>p {font-size:18px}
-#guide .service-layout {margin:26px 0 32px;display:grid;grid-template-columns:32% 1fr;gap:23px}
-#guide #choices {display:grid;gap:9px}
-#guide #choices button {padding:14px 16px;display:flex;align-items:center;gap:14px;font-weight:620;font-size:16px}
-#guide #choices button:after {content:'›';margin-left:auto;font-size:24px;color:var(--g)}
+#guide .service-layout {margin:26px 0 32px;display:grid;grid-template-columns:1fr}
+#guide #choices {display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+#guide #choices button {padding:14px 8px;text-align:center;font-weight:620;font-size:16px}
+
 #guide svg {flex:none;color:var(--g)}
 #guide #choices [aria-pressed=true] {background:var(--picked);border-color:#138570;color:var(--strong);box-shadow:inset 3px 0 #08766a}
 #guide article, #guide .service-detail {border:1px solid var(--l);border-radius:16px;background:var(--card);padding:28px 32px}
@@ -50,14 +50,14 @@ html[data-theme="dark"] #guide{--g:#72d9c8;--l:#384c46;--card:#18211f;--tint:#20
 #guide .service-detail button {padding:10px 16px;color:var(--g);font-weight:600}
 #guide #mobile {display:none}
 @media(max-width:980px){
-#guide .service-layout {grid-template-columns:30% 1fr;gap:13px}
+#guide .service-layout {grid-template-columns:1fr}
 #guide .service-row {display:block}
 
 
 #guide article {padding:21px}
 
 #guide #choices button {font-size:15px;gap:7px;padding:10px}
-#guide #choices button:after {display:none}}
+}
 @media(max-width:740px){
 #guide #choices {display:none}
 #guide .cta {font-size:14px;padding:10px 12px}
@@ -91,3 +91,17 @@ html[data-theme="dark"] #guide{--g:#72d9c8;--l:#384c46;--card:#18211f;--tint:#20
 #guide #steps button {min-height:47px;font-size:14px;gap:5px;padding:8px 4px;overflow-wrap:anywhere}
 #guide .service-detail div+div {margin:11px 0}
 #guide .service-detail small {margin-bottom:3px}}
+
+#guide #industries h2{font-size:clamp(26px,3vw,40px);margin-bottom:8px}
+#guide .offer-body h3{margin-bottom:14px}
+#guide .sector-examples p{margin:0}
+#guide .offer-detail .offer-lead{margin:14px 0 24px}
+#guide #delivery{margin-top:32px}
+#guide #workshop{margin:20px 0 12px;font-weight:650}
+#guide #lesson{margin-top:8px}
+#guide .offer-links a{color:var(--g);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:980px){
+ #guide #choices{display:none}
+ #guide #mobile{display:block;color:var(--strong);background:var(--picked);border-color:var(--g)}
+ #guide .service-layout{margin:16px 0}
+}

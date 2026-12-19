@@ -2,20 +2,14 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-// Service, question, summary, deliverables, example, demo label, demo URL suffix, icon.
-const services=[
-['Dashboards & Analysis','Which products earn the most?','See how sales, refunds and fulfilment costs affect profit across products, customers and channels.',['Interactive sales dashboard','Product and channel margins','A guide to your key metrics'],'A shop sells €12,000 of goods. After €8,000 in product costs and €1,500 in fulfilment, €2,500 remains before other expenses.','Explore profit dashboard','?demo=profit','M3 3v18h18M8 16v-5m5 5V5m5 11V8'],
-['Calculators & Simulators','Can you afford a discount?','Test a pricing decision before changing your offers. Adjust the assumptions to see what happens to your margin.',['Editable pricing model','Break-even calculation','Side-by-side scenarios'],'A €50 product costs €30 to make. With a 10% discount, you need to sell a third more units to earn the same gross profit.','Try pricing calculator','#pricing-calculator','M5 2h14v20H5zM8 6h8M9 11h.2m5.8 0h.2M9 15h.2m5.8 0h.2M9 19h.2m5.8 0h.2'],
-['Data Integration & Automation','Still copying figures every Monday?','Connect your sales, payment and fulfilment exports. Check for missing files and duplicate orders before reports refresh.',['Connected data sources','Scheduled reporting workflow','Alerts for incomplete data'],'A payment file arrives twice. The workflow flags the repeat and holds the report until the totals reconcile.','Explore efficiency demo','?demo=efficiency','M2 5h7v5H2zM15 14h7v5h-7zM9 7h9v4m-3 6H6v-4'],
-['Ongoing Data Partnership','Need an analyst each month?','Work with one point of contact to review performance, investigate changes and maintain your reporting.',['Monthly performance review','Prioritised analysis requests','Report maintenance'],'Sales rose but profit fell. Your analyst separates the effects of heavier discounts, product mix and rising delivery costs.','','','M2 12h5l3-8 4 16 3-8h5'],
-['Corporate Training','What does your team want to learn?','Choose a hands-on workshop. We adapt the exercises to your team’s experience and agree on a practical outcome before delivery.',[], '','','','M2 9l10-5 10 5-10 5zM6 12v5q6 5 12 0v-5M22 9v8']
-];
 const lessons=[
 ['Business analytics & KPIs','Owners and managers','Define a margin metric','Spot misleading comparisons','A KPI definition sheet','Investigate why a shop’s sales rose while its margin fell.'],
 ['SQL & business reporting','Analysts and reporting teams','Join orders and payments','Check totals against source data','A reusable SQL report','Find the join that doubled revenue and rebuild the query.'],
 ['Data automation with Python','Analysts and operations teams','Combine monthly files','Flag missing columns','A repeatable import script','Load three CSV exports and catch an unexpected column change.'],
 ['Reliable data pipelines','Data engineering teams','Define validation rules','Handle retries safely','A pipeline recovery checklist','Replay a failed delivery without counting the same orders twice.']];
 const slugs = ['dashboards-analysis','calculators-simulators','data-integration','ongoing-data-partnership','corporate-training'];
+const panels = slugs.map($);
+const services = panels.map(panel => [panel.querySelector("h2").textContent]);
 let active=0,stage=0;
 function selectService(index) {
   if (location.hash !== '#' + slugs[index]) history.pushState(null, '', '#' + slugs[index]);
@@ -32,7 +26,7 @@ const opts=rows=>rows.map((r,i)=>'<option value="'+i+'">'+r[0]+'</option>').join
 $('mobile').innerHTML=opts(services);
 $('mobile').onchange=e=>selectService(+e.target.value);
 services.forEach((s,i)=>{const b=document.createElement('button');
-  b.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+s[7]+'"/></svg>'+s[0];
+  b.textContent = s[0];
   b.onclick=()=>selectService(i);
   $('choices').append(b)});
 
@@ -41,22 +35,21 @@ function offer(label,items,note,example){
 
 function show(i){
   active=i;
-  const s=services[i],train=i===4;
+  const train=i===4;
   $('mobile').value=i;
   [...$('choices').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-  $('intro').innerHTML='<small>'+s[0]+'</small><h2>'+s[1]+'</h2><p>'+s[2]+'</p>';
+  panels.forEach((panel,index) => { panel.hidden = index !== i; });
 $('workshop').hidden=!train;
   if(train){
-    $('workshop').innerHTML='<select id="lesson" aria-label="Workshop">'+opts(lessons)+'</select>';
+    $('workshop').innerHTML='<label for="lesson">Explore a workshop</label><select id="lesson" aria-label="Workshop">'+opts(lessons)+'</select>';
     const change=()=>{
       const l=lessons[$('lesson').value];
       offer(l[1],l.slice(2,5),'Workshop exercise',l[5]);
     };
     $('lesson').onchange=change;
     change();
-  } else offer('What you receive',s[3],'Example',s[4]);
-$('actions').innerHTML='<a class="cta" href="../company/contact.html?topic='+['dashboards-analysis','calculators-simulators','data-integration','partnership','training'][i]+'#inquiry">'+(train?'Discuss team training':'Discuss your project')+' ↗</a>'+(s[5]?'<a class="guide-link" href="../analytics/work.html'+s[6]+'">'+s[5]+' →</a>':'');
-$('process').textContent=train?'How training works':'How we work';
+  }
+  $('process').textContent=train?'How training works':'How we work';
   $('steps').replaceChildren();
   processes[i].map(row=>row[0]).forEach((x,j)=>{const b=document.createElement('button');
   b.innerHTML='<span>0'+(j+1)+'</span>'+x;
@@ -116,7 +109,7 @@ function step(j){
 }
 $('next').onclick=()=>step((stage+1)%6);
 show(0);
-$('service-fallback').hidden=true;
+$('delivery').hidden=false;
 $('interactive-services').hidden=false;
 window.addEventListener('hashchange', fromHash);
 fromHash();

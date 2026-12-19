@@ -87,11 +87,11 @@ test('essential: navigation',async({page})=>{
  await services.locator('summary').click();const dashboards=services.getByRole('link',{name:'Dashboards & Analysis',exact:true});await expect(dashboards).toBeVisible();await dashboards.click();await expect(page).toHaveURL(/services\.html#dashboards-analysis$/);
  await expect(page.locator("#interactive-services")).toBeVisible();
  if(await toggle.isVisible()){await toggle.click();await expect(toggle).toHaveAttribute("aria-expanded","true");}
- const academy=page.locator('.drop').filter({has:page.locator('summary').getByText('Academy',{exact:true})});
- await academy.locator('summary').click();await academy.getByRole('link',{name:'Academy home',exact:true}).click();
+ await expect(page.locator('#nav summary').filter({hasText:'Academy'})).toHaveCount(0);
+ await page.locator('#nav').getByRole('link',{name:'Academy',exact:true}).click();
  await expect(page).toHaveURL(/academy\/academy\.html$/);
  await expect(page.getByRole('heading',{name:'ProDelta Academy'})).toBeVisible();
- await page.locator('.academy-intro').getByRole('link',{name:/Assessments/}).click();
+ await page.locator('.study-list').getByRole('link',{name:/assessments/i}).click();
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
@@ -136,7 +136,7 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText((Math.min(counts.total,20)-1)+' unanswered');
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
- await page.locator('.workspace-exit').click();await page.locator('.academy-intro').getByRole('link',{name:/SQL Lab/}).click();
+ await page.locator('.workspace-exit').click();await page.locator('.study-list').getByRole('link',{name:/SQL Lab/}).click();
  await expect(page.locator('#sql-task-list button')).toHaveCount(26);
  await page.locator('#sql-level').selectOption('intermediate');
  await expect(page.locator('#sql-task-list button')).toHaveCount(10);
@@ -163,7 +163,10 @@ test('essential: service-specific delivery steps, training and mobile deep links
   const steps = page.locator('#steps button');
   const tasks = new Set();
   for (const service of await page.locator('#choices button').all()) {
-    await service.click();
+    if (await service.isVisible()) await service.click();
+    else await page.selectOption('#mobile',String(tasks.size/6));
+    await expect(page.locator('.offer-detail:visible')).toHaveCount(1);
+    await expect(page.locator('.offer-detail:visible dd')).toHaveCount(4);
     await expect(steps).toHaveCount(6);
     for (let i=0;i<6;i++) {
       await expect(steps.nth(i)).toHaveAttribute('aria-pressed','true');
@@ -188,6 +191,8 @@ test('essential: Academy paths, saved steps, projects and coaching inquiries', a
   const home = 'pages/academy/academy.html';
   await open(page,home);
   await expect(page.locator('#challenge')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d{3}/);
+  await expect(page.locator('#paths')).not.toHaveAttribute('open','');
+  await page.locator('#paths summary').click();
   const names = ['sql','engineering','analytics'];
   for (const [i, topic] of names.entries()) {
     await page.locator('[data-path]').nth(i).click();
@@ -208,10 +213,9 @@ test('essential: Academy paths, saved steps, projects and coaching inquiries', a
   }
   await page.setViewportSize({width:360,height:800});
   await page.locator('.navtoggle').click();
-  const menu = page.locator('.drop').filter({hasText:'Academy home'});
-  await menu.locator('summary').click();
-  await menu.getByRole('link',{name:'Interview preparation'}).click();
-  await expect(page.locator('.navtoggle')).toHaveAttribute('aria-expanded','false');
+  await page.locator('#nav').getByRole('link',{name:'Academy',exact:true}).click();
+  await expect(page.locator('#nav')).toBeHidden();
+  await page.locator('#interviews summary').click();
   await expect(page.locator('#interviews')).toBeInViewport();
   for(const [i,minutes] of ['30','60'].entries()){
     if(i) await open(page,home+'#interviews');
@@ -223,4 +227,17 @@ test('essential: Academy paths, saved steps, projects and coaching inquiries', a
     await expect(page.locator('#inquiry [name=business]')).toBeVisible();
     await expect(page.locator('#inquiry h3')).toHaveText('Describe your business needs');
   }
+});
+
+test('essential: browse Insights by topic and search',async({page})=>{
+  await open(page,'pages/insights/insights.html');
+  await page.locator('[data-topic=business]').click();
+  await expect(page.locator('[data-category=engineering]:visible')).toHaveCount(0);
+  await page.locator('#search-stories').fill('profit');
+  await expect(page.locator('.insights-list article:visible').first()).toBeVisible();
+  await page.locator('#search-stories').fill('zzz-no-result');
+  await expect(page.locator('#empty-list')).toBeVisible();
+  await page.locator('#search-stories').clear();
+  await page.locator('[data-topic=""]').click();
+  await expect(page.locator('[data-category=engineering]').first()).toBeVisible();
 });
