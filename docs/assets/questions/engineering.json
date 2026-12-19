@@ -621,5 +621,185 @@
     ],
     "hint": "What would a reader encounter if the manifest appeared too early?",
     "explanation": "Publish metadata only when the referenced snapshot is complete and consistent."
+  },
+  {
+    "id": "contracts-1",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A delivery promises one row per paid order. Order 501 appears twice with identical values. Which rule catches this directly?",
+    "options": [
+      "The amount is positive",
+      "Order ID is unique within the delivery",
+      "Customer ID is present",
+      "The file arrived on time"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Which field identifies what one row represents?",
+    "explanation": "Uniqueness checks how often each order appears. Every field in a duplicate row can still have a valid value."
+  },
+  {
+    "id": "contracts-2",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "The producer starts sending euros in a field that consumers read as cents. Both systems accept integers. Which contract detail would make the disagreement explicit?",
+    "options": [
+      "The column order",
+      "The name of the file",
+      "The maximum row count",
+      "The currency and unit for the amount"
+    ],
+    "key": [
+      3
+    ],
+    "hint": "Ask what the number 80 means to each team.",
+    "explanation": "An integer can represent €80 or 80 cents. Specify the unit and test a known payment through both systems."
+  },
+  {
+    "id": "contracts-3",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "A paid-order file arrives on time. Every row is valid, but one order was omitted. Which check can identify the missing order ID?",
+    "options": [
+      "Compare the IDs against the checkout ledger for the same payment window",
+      "Reject duplicate IDs in the file",
+      "Verify all amounts are positive",
+      "Compare the file size with yesterday’s"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Where could you find evidence of an order absent from the file?",
+    "explanation": "An independent ledger supplies the expected IDs. Matching dates, time zone and payment rules prevents false alarms at midnight."
+  },
+  {
+    "id": "contracts-4",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "An export must rename customer_id to buyer_id. A consumer rejects unexpected columns. How can the producer avoid interrupting that consumer?",
+    "options": [
+      "Append buyer_id to the current file immediately",
+      "Rename the field over a weekend",
+      "Run a separate version alongside the old one until migration is verified",
+      "Send an empty file with the new header first"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "What will the existing importer do with two ID columns?",
+    "explanation": "A versioned delivery lets the strict consumer keep its existing schema until it has tested the replacement. Adding even an optional column would break this importer."
+  },
+  {
+    "id": "contracts-5",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "The daily delivery contains one conflicting order. Finance requires a complete, verified total. A correction is expected after the deadline. What should the pipeline do now?",
+    "options": [
+      "Publish all other orders as the final total",
+      "Keep the last verified report dated, flag the delay and alert the owner",
+      "Reuse the previous total with today’s date",
+      "Choose the larger amount for the conflicting order"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Which option lets readers distinguish verified data from a late delivery?",
+    "explanation": "The contract requires completeness. Hold the batch, preserve the rejected input for diagnosis and publish only after the corrected delivery passes validation."
+  },
+  {
+    "id": "normalization-1",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "Each order can contain several products. You need total units sold by product. Which design makes that calculation straightforward?",
+    "options": [
+      "One comma-separated product list per order",
+      "One row per buyer with their latest product",
+      "One row per order line with product ID and quantity",
+      "A single total quantity on each order"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Think about the smallest unit the report needs to distinguish.",
+    "explanation": "An order line preserves the link between a product and its quantity. Group the lines by product and sum quantity."
+  },
+  {
+    "id": "normalization-2",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "The only candidate key of a line table is (order_id, line_no). Each order has one buyer. Why does storing buyer_id on each line violate second normal form?",
+    "options": [
+      "Order ID alone determines the buyer",
+      "Line numbers repeat across different orders",
+      "Every composite key violates second normal form",
+      "Buyer ID is a number"
+    ],
+    "key": [
+      0
+    ],
+    "hint": "Which part of the key do you need to find the buyer?",
+    "explanation": "Buyer ID depends on only part of the composite key. Store it once on the order and reference the order from each line."
+  },
+  {
+    "id": "normalization-3",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "In orders, order_id determines customer_id and customer_id determines current_city. Only order_id is a candidate key. Which change removes the transitive dependency?",
+    "options": [
+      "Add current_city to the order key",
+      "Copy current_city to every line",
+      "Index current_city",
+      "Store current_city in customers and keep customer_id in orders"
+    ],
+    "key": [
+      3
+    ],
+    "hint": "Which record would you want to edit when someone moves?",
+    "explanation": "The current city describes a customer. Keeping it in customers avoids updating every past order when that customer moves."
+  },
+  {
+    "id": "normalization-4",
+    "topic": "engineering",
+    "difficulty": "beginner",
+    "type": "single",
+    "prompt": "A customer moves to another town. Last month’s delivery report must still show where each parcel went. Each order has one shipment. Which city should the report use?",
+    "options": [
+      "The current profile city",
+      "The shipping city recorded for that order",
+      "The most frequent city for the customer",
+      "The billing city on the latest invoice"
+    ],
+    "key": [
+      1
+    ],
+    "hint": "Which value was captured for the delivery itself?",
+    "explanation": "A delivery destination is a historical fact. A current profile can change, and a billing address can differ from a destination."
+  },
+  {
+    "id": "normalization-5",
+    "topic": "engineering",
+    "difficulty": "intermediate",
+    "type": "single",
+    "prompt": "An order summary holds €80 for order 501 and €30 for 502. They have two lines and one line respectively. Why does summing summary amounts after joining to lines return €190?",
+    "options": [
+      "The query converted cents to euros twice",
+      "The summary omitted one line",
+      "The join repeated the €80 amount for both lines",
+      "The order IDs were sorted incorrectly"
+    ],
+    "key": [
+      2
+    ],
+    "hint": "Write the order amount beside each of the three line rows.",
+    "explanation": "The joined rows carry 80, 80 and 30. Sum from the order summary before joining, or calculate revenue using individual line amounts."
   }
 ]
