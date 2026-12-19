@@ -2,7 +2,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const progress = window.academyProgress;
-  const bank = window.prodeltaQuestionBank;
+  const bank = window.prodeltaQuestionBank.concat(window.academyCatalog.extra);
   const tasks = window.prodeltaCodingTasks.filter(t => t.language === 'sql');
   const topics = {sql:'SQL', engineering:'Data engineering', analytics:'Business analytics'};
   const node = (tag, text) => {
@@ -17,41 +17,102 @@
   $('daily').href = 'sql-lab.html?task=' + daily.id;
   $('daily-title').textContent = daily.title + (progress.read().solved.includes(daily.id) ? ' · Solved ✓' : ' →');
 
-  const cards = [...document.querySelectorAll('[data-page=tests] .academy-tiles .box')];
-  function filter() {
-    const query = $('search-tests').value.trim().toLowerCase();
-    const level = $('test-level').value;
-    const mode = $('test-mode').value;
-    let visible = 0;
-    for (const card of cards) {
-      const link = card.querySelector('a');
-      const url = new URL(link.href);
-      const topic = url.searchParams.get('topic');
-      const pool = bank.filter(q => q.topic === topic && (level === 'all' || q.difficulty === level));
-      const match = [card.querySelector('h3').textContent, ...pool.map(q => q.prompt)].join(' ').toLowerCase().includes(query);
-      card.hidden = !pool.length || !match;
-      if (card.hidden) continue;
-      visible++;
-      url.searchParams.set('difficulty',level);
-      url.searchParams.set('mode',mode);
-      link.href = url.href;
-      link.textContent = mode === 'exam' ? 'Set up exam →' : 'Set up practice →';
-      card.querySelector('small').textContent = Math.min(20,pool.length) + ' questions · ' + (mode === 'exam' ? '45 min' : 'Self-paced');
+  const {courses} = window.academyCatalog;
+  const fields = ['search-tests','test-topic','test-level','test-time','test-access','test-mode'];
+  function filter(){
+    const [search,subject,level,duration,access,mode] = fields.map(id=>$(id).value);
+    const results=progress.read().results || {};
+    let active;
+    try {
+      const session=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));
+      if(session && !session.finished) active=session;
+    } catch { /* The catalogue also works without storage. */ }
+    const grid=$('courses');
+    grid.replaceChildren();
+    $('mode-note').textContent=mode==='exam'?'The timer starts when you open a card. Feedback follows submission.':'No timer. Check each answer with hints and explanations.';
+    for(const c of courses){
+      const tier=c.pro?'pro':'free';
+      const time=c.minutes<=20?'20':c.minutes<=40?'40':'60';
+      if(subject && c.topic!==subject || level && c.difficulty!==level || duration && time!==duration || access && tier!==access) continue;
+      if(![c.title,c.description,topics[c.topic]].join(' ').toLowerCase().includes(search.trim().toLowerCase()))continue;
+      const link=node('a','');
+      link.href='assessment.html?course='+c.id+'&mode='+mode;
+      link.className='box course';
+      const info=node('div','');
+      info.className='course-info';
+      info.append(node('small',topics[c.topic]),node('span',c.pro?'Premium · Free now':'Free'));
+      if(c.pro)info.lastChild.className='premium';
+      const result=results[c.id];
+      const pending=active?.course===c.id;
+      const label=(pending?'In progress':result?'Completed':'Not completed')+(result?' · Last score '+result.right+'/'+result.total:'');
+      link.append(info,node('h3',c.title),node('p',c.description),
+        node('b',c.difficulty+' · '+c.questions.length+' questions · '+c.minutes+' min'),
+        node('span',label),node('strong',pending && active.mode===mode?'Resume →':(mode==='exam'?'Timed exam':'Practice')+' →'));
+      grid.append(link);
     }
-    $('matches').textContent = visible ? visible + ' of ' + cards.length + ' subjects' : 'No matches. Try another skill or level.';
+    $('matches').textContent=grid.children.length ? grid.children.length+' assessments' : 'No matches. Reset the filters to see all assessments.';
   }
-  $('search-tests').oninput = $('test-level').onchange = $('test-mode').onchange = filter;
+  window.refreshCourses=filter;
+  fields.forEach(id=>$(id).oninput=filter);
+  $('clear-tests').onclick=()=>{fields.slice(0,-1).forEach(id=>$(id).value='');filter()};
   filter();
 
+  function achievements(data){
+    const xp=2*(data.mastered||[]).length+data.solved.length*10+data.week.length*5;
+    $('xp').textContent=xp+' XP';
+    $('level').textContent=xp>=300?'Advanced':xp>=100?'Intermediate':'Beginner';
+    const days=new Set(data.days||[]);
+    const now=new Date();
+    const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000;
+    let streak=0, cursor=days.has(today)?today:today-1;
+    while(days.has(cursor--))streak++;
+    $('streak').textContent=streak+(streak===1?' day':' days');
+    const badges=[];
+    if(xp)badges.push('First steps');
+    if(data.expert)badges.push('SQL Expert');
+    if(data.week.length===5)badges.push('Analyst week');
+    if([...days].some(d=>[1,2,3,4,5,6].every(n=>days.has(d-n))))badges.push('Seven days');
+    $('badges').textContent=badges.join(' · ')||'Earn your first XP';
+    const board=$('standings');
+    board.replaceChildren();
+    const peers=data.peers||[];
+    [{name:'You',xp,self:true},...peers].sort((a,b)=>b.xp-a.xp).forEach(entry=>{
+      const li=node('li',entry.name+' · '+entry.xp+' XP ');
+      if(!entry.self){
+        const remove=node('button','Remove');
+        remove.className='sub';
+        remove.onclick=()=>{
+          progress.change(d=>{d.peers=d.peers.filter(p=>p.name!==entry.name)});
+          achievements(progress.read());
+        };
+        li.append(remove);
+      }
+      board.append(li);
+    });
+  }
+  $('peer-form').onsubmit=e=>{
+    e.preventDefault();
+    const form=e.target;
+    const name=form.elements[0].value.trim();
+    const xp=Number(form.elements[1].value);
+    if(!name||name.toLowerCase()==='you')return;
+    progress.change(d=>{
+      d.peers=(d.peers||[]).filter(p=>p.name!==name);
+      d.peers.push({name,xp});
+    });
+    form.reset();
+    achievements(progress.read());
+  };
   window.renderPracticeWorkspace = () => {
     const data = progress.read();
+    achievements(data);
     $('my-path').textContent = $('count').textContent;
     $('my-sql').textContent = data.solved.length + ' of ' + tasks.length + ' SQL challenges solved';
     $('my-week').textContent = 'Virtual workplace · ' + data.week.length + ' of 5';
     const totals = {};
     let right = 0, total = 0;
     $('history').replaceChildren();
-    data.history.forEach(({date,mode,scores},i) => {
+    data.history.forEach(({date,mode,scores,course},i) => {
       let earned = 0, possible = 0;
       for (const [topic,score] of Object.entries(scores)) {
         const sum = totals[topic] ||= {right:0,total:0};
@@ -63,7 +124,7 @@
       right += earned;
       total += possible;
       if (i < 10) {
-        const name = Object.keys(scores).length > 1 ? 'Mixed' : topics[Object.keys(scores)[0]];
+        const name = courses.find(c=>c.id===course)?.title || (Object.keys(scores).length > 1 ? 'Mixed' : topics[Object.keys(scores)[0]]);
         const row = node('div',new Date(date).toLocaleDateString('en-GB') + ' · ' + name + (mode === 'exam' ? ' exam' : ' practice'));
         row.className = 'line';
         row.append(node('b',earned + '/' + possible));
@@ -139,7 +200,7 @@
       button.setAttribute('aria-pressed',String(saved[index] === i));
       button.disabled = answered;
       button.onclick = () => {
-        progress.change(data=>{if(data.week.length===index)data.week.push(i)});
+        progress.change(data=>{if(data.week.length===index){progress.activity(data);data.week.push(i)}});
         renderDay();
       };
       $('decisions').append(button);

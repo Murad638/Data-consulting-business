@@ -2,6 +2,9 @@
 (async()=>{const $=id=>document.getElementById(id);if(!$('exam-start'))return;let bank,topics;try{({bank,topics}=await window.prodeltaBankReady)}catch(e){$('catalog-count').textContent='Question bank could not load. Reload to try again.';return}
 const key='prodelta-assessment-v1',cardKey='prodelta-flashcards-v1',labels={all:'Mixed professional assessment',sql:'Advanced SQL',engineering:'Data Engineering',analytics:'Business Analytics'},types={single:'Single choice',multi:'Multiple select',order:'Ordering'};
 const SESSION_SIZE=20;
+const courses=window.academyCatalog.courses;
+for(const course of courses) labels[course.id]=course.title;
+bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra);
 let state=null,zoom=0,storageOK=true;topics.forEach(t=>{labels[t.id]=t.label;const o=document.createElement('option');o.value=t.id;o.textContent=t.label;$('topic-select').append(o)});const eligible=()=>bank.filter(q=>($('topic-select').value==='all'||q.topic===$('topic-select').value)&&($('difficulty-select').value==='all'||q.difficulty===$('difficulty-select').value));function catalog(){const n=eligible().length;$('catalog-count').textContent=n===0?'No questions available for this selection.':n<SESSION_SIZE?'This selection has fewer than 20 questions; all will be included.':'20 randomly selected questions per session';$('start-session').disabled=n===0;renderLibrary();renderResources()}['topic-select','difficulty-select'].forEach(id=>$(id).onchange=catalog);
 function read(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{storageOK=false}}
@@ -17,7 +20,7 @@ function attempted(q){return answer(q).length>0}
 function complete(q){return q.type==='order'?answer(q).length===q.options.length:attempted(q)}
 function correct(q){const a=answer(q);return a.length===q.key.length&&(q.type==='order'?a.every((v,i)=>v===q.key[i]):q.key.every(v=>a.includes(v)))}
 function count(){return state.ids.filter(id=>attempted(bank.find(q=>q.id===id))).length}
-function start(category,mode,ids){const selected=ids?bank.filter(q=>ids.includes(q.id)):bank.filter(q=>category==='all'||q.topic===category);if(!selected.length)return;state={version:1,category,mode,ids:shuffle(selected.map(q=>q.id)),orders:Object.fromEntries(selected.map(q=>[q.id,shuffle(q.options.map((_,i)=>i))])),index:0,answers:{},checked:{},flags:{},deadline:mode==='exam'?Date.now()+45*60000:null,finished:false};save();screen('exam-session');render();tick()}
+function start(category,mode,ids,course){const selected=ids?bank.filter(q=>ids.includes(q.id)):bank.filter(q=>category==='all'||q.topic===category);if(!selected.length)return;state={version:1,category,mode,course:course?.id,ids:shuffle(selected.map(q=>q.id)),orders:Object.fromEntries(selected.map(q=>[q.id,shuffle(q.options.map((_,i)=>i))])),index:0,answers:{},checked:{},flags:{},deadline:mode==='exam'?Date.now()+(course?.minutes||45)*60000:null,finished:false};save();screen('exam-session');render();tick()}
 function valid(s){return s&&s.version===1&&Array.isArray(s.ids)&&s.ids.length&&s.ids.every(id=>bank.some(q=>q.id===id))&&Number.isInteger(s.index)&&s.index>=0&&s.index<s.ids.length&&s.orders&&s.answers&&s.checked&&s.flags&&['practice','exam'].includes(s.mode)}
 function select(q,i){if(state.checked[q.id])return;let a=answer(q);if(q.type==='single')a=[i];else if(a.includes(i))a=a.filter(v=>v!==i);else a=[...a,i];state.answers[q.id]=a;save();render()}
 function orderMove(q,i,delta){const a=[...answer(q)],j=i+delta;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];state.answers[q.id]=a;save();render()}
@@ -28,13 +31,28 @@ function render(){const q=current();$('session-title').textContent=labels[state.
 function next(){if(state.index<state.ids.length-1){state.index++;save();render()}else askSubmit()}
 function askSubmit(){const n=state.ids.length-count();$('submit-summary').textContent=count()+' answered · '+n+' unanswered · '+Object.values(state.flags).filter(Boolean).length+' flagged.';$('submit-dialog').showModal()}
 function finish(){if(!state||state.finished)return;if($('submit-dialog').open)$('submit-dialog').close();state.finished=true;save();
-  window.academyProgress.record(state.ids.map(id=>bank.find(q=>q.id===id)),state.mode,attempted,correct);
+  window.academyProgress.record(state.ids.map(id=>bank.find(q=>q.id===id)),state.mode,attempted,correct,courses.find(c=>c.id===state.course));
   results()}
 function results(){
  screen('result');const r=$('result'),qs=state.ids.map(id=>bank.find(q=>q.id===id)),n=count(),score=qs.filter(correct).length,wrong=n-score,unanswered=qs.length-n,pct=Math.round(score/qs.length*100);
  const heading=node('div',undefined,'results-heading');const title=node('div');title.append(node('h1','Assessment results'),node('p',(labels[state.category]||'Professional assessment')+' · '+(state.mode==='exam'?'Timed exam':'Practice session')+' · '+n+' attempted · '+unanswered+' unanswered'));heading.append(title,node('span','Session completed','results-complete'));
+ const course=courses.find(c=>c.id===state.course);
+ if(course){
+   const weak=qs.filter(q=>!correct(q));
+   const review=courses.filter(c=>c.id!==course.id && !c.pro)
+     .map(c=>({course:c,count:weak.filter(q=>c.questions.includes(q.id)).length}))
+     .sort((a,b)=>b.count-a.count)[0];
+   const message=!weak.length?'All correct. Try a more advanced set or a timed run.':
+     review?.count ? 'Try '+review.course.title+' next. It covers '+review.count+' of the questions you missed or skipped.':
+     'Review '+weak.length+' missed or skipped questions. '+course.description;
+   heading.append(node('p',message));
+ }
  const actions=node('div',undefined,'ws-actions');const workspace=node('a','My workspace','ws-btn');workspace.href='academy.html#workspace';actions.append(workspace);
- actions.append(btn('New assessment',home,'button'));const misses=qs.filter(q=>attempted(q)&&!correct(q)).map(q=>q.id);if(misses.length)actions.append(btn('Retry incorrect',()=>start(state.category,'practice',misses)));actions.append(btn('Flashcards',showCards));
+ if(course){
+   const more=node('a','Browse assessments','button');
+   more.href='academy.html#tests';
+   actions.append(more);
+ }else actions.append(btn('New assessment',home,'button'));const misses=qs.filter(q=>attempted(q)&&!correct(q)).map(q=>q.id);if(misses.length)actions.append(btn('Retry incorrect',()=>start(state.category,'practice',misses)));actions.append(btn('Flashcards',showCards));
  const overview=node('div',undefined,'results-overview'),scoreCard=node('section',undefined,'results-score'),ring=node('div',undefined,'score-ring');ring.setAttribute('role','img');ring.setAttribute('aria-label',pct+' percent correct');ring.style.setProperty('--score',String(pct)+'%');const inner=node('div');inner.append(node('strong',pct+'%'),node('span','Overall score'));ring.append(inner);scoreCard.append(ring,node('p',score+' of '+qs.length+' questions correct'));
  const performance=node('section',undefined,'results-performance');performance.append(node('h2','Answer distribution'));const dist=node('div',undefined,'results-distribution');for(const [v,t,kind] of [[score,'Correct','correct'],[wrong,'Incorrect','wrong'],[unanswered,'Unanswered','empty']]){const seg=node('span');seg.dataset.status=kind;seg.style.flexGrow=String(v);seg.hidden=v===0;dist.append(seg)}performance.append(dist);
  const metrics=node('div',undefined,'exam-metrics');for(const [v,t,kind,icon] of [[score,'Correct','correct','✓'],[wrong,'Incorrect','wrong','×'],[unanswered,'Unanswered','empty','○']]){const m=node('div');m.dataset.status=kind;m.append(node('span',icon+' '+t),node('strong',String(v)));metrics.append(m)}performance.append(metrics,node('p','Unanswered questions earn no points. Only attempted answers can be reviewed.','ws-muted'));overview.append(scoreCard,performance);
@@ -78,6 +96,17 @@ $('resume-session').onclick=()=>{const s=read(key,null);if(!valid(s))return;stat
 $('back-to-setup').onclick=()=>{if(state&&!state.finished&&!$('exam-session').hidden){save();if(state.mode==='exam'&&!window.confirm('Return to setup? Your timed assessment will continue counting down.'))return}home()};$('open-flashcards').onclick=showCards;$('prev').onclick=()=>{if(state.index>0){state.index--;save();render()}};$('next').onclick=next;$('flag').onclick=()=>{const id=current().id;state.flags[id]=!state.flags[id];save();render()};$('clear-answer').onclick=()=>{delete state.answers[current().id];save();render()};$('check-answer').onclick=()=>{const q=current();if(state.mode==='practice'&&complete(q)){state.checked[q.id]=true;save();render()}};$('finish').onclick=askSubmit;$('cancel-submit').onclick=()=>$('submit-dialog').close();$('confirm-submit').onclick=finish;$('font-size').onclick=()=>{zoom=(zoom+1)%3;document.body.style.setProperty('--question-scale',String([1,1.15,1.3][zoom]));$('font-size').textContent='Text size: '+['Standard','Large','Extra large'][zoom]};setInterval(tick,1000);const params=new URLSearchParams(location.search);for(const [id,param] of [['topic-select','topic'],['difficulty-select','difficulty']]){const value=params.get(param);if([...$(id).options].some(o=>o.value===value))$(id).value=value}
 if(params.get('mode')==='exam')document.querySelector('[name=mode][value=exam]').checked=true;
 home();
+const chosen=courses.find(c=>c.id===params.get('course'));
+if(chosen){
+  const old=read(key,null);
+  const mode=params.get('mode')==='exam'?'exam':'practice';
+  history.replaceState(null,'',location.pathname);
+  if(valid(old)&&!old.finished&&old.course===chosen.id&&old.mode===mode){
+    $('resume-session').click();
+  }else if(!valid(old)||old.finished||window.confirm('Replace your unfinished assessment with '+chosen.title+'?')){
+    start(chosen.id,mode,chosen.questions,chosen);
+  }
+}
 if(params.get('retry')==='mistakes'){
   const retry=btn('Practise missed questions',()=>{
     const old=read(key,null);
