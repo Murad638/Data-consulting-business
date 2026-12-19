@@ -138,7 +138,6 @@ test('essential: navigation',async({page})=>{
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
  await page.locator('.workspace-exit').click();await page.click('.tile[data-go=lab]');
- await page.click('[data-page=lab] a[href="sql-lab.html"]');
  await expect(page.locator('#sql-task-list button')).toHaveCount(26);
  await page.locator('#sql-level').selectOption('intermediate');
  await expect(page.locator('#sql-task-list button')).toHaveCount(10);
@@ -194,7 +193,7 @@ test('essential: Academy paths, saved steps, projects and coaching inquiries', a
   await open(page,home);
   await expect(page.locator('#challenge')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d{3}/);
   await expect(page.locator('#paths')).not.toHaveAttribute('open','');
-  await page.click('.tile[data-go=paths]');
+  await page.click(".tile[data-go=workspace]");await page.click("[data-go=paths]:visible");
   await page.click('[data-page=paths] [data-go=analytics]');
   const names = ['sql','engineering','analytics'];
   for (const [i, topic] of names.entries()) {
@@ -285,9 +284,9 @@ test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
   await page.fill('#search-tests','SQL');
   await page.selectOption('#test-mode','exam');
   await page.selectOption('#test-level','beginner');
-  await page.click('[data-page=tests] a[href*="topic=sql"]');
-  await expect(page.locator('#difficulty-select')).toHaveValue('beginner');
-  await expect(page.locator('[name=mode]:checked')).toHaveValue('exam');
+  await page.click('#courses a[href*="course=basics"]');
+  await expect(page.locator("#session-title")).toHaveText("SQL Fundamentals");
+  await expect(page.locator("#timer")).toContainText(/19:|20:/);
 });
 
 test('Academy notebook retains wrong answers until a successful retry',async({page})=>{
@@ -313,4 +312,68 @@ test('Academy notebook retains wrong answers until a successful retry',async({pa
       await page.getByText('Retry 1 missed question',{exact:true}).click();
     }
   }
+});
+
+test('Academy catalogue launches real sets, records scores and counts unique achievements',async({page})=>{
+  const url='pages/academy/academy.html#tests';
+  await open(page,url);
+  await expect(page.locator('#courses a')).toHaveCount(15);
+  await page.selectOption('#test-access','pro');
+  await page.selectOption('#test-time','60');
+  await expect(page.locator('#courses a')).toHaveCount(1);
+  await page.click('#courses a');
+  await expect(page.locator('#navigator button')).toHaveCount(50);
+  await page.evaluate(()=>localStorage.removeItem('prodelta-assessment-v1'));
+  await page.click('.practice-nav [data-section=tests]');
+  await page.click('#courses a[href*="course=joins"]');
+  await expect(page.locator('#navigator button')).toHaveCount(10);
+  const choice=await page.evaluate(()=>{
+    const state=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));
+    const all=window.prodeltaQuestionBank;
+    const index=state.ids.findIndex(id=>all.find(q=>q.id===id).type==='single');
+    return [index,all.find(q=>q.id===state.ids[index]).key[0]];
+  });
+  await page.locator('#navigator button').nth(choice[0]).click();
+  await page.locator('#question input[data-choice="'+choice[1]+'"]').check();
+  await page.click('#finish');await page.click('#confirm-submit');
+  await page.click('.practice-nav [data-section=workspace]');
+  await expect(page.locator('#xp')).toHaveText('2 XP');
+  await expect(page.locator('#streak')).toHaveText('1 day');
+  await page.click('.competition summary');
+  await page.fill('#peer-form input[type=number]','12');
+  await page.fill('#peer-form input:first-child','Alex');
+  await page.click('#peer-form button');
+  await expect(page.locator('#standings li').first()).toContainText('Alex');
+  await page.click('.practice-nav [data-section=tests]');
+  await expect(page.locator('#courses a[href*="course=joins"]')).toContainText('Last score 1/10');
+});
+
+test('Academy validates every assessment, XP, badges and streak',async({page})=>{
+  await open(page,'pages/academy/academy.html#workspace');
+  const counts=await page.evaluate(()=>{
+    const {extra,courses}=window.academyCatalog;
+    const bank=window.prodeltaQuestionBank.concat(extra);
+    const sizes={};
+    for(const c of courses){
+      if(new Set(c.questions).size!==c.questions.length)throw Error(c.id);
+      for(const id of c.questions){
+        const q=bank.find(q=>q.id===id);
+        if(!q?.explanation||!q.key.every(i=>q.options[i]))throw Error(id);
+      }
+      sizes[c.id]=c.questions.length;
+    }
+    const p=window.academyProgress;
+    const c=courses.find(c=>c.id==='optimise');
+    const qs=c.questions.map(id=>bank.find(q=>q.id===id));
+    const yes=()=>true;
+    p.record(qs,'practice',yes,yes,c);
+    p.record(qs,'practice',yes,yes,c);
+    p.change(d=>{const day=d.days[0];for(let i=1;i<7;i++)d.days.push(day-i)});
+    window.renderPracticeWorkspace();
+    return sizes;
+  });
+  expect(counts).toMatchObject({basics:15,joins:10,windows:15,ctes:15,optimise:20,contracts:10,normal:10,warehouse:20,kpi:15,analyst:50});
+  await expect(page.locator('#xp')).toHaveText('40 XP');
+  await expect(page.locator('#badges')).toContainText('SQL Expert');
+  await expect(page.locator('#streak')).toHaveText('7 days');
 });

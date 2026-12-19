@@ -16,6 +16,7 @@
     let key = location.hash.slice(1);
     if (key === 'progress-tracker' || (topic && (!key || key === 'paths'))) key = 'study';
     if (key === 'monthly') key = 'lab';
+    if (key === 'lab') { location.replace('sql-lab.html'); return; }
     const current = pages.find(page => page.dataset.page === key) || pages[0];
     for (const page of pages) page.hidden = page !== current;
     if (current.dataset.page === 'study') {
@@ -24,6 +25,12 @@
       root.querySelector('#study-title').textContent = root.querySelector('[data-path][aria-pressed=true]').textContent;
     }
     if (current.dataset.page === 'workspace') window.renderPracticeWorkspace();
+    const section = {study:'workspace',paths:'workspace',week:'projects',scorecard:'interviews'}[key] || (key.startsWith('sample')?'tests':key);
+    document.querySelectorAll('.practice-nav a').forEach(link=>{
+      if(link.dataset.section===section) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    });
+    if (key==='tests') window.refreshCourses();
     const heading = current.querySelector('h1');
     heading.tabIndex = -1;
     heading.focus({preventScroll:true});
@@ -31,6 +38,7 @@
   }
 
   function go(key) {
+    if (key === 'lab') { location.assign('sql-lab.html'); return; }
     const url = new URL(location.href);
     const index = roles.indexOf(key);
     url.searchParams.delete('path');
@@ -58,6 +66,12 @@
   document.querySelector('header a[href="#workspace"]')?.addEventListener('click', event => {
     event.preventDefault();
     go('workspace');
+  });
+  document.querySelector('.practice-nav').addEventListener('click',event=>{
+    const a=event.target.closest('a');
+    if(!a || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    go(a.dataset.section);
   });
   window.addEventListener('hashchange', show);
   show();
