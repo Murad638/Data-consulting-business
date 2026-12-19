@@ -62,6 +62,8 @@ function initPage(){
   consulting:'Dashboards & Analysis',
   intelligence:'Dashboards & Analysis',
   training:'Corporate training',
+  practice:'Interview practice (30 min)',
+  simulation:'Full interview simulation (60 min)',
   engineering:'Data Integration & Automation',
   automation:'Data Integration & Automation',
   modelling:'Data Integration & Automation',
@@ -69,6 +71,37 @@ function initPage(){
  };
  const params=new URLSearchParams(window.previewQuery||location.search);
  if(Object.hasOwn(map,params.get('topic')))form.elements.topic.value=map[params.get('topic')];
+ const coachingCopy = [
+  ['.pagehero h1','Practise your next interview.'],
+  ['.pagehero .lead','Choose a session with ProDelta’s founder and suggest a time that works for you.'],
+  ['.contactgrid .prose h2','Request a time'],
+  ['.contactgrid .prose p','Share your target role, availability and time zone. We will confirm the session by email. No payment is taken here.'],
+  ['.contactgrid .sidebox p','For questions about interview practice, contact ProDelta directly.']
+ ].map(([selector,copy]) => {
+  const node = document.querySelector(selector);
+  return {node,copy,original:node?.textContent};
+ });
+ const updateInterview = () => {
+  const coaching = [map.practice, map.simulation].includes(form.elements.topic.value);
+  const title = form.querySelector('h3');
+  if (!title) return;
+  for (const {node,copy,original} of coachingCopy) {
+   if (node) node.textContent = coaching ? copy : original;
+  }
+  for (const element of document.querySelectorAll('.contactgrid .checklist, .faqgrid, #inquiry [name="business"]')) {
+   const block = element.closest('label, .section.tinted') || element;
+   block.style.display = coaching ? 'none' : '';
+  }
+  const session = form.elements.topic.value === map.practice ? '30 min · €25' : '60 min · €39';
+  title.textContent = coaching ? 'Request an interview session · ' + session : 'Describe your business needs';
+  form.elements.business.disabled = coaching;
+  form.elements.email.placeholder = coaching ? 'you@example.com' : 'you@business.com';
+  form.elements.question.closest('label').querySelector('span').firstChild.textContent = coaching ? 'Target role and availability ' : 'Your business question ';
+  form.elements.question.placeholder = coaching ? 'Include your time zone and what you want to practise. We will confirm availability by email.' : 'What is difficult today? What do you want to understand or automate?';
+ };
+ updateInterview();
+ form.elements.topic.addEventListener('change', updateInterview);
+ form.addEventListener('reset', () => setTimeout(updateInterview, 0));
  const status=form.querySelector('.formstatus'),button=form.querySelector('button[type="submit"]');
  form.addEventListener('submit',async event=>{
   event.preventDefault();
