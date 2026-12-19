@@ -39,3 +39,23 @@ html[data-theme=dark] .talent-flow button,html[data-theme=dark] .flow-detail,htm
 
 /* The reading column controls line length; text, tables and code use the same column. */
 .editorial-body p,.editorial-body ul,.editorial-body ol{max-width:none}
+
+/* Keep inline references and practice links distinct from article text. */
+.editorial-body a[href] {
+  color: #006b61;
+  text-decoration: underline;
+  text-decoration-thickness: .09em;
+  text-underline-offset: .18em;
+  overflow-wrap: anywhere;
+}
+html[data-theme="dark"] .editorial-body a[href] {
+  color: #74dfce;
+}
+.editorial-body a[href]:is(:hover, :focus-visible) {
+  text-decoration-thickness: .15em;
+}
+.editorial-body a[href]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
