@@ -9,8 +9,8 @@ category: "Data Engineering"
 difficulty: "Intermediate"
 draft: false
 illustrative: true
-cover: ""
-cover_alt: ""
+cover: "/assets/images/insights/duplicate-receipts.webp"
+cover_alt: "A magnifying glass highlights a repeated mug purchase on two receipts."
 ---
 
 ## Where did the extra €80 come from?
@@ -96,6 +96,10 @@ HAVING COUNT(*) > 1;
 
 `GROUP BY` creates one group per order. `HAVING` keeps groups with more than one row. The two rows for order 501 contribute €160. Checkout confirms one €80 payment, which explains the full discrepancy.
 
+<figure>
+<img src="/assets/images/insights/order-retry.webp" alt="Paid orders 501, 502 and 503 total €150. The €80 retry of order 501 raises the reported amount to €230." width="680" height="334" loading="lazy" decoding="async" style="margin-inline:auto">
+</figure>
+
 Why not use `SUM(DISTINCT amount_cents)`? Imagine two customers each paid €45 for the same product. That expression would count only one payment. We need to distinguish orders, even when their amounts match.
 
 ## What if an order disappears?
@@ -121,11 +125,15 @@ Even matching counts and totals can hide a substituted order of equal value. If 
 
 ## Decide what happens at 07:30
 
-At 07:25 the first file arrives. The duplicate check fails. The pipeline stores the rejected file separately and sends the owner the delivery date, order 501 and the two conflicting rows. It leaves the published report alone.
+<figure>
+<img src="/assets/images/insights/publication-clock.webp" alt="07:25 hold the duplicate file. At the 07:30 deadline show a delay notice. At 07:42 publish the verified €150." width="680" height="351" loading="lazy" decoding="async" style="margin-inline:auto">
+</figure>
 
-At 07:30 the replacement is still missing. The dashboard shows **“Yesterday’s sales delayed”** alongside the last verified date. This is a separate failure from the duplicate. A file can arrive on time and contain bad data, or arrive late and contain perfect data.
+When the duplicate appears, keep the rejected file separate. Send the checkout owner the delivery date, order ID and both rows. Leave the published report alone.
 
-At 07:42 the corrected file passes the checks. The reporting job replaces that day’s records in one transaction. If the write fails halfway through, it rolls back. If the same file runs again, it replaces the day again. Appending it instead would turn €150 into €300.
+If the deadline passes, show **“Yesterday’s sales delayed”** beside the last verified date. Late delivery and incorrect data are separate failures. Monitor both.
+
+Once the replacement passes, replace that day’s records in one transaction. If the write fails halfway through, roll it back. Running the corrected file again should still leave €150 in the report. Appending it instead would turn €150 into €300.
 
 ## A change that keeps the same column type
 
