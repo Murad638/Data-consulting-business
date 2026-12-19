@@ -9,8 +9,8 @@ category: "Data Engineering"
 difficulty: "Intermediate"
 draft: false
 illustrative: true
-cover: ""
-cover_alt: ""
+cover: "/assets/images/insights/delivery-cities.webp"
+cover_alt: "A parcel van travels between the towers of Tallinn and the riverside in Tartu."
 ---
 
 ## One move, two correct answers
@@ -61,6 +61,10 @@ Move the customer ID to an **orders** table with one row per order. Keep quantit
 Suppose we put both customer ID and current city in the orders table. Order 501 tells us the customer is C7, and C7 tells us the current city. We have stored a customer fact on every order. That indirect relationship is a *transitive dependency*.
 
 Move current city into **customers**, keyed by customer ID. Keep shipping city on **orders** because this shop ships each order to one address. Even before moving, Mari could have sent a gift to Tartu. If an order can ship to several addresses, store the destination on each shipment instead.
+
+<figure>
+<img src="/assets/images/insights/order-relations.webp" alt="Customer C7 now lives in Tartu. Order 501 shipped to Tallinn with two mugs on line 1 and one pack of tea on line 2." width="680" height="427" loading="lazy" decoding="async" style="margin-inline:auto">
+</figure>
 
 These are practical tests for this example. In the formal definitions, 2NF rules out partial dependencies of non-key attributes on any candidate key. For 3NF, every non-trivial dependency X → A must have X identify a row or A belong to at least one candidate key. A candidate key is a minimal set of columns that uniquely identifies a row.
 
@@ -168,6 +172,10 @@ JOIN order_lines AS l ON l.order_id = r.order_id;
 ~~~
 
 It returns **19000 cents**. The €80 order appears once beside the mug and again beside the tea. The €30 order appears once. The result is €80 + €80 + €30.
+
+<figure>
+<img src="/assets/images/insights/double-count.webp" alt="Orders 501 and 502 total €110. Joining to lines repeats the €80 for order 501, giving €80 plus €80 plus €30, or €190." width="680" height="430" loading="lazy" decoding="async" style="margin-inline:auto">
+</figure>
 
 For sales by product, sum the line amounts. For total order sales, read the reporting table directly. If you only need orders containing a mug, use `EXISTS` to check for a matching line without multiplying order rows. The [guide to data grain and joins](data-grain-before-joining.html) explores this mistake in more detail.
 
