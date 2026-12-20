@@ -1,0 +1,200 @@
+'use strict';
+(()=>{
+const app=document.querySelector('#app'),key='prodelta-dbt-v1';
+const questions=dbtBank, topics=dbtTopics;
+const all=questions.map((_,i)=>i);
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const warn=()=>document.getElementById('storage').hidden=false;
+let data={answers:{},practice:null,mock:null,result:null,steps:[]};
+try{Object.assign(data,JSON.parse(localStorage.getItem(key))||{})}catch{warn()}
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{warn()}}
+const shuffled=a=>{
+ const copy=a.slice();
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+};
+const mistakes=()=>all.filter(i=>data.answers[i]>0);
+const domain=t=>all.filter(i=>questions[i].topic===t);
+const checked=ids=>ids.filter(i=>data.answers[i]!==undefined).length;
+const correct=(ids,answers)=>ids.filter(i=>answers[i]===0).length;
+const button=(action,label,cls='primary')=>'<button class="'+cls+'" data-act="'+action+'">'+label+'</button>';
+const doc=t=>'<a href="'+topics[t][1]+'" target="_blank" rel="noopener">Read the dbt docs ↗</a>';
+let page='home',active='practice';
+function paint(html,view,focus=true){
+ page=view;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===view)));
+ document.querySelector('#misses').textContent=mistakes().length;
+ app.innerHTML=html;
+ if(focus){
+  const title=app.querySelector('h1');
+  title.tabIndex=-1;
+  title.focus({preventScroll:true});
+  window.scrollTo(0,0);
+ }
+}
+function graph(mode){
+ const selectors=['+stg_orders','stg_orders','stg_orders+'];
+ const text=['Include the upstream seed','Select only the staging model','Include the downstream mart'];
+ document.querySelector('.studio').innerHTML=`
+ <div class="row"><strong>delta_shop / lineage</strong><span class="tag">Interactive</span></div>
+ <div class="graph">${['orders','stg_orders','paid_sales'].map((n,i)=>'<code class="'+(i===1||i===mode?'active':'')+'">'+n+'</code>').join('<i>→</i>')}</div>
+ <div class="console" aria-live="polite"><span>$</span> dbt ls --select ${selectors[mode]}<br><span>${text[mode]}</span></div>
+ <div class="row">${['Parents','Model','Children'].map((label,i)=>'<button data-act="graph-'+i+'" aria-pressed="'+(mode===i)+'">'+label+'</button>').join('')}</div>`;
+}
+function home(){
+ const n=checked(all),m=mistakes().length;
+ paint(`<div class="hero"><div class="wrap"><div class="split">
+ <div><div class="eyebrow">Certification practice / dbt</div>
+ <h1>dbt Analytics<br><em>Engineering</em></h1>
+ <p>Build a sales model, trace its dependencies and practise the decisions behind a reliable dbt project.</p>
+ <div class="actions">${button('daily',data.practice?'Resume practice →':'Start 10 questions →')}${button('exam',data.mock?'Resume mock':'Timed mock','outline')}</div></div>
+ <section class="studio" aria-label="Interactive selector example"></section></div>
+ <dl class="stats"><div><dt>Attempted</dt><dd>${n} / 65</dd></div><div><dt>Latest accuracy</dt><dd>${n?Math.round(correct(all,data.answers)*100/n)+'%':'—'}</dd></div><div><dt>To revisit</dt><dd>${m}</dd></div><div><dt>Lab steps</dt><dd>${data.steps.length} / 7</dd></div></dl></div></div>
+ <div class="wrap section"><div class="row"><h2>Study by topic</h2>${button('lab','Open the build lab ↗','text')}</div>
+ <p class="muted">Choose any topic. Short sessions prioritise missed questions and unexplored topics.</p>
+ ${data.result?button('results','Review last mock · '+correct(all,data.result.answers)+'/65 →','text'):''}
+ <div class="panel list">${topics.map(([title],i)=>{
+ const ids=domain(i);
+ return '<button class="line" data-act="topic-'+i+'"><span class="number">0'+(i+1)+'</span><b>'+title+'</b><small>'+correct(ids,data.answers)+' / '+ids.length+' correct</small><span>→</span></button>';
+ }).join('')}</div>
+ <p class="muted">65 original questions · One shared bank for practice and the two-hour mock. Repeated questions can raise scores. Use the build lab to check your understanding.</p></div>`,'home');
+ graph(0);
+}
+function daily(){
+ if(data.practice)return resume('practice');
+ const missed=shuffled(mistakes()),newIds=shuffled(all.filter(i=>data.answers[i]===undefined));
+ const ids=missed.slice(0,5);
+ for(const t of shuffled(topics.map((_,i)=>i))){
+  const id=newIds.find(i=>questions[i].topic===t);
+  if(id!==undefined)ids.push(id);
+ }
+ start([...new Set([...ids,...newIds,...missed,...shuffled(all)])].slice(0,10),'Daily practice');
+}
+function start(ids,name,mock=false){
+ if(!ids.length)return home();
+ if(!mock&&data.practice&&!confirm('Replace your current practice session? Checked answers will stay saved.'))return;
+ const type=mock?'mock':'practice';
+ data[type]={ids,name,at:0,answers:{},flags:{},order:ids.map(()=>shuffled([0,1,2,3])),end:mock?Date.now()+7200000:null};
+ save();resume(type);
+}
+function resume(type){active=type;question()}
+function exam(){
+ if(data.mock)return resume('mock');
+ paint(`<div class="wrap study"><section class="panel"><div class="eyebrow">Timed mock</div><h1>65 questions · 120 minutes</h1>
+ <p>Answer in any order. Flag uncertain choices, then submit to see explanations and scores by topic. Unanswered questions count as incorrect.</p>
+ <p>This independent mock uses the practice bank and one correct choice per question. The actual exam may include other formats.</p>
+ <p>The timer keeps running when you leave. Return in this browser to continue.</p>
+ <div class="actions">${button('begin','Start timer →')}${button('home','Back','secondary')}</div></section></div>`,'exam');
+}
+function explanation(id,answer){
+ const q=questions[id];
+ return `<div class="feedback ${answer===0?'good':'bad'}"><strong>${answer===0?'Correct':answer===undefined?'Unanswered':'Try this reasoning'} · ${safe(q.choices[0])}</strong>
+ <p>${safe(q.why)}</p>${doc(q.topic)}</div>`;
+}
+function question(focus=true){
+ const s=data[active],mock=active==='mock',id=s.ids[s.at],q=questions[id],a=s.answers[id],done=!mock&&a!==undefined;
+ const count=Object.keys(s.answers).length;
+ paint(`<div class="wrap study">
+ <div class="row">${button('home','← Overview','text')}<span>${s.name} · ${s.at+1} / ${s.ids.length}</span>${mock?'<b id="clock"></b>':''}</div>
+ <progress value="${count}" max="${s.ids.length}" aria-label="Answered"></progress>
+ <section class="panel"><div class="eyebrow">${topics[q.topic][0]}</div><h1>${safe(q.prompt)}</h1>
+ <p class="muted">${mock?'Select one. You can change your answer until submission.':'Choose an answer for instant feedback.'}</p>
+ ${s.order[s.at].map((v,i)=>`<button data-act="answer-${v}" class="choice ${done?(v===0?'good':v===a?'bad':''):''}" aria-pressed="${v===a}" ${done?'disabled':''}><b>${'ABCD'[i]}</b><span>${safe(q.choices[v])}</span></button>`).join('')}
+ <div role="status">${done?explanation(id,a):''}</div>
+ <div class="actions">${s.at?button('back','Previous','secondary'):''}${mock?button('flag',s.flags[id]?'Unflag':'Flag','secondary'):''}
+ ${s.at<s.ids.length-1?(mock||done?button('next','Next →'):''):mock?'':done?button('finish','See results →'):''}
+ ${mock?button('finish','Submit mock','text'):''}</div></section>
+ ${mock?`<details><summary>${count} answered · ${Object.values(s.flags).filter(Boolean).length} flagged · Jump to question</summary>
+ <div class="jump">${s.ids.map((v,i)=>`<button class="${s.answers[v]!==undefined?'done':''} ${s.flags[v]?'flag':''}" aria-label="Question ${i+1}${s.flags[v]?', flagged':''}" aria-current="${s.at===i}" data-act="jump-${i}">${i+1}</button>`).join('')}</div></details>`:''}</div>`,'session',focus);
+ tick();
+}
+function finish(type,auto=false){
+ const s=data[type];if(!s)return;
+ if(type==='mock'&&!auto&&!confirm('Submit now? '+(65-Object.keys(s.answers).length)+' unanswered.'))return;
+ if(type==='mock'){
+  for(const id of s.ids)data.answers[id]=s.answers[id]??-1;
+  data.result=s;
+ }
+ data[type]=null;save();
+ if(!auto||page==='session'&&active==='mock')results(s);
+ else if(page==='home')home();
+}
+function tick(){
+ if(!data.mock)return;
+ const left=Math.ceil((data.mock.end-Date.now())/1000);
+ if(left<=0)return finish('mock',true);
+ const c=document.getElementById('clock');
+ if(c)c.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+}
+function reviewRows(ids,answers){
+ return ids.map(id=>{
+  const q=questions[id],v=answers[id];
+  return `<details><summary>${v===0?'✓':'○'} ${safe(q.prompt)}</summary><p>Your answer · ${safe(q.choices[v]??'Skipped')}</p>${explanation(id,v<0?undefined:v)}</details>`;
+ }).join('');
+}
+function results(s){
+ const right=correct(s.ids,s.answers),missed=s.ids.filter(i=>s.answers[i]!==0);
+ paint(`<div class="wrap study"><section class="panel"><div class="eyebrow">${s.name} · Results</div><h1>${right} / ${s.ids.length} correct · ${Math.round(right*100/s.ids.length)}%</h1>
+ ${topics.map(([t],i)=>{const ids=s.ids.filter(id=>questions[id].topic===i);return ids.length?'<p class="row">'+t+'<b>'+correct(ids,s.answers)+' / '+ids.length+'</b></p>':''}).join('')}
+ <div class="actions">${missed.length?button('retry','Retry missed · '+missed.length):button('lab','Try the build lab')}${button('home','Overview','secondary')}</div></section>
+ <section class="panel"><h2>Answer review</h2>${reviewRows(s.ids,s.answers)}</section></div>`,'results');
+ const retry=app.querySelector('[data-act=retry]');
+ if(retry)retry.onclick=()=>start(missed,'Retry');
+}
+function review(){
+ const ids=mistakes();
+ paint(`<div class="wrap study"><section class="panel"><h1>Review mistakes</h1><p>${ids.length?'Correct a missed question to remove it from this list.':'No outstanding mistakes. Try a short session to find your next topic.'}</p>
+ ${ids.length?button('mistakes','Retry '+ids.length+' →'):button('daily','Open practice →')}
+ ${reviewRows(ids,data.answers)}</section></div>`,'review');
+}
+const tasks=[
+ ['Build the shop','Extract the project, open a terminal in delta_shop and use a clean Python 3.11 virtual environment. Install the packages, then build. Which objects are persisted?', 'python -m pip install "dbt-core>=1.11,<1.12" dbt-duckdb\ndbt debug --profiles-dir .\ndbt build --profiles-dir .','The orders seed is a table, stg_orders is a view, and paid_sales overrides the project default to create a table.'],
+ ['Rebuild paid_sales.sql','Rewrite the mart from scratch. Use ref, filter paid orders and return one row per paying customer. Verify the total, then change order 2 to paid in the CSV and rebuild. Restore it afterwards.', 'dbt build --profiles-dir .\ndbt show --inline "select sum(revenue) from {{ ref(\'paid_sales\') }}" --profiles-dir .','Start at €249. Changing order 2 adds €30. Grouping by order instead of customer would leave two rows for customer 101.'],
+ ['Debug a broken ref','Change stg_orders to stg_order in the mart reference. Predict the error, run compile, repair the typo and inspect the compiled SQL.', 'dbt compile --profiles-dir .','A missing node blocks compilation. After the fix, target/compiled contains a resolved relation name.'],
+ ['Read the graph','List the parents of paid_sales, then move the plus to the other side. Which nodes disappear?', 'dbt ls --select +paid_sales --resource-type model --profiles-dir .','The first command lists both models. The seed is excluded by the type filter. A trailing plus here lists only paid_sales.'],
+ ['Break a quality check','Duplicate order 1 in the CSV. Predict the first failing test and what happens to paid_sales. Remove the duplicate and build again.', 'dbt build --profiles-dir .','The unique test on stg_orders.order_id fails. The downstream mart is skipped. Its previously built table may still exist.'],
+ ['Document the interface','Add a revenue column description to paid_sales in schema.yml. Explain what you would change if a vendor supplied orders directly.', 'dbt docs generate --profiles-dir .','Describe revenue as paid euros per customer. Declare an external orders table in sources and use source instead of referencing a seed.'],
+ ['Build only what changed','Copy target/manifest.json into a new baseline folder. Edit stg_orders to trim status before lower. Predict the affected models.', 'dbt ls --select state:modified+ --state baseline --resource-type model --profiles-dir .','The SQL edit selects stg_orders and the trailing plus includes paid_sales. A data-only change would not have the same effect.']
+];
+function lab(){
+ const next=tasks.findIndex((_,i)=>!data.steps.includes(i));
+ paint(`<div class="wrap study"><section class="panel"><div class="eyebrow">Delta Shop / Local dbt project</div><h1>Why is paid revenue €249?</h1>
+ <p>Five orders. Two models. One sales number. Download the starter project and run it locally with dbt Core and DuckDB. Mark the steps yourself as you verify them.</p>
+ <a download="Delta-Shop.zip" href="data:application/zip;base64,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" class="secondary">Download project ↓</a>
+ <p>${data.steps.length} of 7 complete</p>
+ ${tasks.map(([name,brief,cmd,check],i)=>`<details ${i===next?'open':''}><summary>${data.steps.includes(i)?'✓':i+1+' ·'} ${name}</summary><p>${brief}</p><pre>${safe(cmd)}</pre><details><summary>Check your reasoning</summary><p>${check}</p></details>${button('step-'+i,data.steps.includes(i)?'Mark incomplete':'Mark complete','text')}</details>`).join('')}</section></div>`,'lab');
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button');
+ if(!b||!b.isConnected)return;
+ const [action,value]=(b.dataset.view||b.dataset.act||'').split('-'),n=Number(value);
+ const s=data[active];
+ if(data.mock&&Date.now()>=data.mock.end){tick();return}
+ switch(action){
+ case 'home':home();break;
+ case 'graph':graph(n);app.querySelector('[data-act="graph-'+n+'"]').focus({preventScroll:true});break;
+ case 'daily':daily();break;
+ case 'lab':lab();break;
+ case 'step':data.steps=data.steps.includes(n)?data.steps.filter(i=>i!==n):[...data.steps,n];save();lab();break;
+ case 'review':review();break;
+ case 'mistakes':start(mistakes(),'Mistakes');break;
+ case 'exam':exam();break;
+ case 'begin':start(shuffled(all),'Timed mock',true);break;
+ case 'results':results(data.result);break;
+ case 'topic':start(shuffled(domain(n)),topics[n][0]);break;
+ case 'answer':{
+  const id=s.ids[s.at];s.answers[id]=n;
+  if(active==='practice')data.answers[id]=n;
+  save();question(false);
+  app.querySelector(active==='mock'?'[aria-pressed=true]':'.actions .primary')?.focus();break;
+ }
+ case 'flag':s.flags[s.ids[s.at]]=!s.flags[s.ids[s.at]];save();question(false);break;
+ case 'jump':case 'back':case 'next':s.at=action==='jump'?n:s.at+(action==='back'?-1:1);save();question();break;
+ case 'finish':finish(active);break;
+ }
+});
+home();tick();setInterval(tick,1000);
+})();
