@@ -282,7 +282,7 @@
     "topic": "sql",
     "difficulty": "beginner",
     "type": "single",
-    "prompt": "A customer has no matching order. Which join keeps that customer in the result?",
+    "prompt": "Show every customer with only their own orders. If a customer has no orders, show them once with NULL order fields. Which join should you use?",
     "options": [
       "INNER JOIN",
       "LEFT JOIN from customers to orders",
@@ -293,7 +293,7 @@
       1
     ],
     "hint": "Which side contains the records you must preserve?",
-    "explanation": "A LEFT JOIN keeps every left-side row, with NULL values for missing right-side matches."
+    "explanation": "LEFT JOIN on customer ID keeps every customer and fills missing order fields with NULL. Suppose Mia has no orders and Leo has two. CROSS JOIN would pair Mia with both of Leo’s orders. If the orders table were empty, CROSS JOIN would return no customers at all."
   },
   {
     "id": "sql-v2-001",

@@ -52,7 +52,7 @@
     const button = event.target.closest('button');
     if (!button) return;
     if (button.hasAttribute('data-back')) {
-      if (history.state?.academy) history.back();
+      if (history.state?.academy || (document.referrer && new URL(document.referrer).origin===location.origin && history.length>1)) history.back();
       else if(button.closest('[data-page^=sample]')) location.assign('assessment.html');
       else go('home');
     } else if (button.dataset.go) go(button.dataset.go);

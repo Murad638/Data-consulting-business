@@ -57,7 +57,7 @@
 }
 
 /* Assessment catalogue and custom builder share the same study guide. */
-.assessment-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(330px,1fr);gap:28px;align-items:start;margin-top:22px}
+.assessment-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;margin-top:22px}
 .assessment-layout [hidden]{display:none!important}
 .assessment-options,#reading{min-width:0}
 #reading .setup-dashboard,#custom .exam-start-grid{display:grid;grid-template-columns:minmax(0,1fr);margin:0;gap:16px}
@@ -84,7 +84,7 @@
  #academy-home #extra-filters select{flex-basis:42%}
 }
 #exam-start .start-here[hidden]{display:none}
-.assessment-layout #reading,.assessment-layout #custom,.assessment-layout #academy-home .catalog-tools:first-child{margin-top:0}
+#reading,.assessment-layout #custom,.assessment-layout #academy-home .catalog-tools:first-child{margin-top:0}
 #academy-home #extra-filters .kinds{flex-basis:100%;margin:0}
 #academy-home #filter-toggle{padding:9px 16px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--white);font-weight:650}
 #academy-home #filter-toggle[aria-expanded=true]{background:#076c5b;color:white}
@@ -98,3 +98,18 @@
  #academy-home .mode-row{margin:12px 0;gap:8px}
  #mode-note{order:3;flex-basis:100%;font-size:13px}
 }
+
+#reading{grid-row:2}
+#reading-toggle{justify-self:start}
+#reading .setup-dashboard{gap:20px}
+#reading #topic-library,#reading #recommended-learning{height:auto;max-height:360px;line-height:1.6}
+#reading .coverage-skills p,#reading .ws-muted{font-size:16px}
+#exam-start #courses{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+#exam-start #custom .exam-start-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+#exam-start .catalog-actions{align-items:center;margin-top:12px}
+#more-study summary{cursor:pointer;font-weight:650;padding:8px}
+#more-study[open]{flex-basis:100%}
+#more-study :is(a,button){display:inline-block;color:var(--ink);font:inherit;text-decoration:underline;padding:8px;background:none;border:0;cursor:pointer}
+.question-panel #feedback{margin:18px 0;padding:16px;line-height:1.6;height:auto;max-height:none;overflow:visible}
+.question-panel #feedback p{font-size:17px;max-width:76ch}
+#exam-start .assessment-layout{margin-top:12px}

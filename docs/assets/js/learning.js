@@ -14,27 +14,30 @@
     return a;
   }
   const guides=[
-    ['SQL','Sales by channel','Filter before grouping. In the orders CSV, order 103 was cancelled. Including it inflates Web revenue by €70.',"SELECT channel, SUM(amount) AS sales\nFROM orders WHERE status = 'paid'\nGROUP BY channel;",'Store €40 · Web €100. Total paid revenue is €140.','basics'],
-    ['SQL','Joins without duplicate revenue','One order worth €80 has three items. Joining its header to items repeats €80 three times. Aggregate the item rows first.','WITH items AS (SELECT order_id, COUNT(*) AS n\n FROM order_lines GROUP BY order_id)\nSELECT o.order_id, o.amount, i.n FROM orders o\nLEFT JOIN items i ON i.order_id=o.order_id;', 'One row with €80 and three items. Check row counts before summing.','joins'],
-    ['Data engineering','Reliable data contracts','Specify grain, required columns, units and delivery time. An order extract must have one row per order ID. Test duplicates before publishing.', 'SELECT order_id, COUNT(*) FROM orders\nGROUP BY order_id HAVING COUNT(*) > 1;', 'An empty result passes this uniqueness check. Test missing IDs separately.','contracts'],
-    ['Business analytics','KPI formula sheet','Revenue is €800 and cost is €500. Margin and markup use different bases.','Profit = 800 − 500 = €300\nMargin = 300 / 800 = 37.5%\nMarkup = 300 / 500 = 60%', 'Use margin for the share of sales retained and markup for the increase over cost.','kpi'],
-    ['Power BI','DAX measures in filter context','Import the practice CSV as orders. Create a measure so channel slicers change the total.', 'Paid sales = CALCULATE(\n SUM(orders[amount]), orders[status] = "paid"\n)', 'Select Web for €100. Clear the channel filter for €140.','kpi'],
-    ['Python','Group an export with pandas','Read the practice CSV and keep only paid transactions before calculating totals.',"import pandas as pd\ndf = pd.read_csv('practice-orders.csv')\npaid = df[df.status == 'paid']\nprint(paid.groupby('channel').amount.sum())", 'Compare the two channel totals with the SQL example. Both methods should give €140 overall.','applied'],
-    ['Interviews','Explain an unexpected increase','Your manager asks why revenue jumped after a reporting change. First establish whether transactions changed or the report counted them twice.', 'Compare order counts and unique IDs.\nTrace one affected order.\nReconcile before and after the join.', 'Example answer — I traced a repeated order to a new join. After grouping the items first, revenue matched Finance. I added a daily reconciliation.','sql-interview'],
-    ['Data engineering','Normalisation and history','A customer moves in March. January orders must still show the original delivery city. Joining the customer’s current address rewrites history.', 'customers(customer_id, current_city)\norders(order_id, customer_id, delivery_city)', 'Keep the delivery city from the sale or join a versioned address as of that day.','normal']
+    ['Filter rows with WHERE','A shop records payments of €20 paid, €12 cancelled and €30 paid. Which amounts actually came in?', "SELECT amount FROM payments\nWHERE status = 'paid';",'You get 20 and 30. WHERE tests each row before it enters the result. Now find completed events in the SQL Lab.','sql-007'],
+    ['Count unique IDs','A log contains customer IDs 7, 7 and 9. How many different customers visited?', 'SELECT COUNT(DISTINCT customer_id)\nFROM visits;', 'The result is 2. COUNT(*) would count all three visits. Now count unique orders.','sql-008'],
+    ['Add up each group','Three payments arrived. May had €20 and €30, June had €10. How much came in each month?', 'SELECT month, SUM(amount)\nFROM payments\nGROUP BY month;', 'May totals €50 and June totals €10. GROUP BY produces one row per month. Now total quantities per product.','sql-009'],
+    ['Calculate a value for each row','A line contains three items at €10 each. The discount for the whole line is €4.', 'SELECT line_id, units * price - discount\nFROM sales;', 'The result is €26. Subtract the discount once per line. Now include refunds as well.','sql-010'],
+    ['Find missing dates','An open support ticket has no closing date. How can you find it?', 'SELECT ticket_id FROM tickets\nWHERE closed_at IS NULL;', 'IS NULL keeps tickets with no recorded closing date. An equality comparison with NULL cannot do this. Now find active prices.','sql-011'],
+    ['Keep unmatched rows with LEFT JOIN','Mia has no orders. Leo has two. Show customers with their own orders, including customers who have none.', 'SELECT c.name, o.id\nFROM customers c LEFT JOIN orders o\n  ON o.customer_id = c.id;', 'Mia appears once with NULL and Leo twice. CROSS JOIN would pair both customers with both orders. Now practise matching rows.','joins']
   ];
   function library(){
     const host=$('guides');
     host.replaceChildren();
-    for(const [area,title,body,code,result,id] of guides){
-      if(![area,title,body,code].join(' ').toLowerCase().includes($('find-material').value.trim().toLowerCase()))continue;
+    const search=$('find-material').value.trim().toLowerCase();
+    const saved=new URLSearchParams(location.search).get('lesson');
+    guides.forEach(([title,body,code,result,id],index)=>{
+      if(![title,body,code].join(' ').toLowerCase().includes(search))return;
       const item=make('details','');
       const heading=make('summary','');
-      heading.append(make('small',area),make('strong',title));
-      item.append(heading,make('p',body),make('pre',code),make('p',result),link('Practise this skill','assessment.html?course='+id));
+      heading.append(make('small','Lesson '+(index+1)),make('strong',title));
+      const lab=id.startsWith('sql-');
+      const target=(lab?'sql-lab.html?task=':'assessment.html?course=')+id+'&from=lessons';
+      item.append(heading,make('p',body),make('pre',code),make('p',result),link(lab?'Try this in SQL Lab':'Practise SQL joins',target));
+      item.open=search?host.childElementCount===0:id===(saved||'sql-007');
       host.append(item);
-    }
-    if(!host.children.length)host.textContent='Try searching SQL, pandas, margin or interviews.';
+    });
+    if(!host.children.length)host.textContent='Try WHERE, COUNT, GROUP BY or JOIN.';
   }
   $('find-material').oninput=library;
   const subjects={
@@ -56,7 +59,7 @@
     host.append(make('p',order.map(t=>subjects[t][0]+' '+data.scores[t]+'/5').join('   ·   ')),
       make('h2',data.scores[a]===5?'Stretch your skills':'Focus on '+subjects[a][0]));
     const work=[
-      ['Review '+subjects[a][0]+' examples','academy.html#library',a],
+      ['Review SQL for '+subjects[a][0],'academy.html?lesson='+({analytics:'sql-009',engineering:'sql-008',sql:'sql-007'})[a]+'#library'],
       ['Practise '+subjects[a][0],set(a)],
       ['Solve a related SQL task','sql-lab.html?task='+subjects[a][3]],
       ['Practise '+subjects[b][0],set(b)],
@@ -64,7 +67,7 @@
       ['Brief your manager','academy.html#desk/'+subjects[a][4]],
       ['Retake the diagnostic','assessment.html?course=diagnostic']
     ];
-    work.forEach(([text,url,guide],i)=>{
+    work.forEach(([text,url],i)=>{
       const row=make('div','','plan-row'),day=new Date(data.date);
       day.setDate(day.getDate()+i);
       const check=make('input','');
@@ -73,7 +76,7 @@
       check.setAttribute('aria-label','Complete '+text);
       check.onchange=()=>store.change(d=>{d.plan.done[i]=check.checked});
       const action=link(text,url);
-      if(guide)action.onclick=()=>{$('find-material').value=subjects[guide][0]};
+
       row.append(check,make('small',day.toLocaleDateString('en-GB',{month:'short',day:'numeric'})),action);
       host.append(row);
     });
