@@ -683,3 +683,67 @@ test('dbt mixed mock gives no partial credit and restores checked boxes',async({
   await expect(page.locator('h1')).toContainText('1 / 65');
   await expect(page.locator('#misses')).toHaveText('64');
 });
+
+test('dbt dedicated forms stay separate and preserve scores after review',async({page})=>{
+  await page.setViewportSize({width:375,height:812});
+  await open(page,'pages/academy/dbt.html');
+  const bank=await page.evaluate(()=>[dbtBank,...dbtExams.map(set=>set.flatMap(c=>c.items))]);
+  expect(bank.map(a=>a.length)).toEqual([305,65,65,65]);
+  expect(new Set(bank.flat().map(q=>q.prompt)).size).toBe(500);
+  for(const form of bank.slice(1)){
+    expect(new Set(form.map(q=>q.topic)).size).toBe(8);
+    expect(form.some(q=>q.correct)).toBeTruthy();
+    for(const q of form){
+      expect(new Set(q.choices).size).toBe(4);
+      expect(q.why.length).toBeGreaterThan(20);
+    }
+  }
+  const act=name=>page.click('[data-act="'+name+'"]');
+  const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  await act('form-0');
+  await act('launch-0');
+  await expect(page.locator('.case')).toContainText('refunds');
+  await fits();
+  await act('answer-0');
+  await act('next');
+  await page.reload();
+  await act('form-0');
+  await expect(page.locator('main')).toContainText('2 / 65');
+  await expect(page.locator('.feedback')).toHaveCount(0);
+  page.once('dialog',d=>d.accept());
+  await act('finish');
+  await expect(page.locator('h1')).toContainText('1 / 65');
+  await act('readiness');
+  await expect(page.locator('.skill')).toHaveCount(8);
+  await expect(page.locator('h1')).toContainText('Below 65%');
+  await fits();
+  await act('plan');
+  await expect(page.locator('.plan-day')).toHaveCount(7);
+  await expect(page.locator('main')).toContainText('1 / 7 complete');
+  await act('day-1');
+  await page.reload();
+  await act('plan');
+  await expect(page.locator('main')).toContainText('2 / 7 complete');
+  await act('past-0');
+  await act('retry');
+  await act('answer-0');
+  await page.click('[data-view=home]');
+  await act('past-0');
+  await expect(page.locator('h1')).toContainText('1 / 65');
+  await page.click('[data-view=home]');
+  await act('form-1');
+  await act('launch-1');
+  await expect(page.locator('.case')).toContainText('payments');
+  await page.evaluate(()=>{
+    const key='prodelta-dbt-v1',state=JSON.parse(localStorage.getItem(key));
+    state.mock.end=Date.now()-1;
+    localStorage.setItem(key,JSON.stringify(state));
+  });
+  await page.reload();
+  await act('past-1');
+  await expect(page.locator('h1')).toContainText('0 / 65');
+  await page.click('[data-view=home]');
+  await act('form-2');
+  await act('launch-2');
+  await expect(page.locator('.case')).toContainText('Ledger');
+});
