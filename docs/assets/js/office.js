@@ -66,6 +66,80 @@
       example:'Social costs €15 per order against €25 for Search. I recommend testing a small shift to Social and measuring incremental margin before scaling.'
     }
   ];
+  // Messages, decisions and KPIs are fictional. Reveal figures only after the learner reconciles them.
+  const stories={
+    retail:{
+      goal:'Decide whether to increase July ad spend',
+      mail:['Morning! I’m about to tell the directors we grew in June. Could you verify both monthly totals before I sign off on the ad budget?',
+        'Hold the slides. A supplier cancelled an order after checkout and the dashboard still counts it. What did customers actually pay?',
+        'The directors meet in 20 minutes. Can we still claim growth? Write the correction for my slide and recommend what we should track.'],
+      kpis:[['June · all orders','€1,150'],['June · paid','€850'],['Paid vs May','−15%']],
+      decision:'I’ve replaced the growth headline with the paid figure and paused the budget increase. Mark will split cancellations out of the weekly report.',
+      action:'Send revised sales figures'
+    },
+    finance:{
+      goal:'Allocate one collections team before Friday',
+      mail:['Our team can call only one customer segment this week. Which queue has the most invoices over 30 days late?',
+        'One large account can outweigh ten small ones. Could you rerun that list by overdue balance before we assign the team?',
+        'I need a short recommendation for the morning call. Which segment goes first and what should we verify before contacting customers?'],
+      kpis:[['Overdue SME','€900'],['Overdue retail','€250'],['Total exposure','€1,150']],
+      decision:'We’ll start by checking the SME account history. The queue will show both invoice count and overdue value from now on.',
+      action:'Send collection priorities'
+    },
+    cargo:{
+      goal:'Protect the delivery KPI before the client review',
+      mail:['Our scanner came back online overnight. I suspect it replayed events. Which event IDs arrived more than once?',
+        'Dispatch just told me a driver can scan the same parcel twice with different event IDs. How many parcels really made it to the customer?',
+        'The client wants a reliable delivery count. Please explain the discrepancy in plain language and propose a daily monitoring rule.'],
+      kpis:[['Delivery scans','4'],['Unique parcels','2'],['Excess scans','2']],
+      decision:'I’ve updated the client brief to two parcels. Operations will track repeated event IDs separately from the parcel count.',
+      action:'Send pipeline findings'
+    },
+    growth:{
+      goal:'Choose a channel for a small budget test',
+      mail:['We have some budget left. Search looks busy, but can you check which channel actually delivered more orders?',
+        'The budget meeting moved up. Search spent more too. Please send cost per order by channel so we can compare fairly.',
+        'Should we shift the entire budget or run a small test? Give me both unit costs and the metric you’d use to decide whether to scale.'],
+      kpis:[['Search / order','€25'],['Social / order','€15'],['Cost gap','€10']],
+      decision:'We’ll test a small shift to Social before moving the full budget. The team will compare incremental margin as well as order volume.',
+      action:'Send budget recommendation'
+    }
+  };
+  function conversation(state,complete){
+    const story=stories[role.id];
+    const speaker=step===1?role.peer:role.manager;
+    $('who').textContent=speaker[0];
+    $('sender').textContent=speaker;
+    $('sent').textContent=['Mon · 09:10','Wed · 13:40','Fri · 09:30'][step];
+    $('request').textContent=story.mail[step];
+    $('objective').textContent=story.goal;
+    $('recipient').textContent='To '+role.manager.split(' · ')[0]+' · Your manager';
+    $('send-memo').textContent=story.action+' →';
+    $('deliver').textContent='Share results with '+speaker.split(' · ')[0]+' →';
+    $('people').replaceChildren();
+    for(const [who,title] of [[role.manager,'Manager'],[role.peer,'Colleague']]){
+      const line=el('div','','person');
+      const detail=el('div','');
+      detail.append(el('b',who.split(' · ')[0]),el('span',title+' · '+who.split(' · ')[1]));
+      line.append(el('span',who[0],'portrait'),detail);
+      $('people').append(line);
+    }
+    $('business').hidden=state.completed<2;
+    $('metrics').replaceChildren();
+    if(state.completed>=2)for(const [name,value] of story.kpis){
+      const metric=el('div','');
+      metric.append(el('span',name),el('strong',value));
+      $('metrics').append(metric);
+    }
+    $('reply').hidden=step!==2||!complete;
+    $('reply').textContent=role.manager.split(' · ')[0]+' · Friday, 11:15\nThanks for the briefing. '+story.decision;
+    $('thread').replaceChildren();
+    for(let i=0;i<step;i++){
+      const line=el('div','','past');
+      line.append(el('b','You · '+['Monday','Wednesday'][i]),el('p',role.tasks[i][4]));
+      $('thread').append(line);
+    }
+  }
   const $=id=>document.getElementById(id);
   const el=(tag,text,cls='')=>{
     const item=document.createElement(tag);
@@ -109,21 +183,21 @@
     const state=saved(role.id);
     const complete=state.completed>step;
     const task=role.tasks[step];
-    $('sender').textContent=step===1?role.peer:role.manager;
+    conversation(state,complete);
     $('subject').textContent=task?task[0]:'Brief your manager';
     $('message').textContent=task?task[1]:role.brief;
     $('investigate').hidden=!task;
     $('briefing').hidden=!!task;
     $('output').replaceChildren();
     $('tip').hidden=true;
-    $('manager').textContent=complete?(task?task[4]:review(state)+'\n\nExample briefing — '+role.example):'';
+    $('manager').textContent=complete?(task?'Shared with the team. '+task[4]:review(state)+'\n\nExample briefing — '+role.example):'';
     $('next-mail').hidden=!complete||!task;
     $('portfolio').hidden=state.completed!==3;
-    $('standing').textContent=state.completed+' of 3 assignments complete';
+    $('standing').textContent=state.completed===3?'Brief sent · Week closed':(3-state.completed)+' open requests';
     $('done').value=state.completed;
     $('messages').replaceChildren();
     [...role.tasks.map(t=>t[0]),'Brief your manager'].forEach((label,i)=>{
-      const b=el('button',(i<state.completed?'✓ ':i+1+'. ')+label);
+      const b=el('button',(i<state.completed?'✓ ':['Mon · ','Wed · ','Fri · '][i])+label);
       if(step===i)b.setAttribute('aria-current','step');
       b.disabled=i>state.completed;
       b.onclick=()=>{showStep(i);$('work').scrollIntoView({block:'start'})};
@@ -151,11 +225,13 @@
         const card=el('section','','box');
         const count=saved(r.id).completed;
         const row=el('div','','work-actions');
-        const open=el('button',count===3?'Review work →':count?'Continue →':'Start role →','btn');
+        const open=el('button',count===3?'Review work →':count?'Open inbox →':'Join team →','btn');
         open.dataset.go='desk';
         open.onclick=()=>{window.officeRole=r.id};
         row.append(el('small',count+' / 3 complete'),open);
-        card.append(el('small',r.sector+' · '+r.company),el('h2',r.role),el('p',r.intro),row);
+        const note=el('div','','mail-preview');
+        note.append(el('b',r.manager+'  ·  Your manager'),el('p',stories[r.id].mail[0]));
+        card.append(el('small',r.sector+' · '+r.company),el('h2',r.role),el('strong',stories[r.id].goal),note,row);
         $('roles').append(card);
       }
     }else{
@@ -189,6 +265,7 @@
       store.change(store.activity);
       showStep(step);
       table('output',data.columns,data.values);
+      $('manager').scrollIntoView({block:'center'});
     };
     worker.postMessage({...role,query,reference:role.tasks[step][2],alternate:role.rows.concat(role.alternate)});
   }
@@ -204,6 +281,7 @@
     update(s=>{s.memo=memo;s.completed=3});
     store.change(store.activity);
     showStep(2);
+    $('reply').scrollIntoView({block:'center'});
 
   };
   $('portfolio').onclick=()=>{
@@ -211,7 +289,7 @@
     const report=['ProDelta Academy · Fictional workplace simulation',role.company+' · '+role.role,
       review(state),'Practice dataset',role.columns.join(', '),...role.rows.map(row=>row.join(', ')),
       ...role.tasks.map((t,i)=>[t[0],t[1],state.queries[i],t[4]].join('\n')),
-      'My recommendation',state.memo,'Example for comparison',role.example].join('\n\n');
+      'My recommendation',state.memo,'Simulated management decision',stories[role.id].decision,'Example for comparison',role.example].join('\n\n');
     const a=el('a','');
     a.href=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));
     a.download=role.id+'-practice-report.txt';

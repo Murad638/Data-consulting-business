@@ -112,5 +112,40 @@ window.academyCatalog = (() => {
     ['q11','q14',...range('ana',10,17),'ana-v2-021','ana-v2-022']);
   add('analyst','Data Analyst Mock Exam','analytics','advanced',60,true,'Combine SQL, business analysis and data quality in a full-length exam.',
     [...group('senior'),...range('sql',9,24),...group('contracts'),...group('normal').slice(0,4)]);
-  return {courses,extra};
+  // Typed questions use one canonical answer and retain the learner's input for review.
+  const inputs=[
+    ['sql','blank','Complete the clause that filters grouped totals.','GROUP BY client_id ____ SUM(amount) > 500','HAVING','WHERE runs before aggregation. HAVING filters the groups after summation.'],
+    ['sql','number','How many rows does this join return?','A has keys 1, 1, 2. B has keys 1, 1, 1, 3. INNER JOIN on key.','6','Each of the two left rows with key 1 matches three rows.'],
+    ['sql','blank','Fill the blank with the function that returns the previous row’s amount.','____(amount) OVER (ORDER BY day)','LAG','LAG moves backwards in the ordered window. LEAD moves forwards.'],
+    ['engineering','blank','Complete the incident note with the term for the unit represented by one row.','The ____ of this fact table is one order line.','grain','Grain defines the event or entity each row represents.'],
+    ['engineering','number','How many unique events should be processed after removing retries?','Event IDs in order: A, B, B, A, C, D, D','4','A, B, C and D each count once.'],
+    ['analytics','number','Read the trend. What is the percentage decline from May to June? Enter a positive number.','April  ████████    €800\nMay    ██████████  €1,000\nJune   ███████     €700','30','The €300 decrease divided by the May baseline of €1,000 is 30%.'],
+    ['analytics','number','Enter the gross margin percentage.','Revenue €8,000 · Cost of goods sold €5,200','35','Gross profit is €2,800. Dividing by revenue gives 35%.'],
+    ['analytics','number','What is the blended conversion rate in percent?','Organic  20 orders / 200 visits\nPaid     20 orders / 800 visits','4','Use 40 orders divided by 1,000 visits. The two rates have different denominators.']
+  ];
+  for(const [i,[topic,type,prompt,code,value,explanation]] of inputs.entries()){
+    extra.push({id:'applied-'+i,topic,type,prompt,code,difficulty:'intermediate',options:[value],key:[0],explanation,
+      hint:['Think about filtering after GROUP BY.','Multiply the matching row counts for each shared key.','Look one position backwards.','This term describes the level of detail.','Count each identifier only once.','Use May as the denominator.','Subtract costs before dividing by sales.','Add the orders and visits separately.'][i]});
+  }
+  extra.push({id:'applied-match',type:'match',topic:'engineering',difficulty:'intermediate',
+    prompt:'Match each quality check to its purpose.',pairs:['No repeated order IDs','No missing order IDs','File arrived by 08:00'],
+    options:['Completeness','Freshness','Uniqueness'],key:[2,0,1],hint:'Consider missing values, repeated values and delivery time separately.',
+    explanation:'Uniqueness catches repeats, completeness checks for absent values and freshness checks delivery time.'});
+  const applied=extra.filter(q=>q.id.startsWith('applied-')).map(q=>q.id);
+  add('diagnostic','Data skills diagnostic','mixed','mixed',20,false,'Find your strongest subject and build a seven-day study plan.',
+    [...applied,'sql-b002','sql-v2-014','contracts-1','normalization-1','ana-v2-002','ana-v2-009']);
+  add('applied','Applied data interview','mixed','intermediate',15,false,'Practise numerical answers, SQL blanks, matching and chart reading.',applied);
+  function roundAt(time=Date.now()){
+    const date=new Date(time);
+    const start=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()-(date.getUTCDay()+1)%7,10);
+    const recent=time<start?start-604800000:start;
+    const open=time<recent+86400000;
+    const next=open?recent:recent+604800000;
+    const id=new Date(next).toISOString().slice(0,10);
+    const pool=[...new Set([...group('engineer'),...group('sql-interview'),...group('senior')])];
+    const offset=Math.floor(next/604800000)*7;
+    const questions=Array.from({length:10},(_,i)=>pool[(offset+i)%pool.length]);
+    return {open,start:next,end:next+86400000,id,course:{id:'round-'+id,title:'Weekly technical interview',questions,minutes:15}};
+  }
+  return {courses,extra,roundAt};
 })();

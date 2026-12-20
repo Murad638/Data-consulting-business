@@ -1,0 +1,5 @@
+order_id,customer_id,channel,amount,status
+101,1,Web,80,paid
+102,2,Store,40,paid
+103,1,Web,70,cancelled
+104,3,Web,20,paid
