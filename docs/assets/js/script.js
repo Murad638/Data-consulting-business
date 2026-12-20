@@ -55,18 +55,6 @@ function initPage(){
  });
  document.querySelectorAll('.static-help').forEach(button=>{const explanation=button.nextElementSibling;const set=open=>{explanation.hidden=!open;button.setAttribute('aria-expanded',String(open));};button.addEventListener('click',()=>set(explanation.hidden));button.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});document.addEventListener('pointerdown',e=>{if(!button.contains(e.target)&&!explanation.contains(e.target))set(false);});document.addEventListener('scroll',()=>{if(!explanation.hidden)set(false);},{capture:true,passive:true});});
  const form=document.querySelector('#inquiry');if(form){
- // One place to enable optional public fees and Google Calendar appointment schedules.
- // Leave both unset for email-only enquiries. Never pass form data to a calendar URL.
- const sessions={
-  consultation:{minutes:20,fee:null,schedule:null},
-  practice:{minutes:30,fee:null,schedule:null},
-  simulation:{minutes:60,fee:null,schedule:null}
- };
- const booking=document.createElement('a');
- booking.className='button';
- booking.hidden=true;
- booking.style.display='none';
- form.before(booking);
  const map={
   'dashboards-analysis':'Dashboards & Analysis',
   'calculators-simulators':'Calculators & Simulators',
@@ -87,7 +75,7 @@ function initPage(){
   ['.pagehero h1','Practise your next interview.'],
   ['.pagehero .lead','Choose a session with ProDelta’s founder and suggest a time that works for you.'],
   ['.contactgrid .prose h2','Request a time'],
-  ['.contactgrid .prose p','Share your target role, availability and time zone. We will confirm the session by email.'],
+  ['.contactgrid .prose p','Share your target role, availability and time zone. We will confirm the session by email. No payment is taken here.'],
   ['.contactgrid .sidebox p','For questions about interview practice, contact ProDelta directly.']
  ].map(([selector,copy]) => {
   const node = document.querySelector(selector);
@@ -104,15 +92,7 @@ function initPage(){
    const block = element.closest('label, .section.tinted') || element;
    block.style.display = coaching ? 'none' : '';
   }
-  const id=coaching?(form.elements.topic.value===map.practice?'practice':'simulation'):'consultation';
-  const {minutes,fee,schedule}=sessions[id];
-  const session=minutes+' min'+(fee?' · '+fee:'');
-  const enabled=typeof schedule==='string' && /^https:\/\/(calendar\.google\.com|calendar\.app\.google)\//.test(schedule);
-  booking.hidden=!enabled;
-  booking.style.display=enabled?'':'none';
-  booking.textContent='Choose a time · '+session;
-  if(enabled)booking.href=schedule;
-  else booking.removeAttribute('href');
+  const session = form.elements.topic.value === map.practice ? '30 min · €25' : '60 min · €39';
   title.textContent = coaching ? 'Request an interview session · ' + session : 'Describe your business needs';
   form.elements.business.disabled = coaching;
   form.elements.email.placeholder = coaching ? 'you@example.com' : 'you@business.com';

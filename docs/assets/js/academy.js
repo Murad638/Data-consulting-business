@@ -72,7 +72,7 @@
       ['Read',path.article[0],'../insights/' + path.article[1] + '.html'],
       ['SQL Lab',path.sql[0],'sql-lab.html?task=sql-' + path.sql[1]],
       ['Assess','Test your ' + ['SQL','data engineering','business analytics'][active] + ' skills','assessment.html?topic=' + path.topic],
-      ['Short case',path.project,'learners.html?path=' + path.topic]
+      ['Project',path.project,'learners.html?path=' + path.topic]
     ];
     byId('journey').replaceChildren();
     rows.forEach(([kind,title,href], i) => {
@@ -107,7 +107,7 @@
     byId('check-answer').onsubmit = event => {
       event.preventDefault();
       byId('result').textContent = byId('answer').valueAsNumber === path.answer
-        ? 'Correct. Compare your reasoning with the worked solution, then tick off the short case on your path.'
+        ? 'Correct. Compare your reasoning with the worked solution, then tick off the project on your path.'
         : 'Try again. ' + path.hint;
     };
   }
