@@ -465,7 +465,7 @@ test('Diagnostic answers, saved plan, SQL Lab redirect and glossary',async({page
   await page.click('.workspace-exit');
   await expect(page.locator('.plan-row')).toHaveCount(7);
   await expect(page.locator('[data-go=library]')).toHaveCount(0);
-  await page.goto('/pages/academy/academy.html#library');
+  await page.goto('pages/academy/academy.html#library');
   await expect(page).toHaveURL(/sql-lab\.html$/);
   await expect(page.locator('#sql-editor')).toBeVisible();
   await page.goto('pages/academy/academy.html#game');
