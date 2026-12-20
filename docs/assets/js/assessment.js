@@ -34,7 +34,9 @@ bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra);
       info.className='course-info';
       info.append(node('small',labels[c.topic]+' · '+({quiz:'Quiz',mock:'Mock',diagnostic:'Diagnostic'})[format]),node('span',c.pro?'Premium · Free now':'Free'));
       if(c.pro)info.lastChild.className='premium';
-      const result=results[c.id];
+      // Keep prior scores in history, off cards whose question sets have changed.
+      const prior=results[c.id];
+      const result=prior?.total===c.questions.length && (!['analyst','senior'].includes(c.id)||prior.revision===2) ? prior : null;
       const pending=active?.course===c.id;
       const label=(pending?'In progress':result?'Completed':'Not completed')+(result?' · Last score '+result.right+'/'+result.total:'');
       link.append(info,node('h3',c.title),node('p',c.description),

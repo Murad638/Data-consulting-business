@@ -752,3 +752,21 @@ test('dbt dedicated forms stay separate and preserve scores after review',async(
   await act('launch-2');
   await expect(page.locator('.case')).toContainText('Ledger');
 });
+
+test('Academy keeps previous scores separate from the new diagnostic',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('prodelta-practice-v1',JSON.stringify({
+    history:[{date:Date.now(),course:'diagnostic',mode:'practice',scores:{
+      sql:{right:4,total:5},engineering:{right:3,total:5},analytics:{right:5,total:5}
+    }}],
+    results:{diagnostic:{right:12,total:15}},mistakes:['ana-v2-002'],solved:[],week:[]
+  })));
+  await open(page,'pages/academy/academy.html#paths');
+  await expect(page.locator('#history')).toContainText('12/15');
+  await expect(page.locator('#skills')).toContainText('SQL · 4/5');
+  await expect(page.locator('#skills')).not.toContainText('Business analytics');
+  await expect(page.locator('#retry')).toBeHidden();
+  await page.click('[data-page=workspace] [data-go=tests]');
+  const diagnostic=page.locator('#courses a[href*="course=diagnostic"]');
+  await expect(diagnostic).toContainText('10 questions');
+  await expect(diagnostic).not.toContainText('12/15');
+});

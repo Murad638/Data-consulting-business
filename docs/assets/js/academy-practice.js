@@ -49,18 +49,18 @@
     sessions.forEach(({date,mode,scores,course},i) => {
       let earned = 0, possible = 0;
       for (const [topic,score] of Object.entries(scores)) {
+        earned += score.right;
+        possible += score.total;
         if (!Object.hasOwn(topics,topic)) continue;
         const sum = totals[topic] ||= {right:0,total:0};
         sum.right += score.right;
         sum.total += score.total;
-        earned += score.right;
-        possible += score.total;
       }
       right += earned;
       total += possible;
       if (i < 10) {
         const name = courses.find(c=>c.id===course)?.title || (Object.keys(scores).length > 1 ? 'Mixed' : topics[Object.keys(scores)[0]]);
-        const row = node('div',new Date(date).toLocaleDateString('en-GB') + ' · ' + name + (mode === 'exam' ? ' exam' : ' practice'));
+        const row = node('div',new Date(date).toLocaleDateString('en-GB') + ' · ' + name + (scores.analytics ? ' (previous version)' : '') + (mode === 'exam' ? ' exam' : ' practice'));
         row.className = 'line';
         row.append(node('b',earned + '/' + possible));
         $('history').append(row);
