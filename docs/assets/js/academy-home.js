@@ -117,5 +117,6 @@
     go('workspace');
   });
   window.addEventListener('popstate', show);
+  window.addEventListener('hashchange', () => { if(location.hash === '#library') show(); });
   show();
 })();
