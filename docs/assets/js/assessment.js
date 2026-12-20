@@ -32,7 +32,7 @@ bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra);
       link.className='box course';
       const info=node('div','');
       info.className='course-info';
-      info.append(node('small',labels[c.topic]+' · '+({quiz:'Quiz',mock:'Mock',diagnostic:'Diagnostic'})[format]),node('span',c.pro?'Extended':'Core'));
+      info.append(node('small',labels[c.topic]+' · '+({quiz:'Quiz',mock:'Mock',diagnostic:'Diagnostic'})[format]),node('span',c.pro?'Premium · Free now':'Free'));
       if(c.pro)info.lastChild.className='premium';
       const result=results[c.id];
       const pending=active?.course===c.id;
@@ -178,14 +178,7 @@ function results(){
    const message=!weak.length?'All correct. Try a more advanced set or a timed run.':
      review?.count ? 'Try '+review.course.title+' next. It covers '+review.count+' of the questions you missed or skipped.':
      'Review '+weak.length+' missed or skipped questions. '+course.description;
-   if(state.course!=='diagnostic'&&!state.course.startsWith('round-')){
-     heading.append(node('p',message));
-     if(!weak.length || review?.count){
-       const nextStep=node('a',weak.length?'Practise '+review.course.title+' →':'Apply this to a business project →','button');
-       nextStep.href=weak.length?'assessment.html?course='+review.course.id+'&mode=practice':'academy.html#projects';
-       heading.append(nextStep);
-     }
-   }
+   heading.append(node('p',message));
  }
  const actions=node('div',undefined,'ws-actions');const workspace=node('a','My workspace','ws-btn');workspace.href='academy.html#workspace';actions.append(workspace);
  if(course){
