@@ -587,7 +587,13 @@ test('essential: Northline project results and drafts survive navigation',async(
 test('essential: Northline scenario model, export and interview rehearsal',async({page})=>{
   test.setTimeout(90000);
   for(const [key,figure] of [['margin','98,655.62'],['delivery','11.41%']]){
-    await open(page,'pages/academy/academy.html#'+key);
+    if(key==='margin')await open(page,'pages/academy/academy.html#margin');
+    else {
+      await page.click('#interviews [data-go=home]');
+      await page.click('.tile[data-go=projects]');
+      await page.click('[data-page=projects] [data-go=delivery]');
+    }
+    await expect(page).toHaveURL(new RegExp('#'+key+'$'));
     await expect(page.locator('#case-check')).toBeEnabled({timeout:30000});
     for(let i=0;i<3;i++){
       await page.fill('#case-query',await page.locator('#case-solution pre').textContent());
