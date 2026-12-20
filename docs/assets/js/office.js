@@ -105,7 +105,61 @@
       action:'Send budget recommendation'
     }
   };
+  const cases={
+    retail:{
+      files:['Sales deck · June bookings','Finance close · Settled orders'],
+      reports:['May €1,000 → June €1,150. The sales slide says +15%. This export includes all checkouts.','May €1,000 → June €850. Order 5 was cancelled. The €300 was never collected.'],
+      ask:'Can we spend the extra €200?',context:'The agency needs approval by noon. We can hold the slot for a day. Cash is down €150 from May and we still have no margin data.',
+      summary:'Correction for the directors: June bookings were €1,150, but paid sales were €850 versus €1,000 in May. Paid sales fell 15%.',
+      options:[
+        ['Hold the €200 increase','Hold the agency slot for one day while Finance checks margin.', 'Monday · Mark will reconcile cancellations before the next deck. The €200 remains uncommitted.'],
+        ['Run a €50 pilot','Use a quarter of the proposed increase. Track paid sales after cancellations.', 'I corrected the slide and signed off €50.','Monday · The agency reserved €50. Mark will compare paid margin with the pilot cost. €150 is still available.'],
+        ['Release the full €200','The full increase would be committed before margin is known.', 'I’m holding approval. A fall in paid sales makes that commitment hard to justify.','Monday · Finance returned the request for a margin forecast. No new spend was approved.']
+      ]},
+    finance:{
+      files:['Collections inbox · Account count','Credit exposure · Ageing report'],
+      reports:['Retail has two invoices over 30 days late. SME has one. We have one call team.','SME €900 overdue, Retail €250. One SME invoice accounts for most of our exposure.'],
+      ask:'Are all balances collectible?',context:'The SME account has an open dispute. We can verify it before calling, or use the available shift to contact both retail customers.',
+      summary:'€1,150 is over 30 days late. SME owes €900 on one invoice and Retail owes €250 on two. The SME dispute may delay collection.',
+      options:[
+        ['Verify SME first','Prioritise the largest balance. Retail waits one day.','Monday · Erik owns the dispute check. €900 is under review and €250 stays in the queue.'],
+        ['Call Retail first','Reach two accounts today while the dispute is open.','I assigned both retail calls to the team.','Monday · €250 has been contacted. The €900 case is still pending with Credit Risk.']
+      ]},
+    cargo:{
+      files:['Scanner log · Retry audit','Dispatch register · Parcel reconciliation'],
+      reports:['Event B arrived twice. Removing that retry still leaves multiple scans for one parcel.','Four delivery scans refer to two parcels. Distinct event IDs alone overstate deliveries.'],
+      ask:'Can we replace the client metric?',context:'The client counts parcels. Operations still needs every scan for incident review. Deleting the raw records would break the audit trail.',
+      summary:'Report two delivered parcels from four scans. A retried event and a second valid scan explain the gap. Retain the raw log.',
+      options:[
+        ['Publish corrected parcel count','Count unique parcels in the client report and preserve the raw scans.','Monday · Ana will alert on duplicate event IDs. The client sees 2 deliveries and Operations retains 4 scans.'],
+        ['Delay publication for audit','Keep the client dashboard on hold while Dispatch reconciles the log.','I notified the client that the KPI is pending.','Monday · Ana will verify both parcels against manifests. The refresh is one day late.']
+      ]},
+    growth:{
+      files:['Campaign recap · Order volume','Channel spend · Acquisition costs'],
+      reports:['Search drove 40 orders and Social drove 20. This report omits spend.','Search spent €1,000 for 40 orders. Social spent €300 for 20. Social costs €10 less per order.'],
+      ask:'Will the lower cost hold at scale?',context:'We can move €150 this week. Social has a smaller audience and the attribution windows differ. A pilot needs a margin guardrail.',
+      summary:'Acquisition cost is €25 on Search and €15 on Social. Social has half the order volume, so its current cost may not hold at scale.',
+      options:[
+        ['Move €150 as a pilot','Compare incremental margin using one attribution window.','Monday · Oliver will track margin. At historical rates €150 buys 10 Social orders versus 6 Search orders. This is a forecast.'],
+        ['Keep the current mix','Wait for comparable attribution before moving spend.','I left both channel budgets unchanged.','Monday · Oliver will rerun the analysis on a common seven-day window. No funds moved.']
+      ]}
+  };
+  const models={
+    retail:['Contribution margin on extra paid sales',5,80,40,v=>
+      'At '+v+'% margin, the €50 pilot needs €'+(5000/v).toFixed(2)+' in additional paid sales to break even. The full €200 needs €'+(20000/v).toFixed(2)+'.'],
+    finance:['Chance of collecting the disputed SME invoice',0,100,25,v=>
+      'At '+v+'%, the expected recovery is €'+9*v+' for SME versus €200 for Retail if 80% of €250 is recovered. '+(9*v>200?'SME':'Retail')+' has the higher expected recovery.'],
+    cargo:['Expected daily parcel volume',100,5000,1000,v=>
+      'At '+v+' parcels per day, counting scans at the sample ratio would report '+2*v+' deliveries. That is '+v+' excess deliveries if the incident repeats.'],
+    growth:['Social acquisition cost after scaling (€)',10,50,20,v=>
+      'At €'+v+' per order, €150 buys an estimated '+(150/v).toFixed(1)+' Social orders versus 6 on Search. '+(v<25?'Social still leads on volume.':v===25?'Both channels break even on order volume.':'Search now leads on volume.')]
+  };
+  function outcome(work){
+    const option=cases[role.id].options[work.choice||0];
+    return (option[3]?option[2]:stories[role.id].decision)+' '+option.at(-1);
+  }
   function conversation(state,complete){
+
     const story=stories[role.id];
     const speaker=step===1?role.peer:role.manager;
     $('who').textContent=speaker[0];
@@ -132,7 +186,10 @@
       $('metrics').append(metric);
     }
     $('reply').hidden=step!==2||!complete;
-    $('reply').textContent=role.manager.split(' · ')[0]+' · Friday, 11:15\nThanks for the briefing. '+story.decision;
+    $('reply').textContent=complete&&step===2?role.manager.split(' · ')[0]+' · Friday, 11:15\n'+outcome(state):'';
+    $('handover').hidden=!complete||step!==2;
+    $('handover').textContent='Your note stays in this browser. The simulated reply follows the recommendation you selected.';
+
     $('thread').replaceChildren();
     for(let i=0;i<step;i++){
       const line=el('div','','past');
@@ -148,7 +205,7 @@
     return item;
   };
   const store=window.academyProgress;
-  const workerUrl=new URL('office-worker.js?v=2',document.currentScript.src);
+  const workerUrl=new URL('office-worker.js?v=3',document.currentScript.src);
   let role,step,worker,timer;
   const saved=id=>store.read().offices?.[id] || {completed:0,queries:[],memo:''};
   function update(fn){
@@ -172,10 +229,8 @@
     worker=null;
   }
   function review(state){
-    const first=[0,1].filter(i=>state.attempts?.[i]===1).length;
-    return 'Week in review · 2/2 SQL checks passed · '+first+'/2 on the first submission. '+
-      (first===2?'Next, explain how you would monitor this metric each week.':'Next, check the row grain and sort order before submitting a query.')+
-      '\nBoth comparison figures appear in the brief. Wording is self-reviewed.';
+    const checks=(state.methods||[]).filter(mode=>mode==='SQL').length;
+    return 'Week in review · '+checks+' SQL investigations · '+(2-checks)+' team reports · Decision sent.';
   }
   function showStep(index){
     cancel();
@@ -185,13 +240,42 @@
     const task=role.tasks[step];
     conversation(state,complete);
     $('subject').textContent=task?task[0]:'Brief your manager';
-    $('message').textContent=task?task[1]+' '+(complete?'':'Edit the SQL below, run it to preview the rows, then share the results for review.'):role.brief+' Include both figures, a limitation and your recommendation in at least 60 characters.';
+    const info=cases[role.id];
+    $('message').textContent=task?(complete?task[4]:'Review the attached report and share it with '+(step?role.peer:role.manager).split(' · ')[0]+', or open the source records to check the figures yourself.'):'Review the attached summary. Ask your colleague about the trade-off, choose a recommendation and send it. Your personal note is optional.';
+    if(task){
+      $('report').replaceChildren(el('b',info.files[step]),el('p',info.reports[step]));
+      $('forward').hidden=complete;
+      $('forward').textContent='Share report with '+(step?role.peer:role.manager).split(' · ')[0]+' →';
+      $('analysis').hidden=complete?state.methods?.[step]==='Team report':!state.queries[step];
+      $('inspect').hidden=complete;
+      $('inspect').textContent=$('analysis').hidden?'Investigate with SQL':'Close SQL editor';
+      $('task-spec').textContent=task[1];
+    }else{
+      const [name,min,max,base,forecast]=models[role.id];
+      $('scenario').open=state.assumption!=null;
+      $('assumption-name').textContent=name;
+      Object.assign($('assumption'),{min,max,value:state.assumption??base,disabled:complete});
+      $('projection').textContent=forecast(Number($('assumption').value));
+      $('assumption').oninput=()=>{
+        const value=Number($('assumption').value);
+        $('projection').textContent=forecast(value);
+        update(s=>{s.assumption=value});
+      };
+      $('consult').textContent='Ask '+role.peer.split(' · ')[0]+' · '+info.ask;
+      $('context').hidden=!state.consulted;
+      $('context').textContent=role.peer+' — '+info.context;
+      $('attachment').textContent='Attached automatically · '+info.summary;
+      $('decision').replaceChildren(new Option('Choose a recommendation',''),...info.options.map((o,i)=>new Option(o[0],String(i))));
+      $('decision').value=String(state.choice??(complete?0:''));
+      $('decision').disabled=complete;
+      $('tradeoff').textContent=info.options[$('decision').value]?.[1]||'';
+    }
     $('schema').parentElement.open=true;
     $('investigate').hidden=!task;
     $('briefing').hidden=!!task;
     $('output').replaceChildren();
     $('tip').hidden=true;
-    $('manager').textContent=complete?(task?'Shared with the team. '+task[4]:review(state)+'\n\nExample briefing — '+role.example):'';
+    $('manager').textContent=complete?(task?'Shared with the team.':review(state)):'';
     $('next-mail').hidden=!complete||!task;
     $('portfolio').hidden=state.completed!==3;
     $('standing').textContent=state.completed===3?'Brief sent · Week closed':(3-state.completed)+' open requests';
@@ -242,6 +326,32 @@
       showStep(Math.min(2,saved(role.id).completed));
     }
   };
+  const spec=el('p','');
+  spec.id='task-spec';
+  $('analysis').prepend(spec);
+  $('inspect').onclick=()=>{
+    $('analysis').hidden=!$('analysis').hidden;
+    $('inspect').textContent=$('analysis').hidden?'Investigate with SQL':'Close SQL editor';
+  };
+  $('forward').onclick=()=>{
+    cancel();
+    update(s=>{s.methods ||= [];s.methods[step]='Team report';s.completed=step+1});
+    store.change(store.activity);
+    showStep(step);
+    $('next-mail').focus();
+  };
+  $('download-data').onclick=()=>{
+    const a=el('a','');
+    a.href=URL.createObjectURL(new Blob([[role.columns,...role.rows].map(row=>row.join(',')).join('\n')],{type:'text/csv'}));
+    a.download=role.table+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  $('consult').onclick=()=>{update(s=>{s.consulted=true});$('context').hidden=false};
+  $('decision').onchange=()=>{
+    const choice=$('decision').value;
+    $('tradeoff').textContent=cases[role.id].options[choice]?.[1]||'';
+    $('manager').textContent='';
+    update(s=>{s.choice=choice});
+  };
   $('clue').onclick=()=>{$('tip').hidden=!$('tip').hidden};
   $('next-mail').onclick=()=>{showStep(step+1);$('work').scrollIntoView({block:'start'})};
   $('query').oninput=()=>{cancel();update(s=>{s.queries[step]=$('query').value});$('manager').textContent=''};
@@ -268,7 +378,7 @@
         $('manager').scrollIntoView({block:'nearest'});
         return;
       }
-      update(s=>{s.queries[step]=query;s.completed=Math.max(s.completed,step+1)});
+      update(s=>{s.methods ||= [];s.methods[step]='SQL';s.queries[step]=query;s.completed=Math.max(s.completed,step+1)});
       store.change(store.activity);
       showStep(step);
       table('output',data.columns,data.values);
@@ -280,12 +390,12 @@
   $('deliver').onclick=()=>run(true);
   $('send-memo').onclick=()=>{
     const memo=$('memo').value.trim();
-    const numbers=(memo.match(/\d[\d,]*/g)||[]).map(n=>Number(n.replaceAll(',','')));
-    if(!role.evidence.every(v=>numbers.includes(v))||memo.length<60){
-      $('manager').textContent='Include both comparison figures as numbers and a recommendation in at least 60 characters.';
+    if(!$('decision').value){
+      $('manager').textContent='Choose what you recommend above. The figures are already attached.';
+      $('decision').focus();
       return;
     }
-    update(s=>{s.memo=memo;s.completed=3});
+    update(s=>{s.memo=memo;s.choice=Number($('decision').value);s.completed=3});
     store.change(store.activity);
     showStep(2);
     $('reply').scrollIntoView({block:'center'});
@@ -295,8 +405,8 @@
     const state=saved(role.id);
     const report=['ProDelta Academy · Fictional workplace simulation',role.company+' · '+role.role,
       review(state),'Practice dataset',role.columns.join(', '),...role.rows.map(row=>row.join(', ')),
-      ...role.tasks.map((t,i)=>[t[0],t[1],state.queries[i],t[4]].join('\n')),
-      'My recommendation',state.memo,'Simulated management decision',stories[role.id].decision,'Example for comparison',role.example].join('\n\n');
+      ...role.tasks.map((t,i)=>[t[0],t[1],state.methods?.[i]==='Team report'?cases[role.id].files[i]:state.queries[i],t[4]].join('\n')),
+      'Brief',cases[role.id].summary,'My recommendation',cases[role.id].options[state.choice||0][0],state.memo,state.assumption==null?'':'Scenario estimate · '+models[role.id][4](state.assumption),'Simulated management decision',outcome(state),'Example for comparison',role.example].join('\n\n');
     const a=el('a','');
     a.href=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));
     a.download=role.id+'-practice-report.txt';

@@ -70,7 +70,7 @@ function customView(open){
   panel('custom-toggle','custom',open);
   $('academy-home').hidden=open;
   document.querySelector('.start-here').hidden=open;
-  $('custom-toggle').textContent=open?'← Back to catalogue':'Build my own test';
+  $('custom-toggle').textContent=open?'← Back to catalogue':'Custom assessment';
 }
 $('custom-toggle').onclick=()=>customView($('custom').hidden);
 $('filter-toggle').onclick=()=>panel('filter-toggle','extra-filters',$('extra-filters').hidden);
@@ -222,7 +222,7 @@ for (const [prefix, title, description] of articleSets) {
 }
 function renderLibrary(){const list=$('topic-library');list.replaceChildren();list.scrollTop=0;const pool=eligible(),level=$('difficulty-select').value,selected=$('topic-select').value;$('coverage-selection').textContent=(selected==='all'?'All topics':labels[selected])+' · '+(level==='all'?'All levels':level.charAt(0).toUpperCase()+level.slice(1));for(const t of topics){const qs=pool.filter(q=>q.topic===t.id);for(const l of ['beginner','intermediate','advanced']){const group=qs.filter(q=>q.difficulty===l);if(!group.length)continue;const ids=new Set(group.map(q=>q.id)),card=node('section',undefined,'coverage-topic coverage-level');card.dataset.level=l;const head=node('div',undefined,'coverage-card-heading');head.append(node('h3',t.label),node('span',l.charAt(0).toUpperCase()+l.slice(1),'coverage-level-label'));card.append(head);const ul=node('ul',undefined,'coverage-skills');const matches=(coverage[t.id]?.[l]||[]).filter(([,keys])=>keys.some(id=>ids.has(id)));for(const [title,keys,description] of matches){const li=node('li');li.append(node('strong',title),node('p',description));ul.append(li)}const covered=new Set(matches.flatMap(([,keys])=>keys));if(group.some(q=>!covered.has(q.id)))ul.append(node('li','Additional practice in this topic'));card.append(ul);list.append(card)}}if(!pool.length)list.append(node('p','No assessment content matches this selection.','ws-muted'))}
 function home(){filter();screen('exam-start');const s=read(key,null);$('resume-session').hidden=!valid(s);$('resume-session').textContent=s?.finished?'View last results':'Resume saved session';catalog()}
-function showCards(){$('more-study').open=false;screen('flashcards');const root=$('flashcards');root.replaceChildren(node('h1','Saved flashcards'),btn('← Assessments',home));const ids=cards();if(!ids.length)root.append(node('p','No flashcards yet. Save a concept after checking an attempted question.'));ids.forEach(id=>{const q=bank.find(x=>x.id===id),d=node('details',undefined,'flashcard');d.append(node('summary',q.prompt),node('p',q.explanation),btn('Remove',()=>{write(cardKey,cards().filter(x=>x!==id));showCards()}));root.append(d)})}
+function showCards(){screen('flashcards');const root=$('flashcards');root.replaceChildren(node('h1','Saved flashcards'),btn('← Assessments',home));const ids=cards();if(!ids.length)root.append(node('p','No flashcards yet. Save a concept after checking an attempted question.'));ids.forEach(id=>{const q=bank.find(x=>x.id===id),d=node('details',undefined,'flashcard');d.append(node('summary',q.prompt),node('p',q.explanation),btn('Remove',()=>{write(cardKey,cards().filter(x=>x!==id));showCards()}));root.append(d)})}
 function tick(){if(!state||state.finished||$('exam-session').hidden)return;const t=$('timer');if(state.mode==='practice'){t.textContent='No time limit';t.setAttribute('aria-label','Practice mode: no time limit');return}const left=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));t.textContent='Time left: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');t.setAttribute('aria-label','Time remaining');if(left===0)finish()}
 $('start-session').onclick=()=>{const old=read(key,null);if(valid(old)&&!old.finished&&!window.confirm('Start a new session and replace saved progress?'))return;start($('topic-select').value,document.querySelector('[name=mode]:checked').value,shuffle(eligible()).slice(0,SESSION_SIZE).map(q=>q.id))};
 $('resume-session').onclick=()=>{const s=read(key,null);if(!valid(s))return;state=s;if(s.finished)results();else{screen('exam-session');render();tick()}};
@@ -282,9 +282,23 @@ if(chosen){
   }
 }
 }
+const returnTarget=new URLSearchParams(location.search).get('from');
+const destinations={plan:'Study plan',round:'Competition',workspace:'My workspace',study:'Learning path',interviews:'Interviews'};
+if(Object.hasOwn(destinations,returnTarget)){
+  const exit=document.querySelector('.workspace-exit');
+  exit.textContent='← '+destinations[returnTarget];
+  exit.href='academy.html#'+returnTarget;
+  if(document.referrer&&new URL(document.referrer).pathname.endsWith('/academy.html')&&history.length>1){
+    exit.onclick=event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      history.back();
+    };
+  }
+}
 if(params.get('from')==='lessons'){
   const exit=document.querySelector('.workspace-exit');
-  exit.textContent='← SQL lessons';
+  exit.textContent='← SQL Library';
   exit.href='academy.html?lesson=joins#library';
 }
 launchCourse(params);

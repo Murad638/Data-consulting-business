@@ -36,36 +36,7 @@
     if(data.week.length===5)badges.push('Analyst week');
     if([...days].some(d=>[1,2,3,4,5,6].every(n=>days.has(d-n))))badges.push('Seven days');
     $('badges').textContent=badges.join(' · ')||'Earn your first XP';
-    const board=$('standings');
-    board.replaceChildren();
-    const peers=data.peers||[];
-    [{name:'You',xp,self:true},...peers].sort((a,b)=>b.xp-a.xp).forEach(entry=>{
-      const li=node('li',entry.name+' · '+entry.xp+' XP ');
-      if(!entry.self){
-        const remove=node('button','Remove');
-        remove.className='sub';
-        remove.onclick=()=>{
-          progress.change(d=>{d.peers=d.peers.filter(p=>p.name!==entry.name)});
-          achievements(progress.read());
-        };
-        li.append(remove);
-      }
-      board.append(li);
-    });
   }
-  $('peer-form').onsubmit=e=>{
-    e.preventDefault();
-    const form=e.target;
-    const name=form.elements[0].value.trim();
-    const xp=Number(form.elements[1].value);
-    if(!name||name.toLowerCase()==='you')return;
-    progress.change(d=>{
-      d.peers=(d.peers||[]).filter(p=>p.name!==name);
-      d.peers.push({name,xp});
-    });
-    form.reset();
-    achievements(progress.read());
-  };
   window.renderPracticeWorkspace = () => {
     const data = progress.read();
     achievements(data);

@@ -107,9 +107,25 @@
 #exam-start #courses{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 #exam-start #custom .exam-start-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
 #exam-start .catalog-actions{align-items:center;margin-top:12px}
-#more-study summary{cursor:pointer;font-weight:650;padding:8px}
-#more-study[open]{flex-basis:100%}
-#more-study :is(a,button){display:inline-block;color:var(--ink);font:inherit;text-decoration:underline;padding:8px;background:none;border:0;cursor:pointer}
 .question-panel #feedback{margin:18px 0;padding:16px;line-height:1.6;height:auto;max-height:none;overflow:visible}
 .question-panel #feedback p{font-size:17px;max-width:76ch}
 #exam-start .assessment-layout{margin-top:12px}
+#academy-home #guides{margin:18px 0;min-width:0}
+#academy-home #guides .split>*{min-width:0}
+#academy-home #example-query{display:block;width:100%;margin:8px 0;padding:16px;border-radius:10px;background:#103d36;color:#fff;font:15px/1.6 monospace;resize:vertical}
+#academy-home #example-output{margin:20px 0}
+#academy-home #guides table{width:100%;border-collapse:collapse}
+#academy-home #guides :is(th,td){padding:8px;border-bottom:1px solid var(--line);text-align:left}
+#academy-home #work :is(#attachment,#tradeoff,#task-spec,#context){margin:12px 0;line-height:1.55}
+#academy-home #attachment{padding:16px;border-left:3px solid var(--g);background:var(--pale)}
+#academy-home #decision{max-width:100%;margin-top:8px}
+#academy-home #work #report{margin:12px 0}
+#academy-home #handover{font-size:14px;margin:12px 0}
+#academy-home #round-results ol{list-style:decimal inside;padding:0}
+#academy-home #round-results li{padding:10px 0;border-bottom:1px solid var(--line)}
+
+#academy-home #scenario{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px}
+#academy-home #scenario summary{cursor:pointer;font-weight:650}
+#academy-home #scenario :is(input,label,output){display:block;width:100%;margin:12px 0;accent-color:var(--g)}
+#academy-home #scenario p{font-size:14px}
+#academy-home #example-list{gap:16px;margin:18px 0;flex-wrap:wrap}
