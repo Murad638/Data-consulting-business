@@ -7,11 +7,11 @@
       intro:'Reconcile a sales report after Finance spots a cancelled order.',
       table:'orders',columns:['id','month','channel','amount','status'],
       rows:[[1,'May','Web',600,'paid'],[2,'May','Store',400,'paid'],[3,'June','Web',350,'paid'],[4,'June','Store',500,'paid'],[5,'June','Web',300,'cancelled']],
-      alternate:[[6,'June','Web',100,'paid'],[7,'May','Web',80,'paid']],
+      alternate:[[6,'June','Web',100,'paid'],[7,'May','Web',80,'paid'],[8,'May','Web',90,'cancelled']],
       tasks:[
         ['Check the sales headline','The dashboard says sales grew. Send me total order value by month including all statuses. Return month and total, sorted by month alphabetically.',
          'SELECT month,SUM(amount) FROM orders GROUP BY month ORDER BY month','Group by month before summing the amount.','June shows €1,150 against €1,000 in May. That headline includes cancellations.'],
-        ['A cancellation just came in','Order 5 never shipped. Finance recognises paid revenue only. Return month and paid revenue in the same alphabetical order.',
+        ['A cancellation just came in','Send Mark two columns and one row per month. First show the month, then the total amount customers paid. Include only rows with status = \'paid\'. Sort alphabetically, June before May.',
          "SELECT month,SUM(amount) FROM orders WHERE status='paid' GROUP BY month ORDER BY month","Filter to status = 'paid' before grouping.",'June paid revenue was €850. The apparent €150 increase becomes a €150 decrease.']
       ],
       evidence:[1150,850],brief:'Compare reported and paid June revenue. What should we change before reporting growth?',
@@ -148,7 +148,7 @@
     return item;
   };
   const store=window.academyProgress;
-  const workerUrl=new URL('office-worker.js',document.currentScript.src);
+  const workerUrl=new URL('office-worker.js?v=2',document.currentScript.src);
   let role,step,worker,timer;
   const saved=id=>store.read().offices?.[id] || {completed:0,queries:[],memo:''};
   function update(fn){
@@ -185,7 +185,8 @@
     const task=role.tasks[step];
     conversation(state,complete);
     $('subject').textContent=task?task[0]:'Brief your manager';
-    $('message').textContent=task?task[1]:role.brief;
+    $('message').textContent=task?task[1]+' '+(complete?'':'Edit the SQL below, run it to preview the rows, then share the results for review.'):role.brief+' Include both figures, a limitation and your recommendation in at least 60 characters.';
+    $('schema').parentElement.open=true;
     $('investigate').hidden=!task;
     $('briefing').hidden=!!task;
     $('output').replaceChildren();
@@ -260,7 +261,13 @@
       if(data.error)return fail(data.error);
       table('output',data.columns,data.values);
       if(!submit){$('manager').textContent='Query ran. Showing up to 30 rows.';return}
-      if(!data.match)return fail('Check the requested columns, values and sort order. Your query must also work on a second dataset.');
+      if(!data.match){
+        const paid=role.id==='retail'&&step===1;
+        const advice=paid?"Use SUM(amount) with GROUP BY month to combine payments. Filter by status = 'paid' so future cancellations are excluded too.":role.tasks[step][3];
+        fail(data.reason+' '+advice);
+        $('manager').scrollIntoView({block:'nearest'});
+        return;
+      }
       update(s=>{s.queries[step]=query;s.completed=Math.max(s.completed,step+1)});
       store.change(store.activity);
       showStep(step);

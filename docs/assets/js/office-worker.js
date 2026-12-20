@@ -18,11 +18,22 @@ self.onmessage=async({data:{table,columns,rows,alternate,query,reference}})=>{
         const expected=db.exec(reference)[0];
         const match=actual.values.length===expected.values.length && actual.values.every((row,i)=>
           row.length===expected.values[i].length&&row.every((v,j)=>v===expected.values[i][j]));
-        return {match,columns:actual.columns,values:actual.values.slice(0,30)};
+        let reason='';
+        if(actual.columns.length!==expected.columns.length)reason='You sent '+actual.columns.length+' columns. The team needs '+expected.columns.length+'.';
+        else if(actual.values.length!==expected.values.length)reason='You sent '+actual.values.length+' rows. The team needs '+expected.values.length+'.';
+        else if(!match){
+          const index=actual.values.findIndex((row,i)=>row.some((v,j)=>v!==expected.values[i][j]));
+          const column=actual.values[index].findIndex((v,j)=>v!==expected.values[index][j]);
+          reason='Check row '+(index+1)+', column '+(column+1)+'. The value or sort order differs.';
+        }
+        return {match,reason,columns:actual.columns,values:actual.values.slice(0,30)};
       }finally{db.close()}
     }
     const result=evaluate(rows);
-    if(result.match)result.match=evaluate(alternate).match;
+    if(result.match){
+      result.match=evaluate(alternate).match;
+      if(!result.match)result.reason='The sample matches, but the result changes incorrectly when new records arrive.';
+    }
     postMessage(result);
   }catch(error){postMessage({error:error.message})}
 };

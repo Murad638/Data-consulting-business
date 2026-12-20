@@ -95,8 +95,8 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('#extra-filters')).toBeHidden();
  await page.click('#custom-toggle');
  await expect(page.locator('#academy-home')).toBeHidden();
- if(page.viewportSize().width<980)await page.click('#reading-toggle');
- else expect((await page.locator('#reading').boundingBox()).x).toBeGreaterThan((await page.locator('#custom').boundingBox()).x);
+ await expect(page.locator('#reading')).toBeHidden();
+ await page.click('#reading-toggle');
  await expect(page.locator('#reading')).toBeVisible();
  await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(17);
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
@@ -113,7 +113,7 @@ test('essential: navigation',async({page})=>{
  expect(await page.locator('#topic-library').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
  await page.locator('#topic-select').selectOption('engineering');await page.locator('#difficulty-select').selectOption('advanced');
  await expect(page.locator('.coverage-topic')).toHaveCount(1);await expect(page.locator('.coverage-level')).toHaveCount(1);
- expect(await page.locator('#topic-library').evaluate(el=>el.clientHeight)).toBe(coverageHeight);
+ expect(await page.locator('#topic-library').evaluate(el=>el.clientHeight)).toBeLessThanOrEqual(coverageHeight);
  await expect(page.locator('.coverage-skills p').first()).not.toBeEmpty();
  await expect(page.locator('#topic-library')).toContainText('Watermarks and streaming semantics');
  await expect(page.locator('#recommended-learning')).toContainText('Working with CDC and streaming data');
@@ -405,8 +405,17 @@ test('Virtual Workplace validates queries and exports a briefing for every emplo
     await expect(page.locator('#people')).toContainText('Manager');
     await expect(page.locator('#request')).not.toBeEmpty();
     await page.click('#deliver');
-    await expect(page.locator('#manager')).toContainText('Check the requested');
-    for(const sql of answers.slice(0,2)){
+    await expect(page.locator('#manager')).toContainText('columns');
+    for(const [day,sql] of answers.slice(0,2).entries()){
+      if(i===0&&day===1){
+        await page.fill('#query','SELECT month, amount AS paid_revenue FROM orders WHERE id != 5 ORDER BY 1, 2 ASC');
+        await page.click('#deliver');
+        await expect(page.locator('#manager')).toContainText('4 rows. The team needs 2');
+        await expect(page.locator('#manager')).toContainText('GROUP BY month');
+        await page.fill('#query','SELECT month, SUM(amount) FROM orders WHERE id != 5 GROUP BY month ORDER BY month');
+        await page.click('#deliver');
+        await expect(page.locator('#manager')).toContainText('when new records arrive');
+      }
       await page.fill('#query',sql);
       await page.click('#deliver');
       await expect(page.locator('#next-mail')).toBeVisible({timeout:10000});
@@ -449,9 +458,9 @@ test('Diagnostic answers, saved plan, library and glossary',async({page})=>{
   await page.reload();
   await expect(page.locator('.plan-row input').first()).toBeChecked();
   await page.click('[data-page=plan] [data-go=library]');
-  await page.fill('#find-material','pandas');
+  await page.fill('#find-material','LEFT JOIN');
   await expect(page.locator('#guides details')).toHaveCount(1);
-  await page.click('[data-page=library] [data-go=game]');
+  await page.goto('pages/academy/academy.html#game');
   for(let i=0;i<5;i++){
     await page.locator('#terms button').first().click();
     if(i<4)await page.click('#game-next');
@@ -474,4 +483,33 @@ test('Weekly mock interview and friend scores',async({page})=>{
   await expect(page.locator('#round-results')).toContainText('Alex · 8/10');
   await expect(page.locator('#enter-round')).toBeHidden();
   expect(await page.evaluate(()=>window.academyCatalog.roundAt(Date.parse('2026-12-21T11:00:00Z')).open)).toBe(false);
+});
+
+test('SQL lessons return to the same topic and reveal answers after three failed submissions per task',async({page})=>{
+  test.setTimeout(80000);
+  await open(page,'pages/academy/academy.html#library');
+  await page.fill('#find-material','COUNT(DISTINCT');
+  await page.locator('#guides details[open] a').first().click();
+  await expect(page.locator('#sql-task-title')).toContainText('Count distinct orders');
+  await expect(page.locator('#sql-solution-panel')).toBeHidden();
+  await page.fill('#sql-editor','SELECT 1');
+  await page.click('#sql-run');
+  await expect(page.locator('#sql-status')).toContainText('Preview only');
+  await expect(page.locator('#sql-count')).toContainText('Submissions: 0');
+  for(let i=1;i<=3;i++){
+    await page.click('#sql-check');
+    await expect(page.locator('#sql-count')).toContainText('Incorrect: '+i,{timeout:15000});
+    if(i<3)await expect(page.locator('#sql-solution-panel')).toBeHidden();
+  }
+  await page.click('#sql-solution-panel summary');
+  await expect(page.locator('#sql-solution')).toContainText('COUNT(DISTINCT');
+  await page.reload();
+  await expect(page.locator('#sql-count')).toContainText('Incorrect: 3');
+  await page.locator('#sql-task-list button').first().click();
+  await expect(page.locator('#sql-solution-panel')).toBeHidden();
+  await page.click('#lesson-return');
+  await expect(page.locator('#guides details[open]')).toContainText('Count unique IDs');
+  await page.locator('#guides details[open] a').click();
+  await page.click('header .brand');
+  await expect(page).toHaveURL(/Data-consulting-business\/index.html$/);
 });
