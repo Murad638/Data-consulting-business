@@ -438,7 +438,7 @@ test('Virtual Workplace validates queries and exports a briefing for every emplo
   await expect(page.locator('#roles')).toContainText('Review work');
 });
 
-test('Diagnostic answers, saved plan, library and glossary',async({page})=>{
+test('Diagnostic answers, saved plan, SQL Lab redirect and glossary',async({page})=>{
   await open(page,'pages/academy/assessment.html');
   await page.click('#filter-toggle');
   await page.click('[data-kind=diagnostic]');
@@ -464,12 +464,10 @@ test('Diagnostic answers, saved plan, library and glossary',async({page})=>{
   await expect(page.locator('.workspace-exit')).toContainText('Study plan');
   await page.click('.workspace-exit');
   await expect(page.locator('.plan-row')).toHaveCount(7);
-  await page.click('[data-page=plan] [data-go=library]');
-  await page.getByRole('button',{name:'LEFT JOIN',exact:true}).click();
-  await expect(page.locator('#example-output')).toContainText('Mia');
-  await page.fill('#example-query','SELECT COUNT(*) AS n FROM customers CROSS JOIN payments');
-  await page.click('#example-run');
-  await expect(page.locator('#example-output td')).toHaveText('12');
+  await expect(page.locator('[data-go=library]')).toHaveCount(0);
+  await open(page,'pages/academy/academy.html#library');
+  await expect(page).toHaveURL(/sql-lab\.html$/);
+  await expect(page.locator('#sql-editor')).toBeVisible();
   await page.goto('pages/academy/academy.html#game');
   for(let i=0;i<5;i++){
     await page.locator('#terms button').first().click();
@@ -496,7 +494,7 @@ test('Weekly mock interview and public opt-in board',async({page})=>{
   expect(await page.evaluate(()=>window.academyCatalog.roundAt(Date.parse('2026-12-21T11:00:00Z')).open)).toBe(false);
 });
 
-test('SQL lessons return to the same topic and reveal answers after three failed submissions per task',async({page})=>{
+test('SQL lessons return to Academy and reveal answers after three failed submissions per task',async({page})=>{
   test.setTimeout(80000);
   await open(page,'pages/academy/sql-lab.html?task=sql-008&from=lessons');
   await expect(page.locator('#sql-task-title')).toContainText('Count distinct orders');
@@ -517,7 +515,7 @@ test('SQL lessons return to the same topic and reveal answers after three failed
   await page.locator('#sql-task-list button').first().click();
   await expect(page.locator('#sql-solution-panel')).toBeHidden();
   await page.click('#lesson-return');
-  await expect(page.locator('#example-title')).toContainText('How many customers paid');
+  await expect(page).toHaveURL(/academy\.html$/);
   await open(page,'pages/academy/sql-lab.html');
   await page.click('header .brand');
   await expect(page).toHaveURL(/Data-consulting-business\/index.html$/);
@@ -548,7 +546,12 @@ test('Role exit, team reporting and assessment shortcuts have predictable return
   await expect(page.locator('#reply')).toContainText('€150');
   await page.click('[data-page=desk] [data-go=home]');
   await page.click('.tile[data-go=tests]');
-  for(const key of ['library','round']){
+  await expect(page.locator('.catalog-actions a[href$="#library"]')).toHaveCount(0);
+  await page.click('.catalog-actions a[href="sql-lab.html"]');
+  await expect(page.locator('#sql-editor')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#courses')).toBeVisible();
+  for(const key of ['round']){
     await page.click('.catalog-actions a[href$="#'+key+'"]');
     await page.click('[data-page='+key+'] [data-back]');
     await expect(page.locator('#courses')).toBeVisible();
