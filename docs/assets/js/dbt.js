@@ -16,7 +16,7 @@ const shuffled=a=>{
  }
  return copy;
 };
-const mistakes=()=>all.filter(i=>data.answers[i]>0);
+const mistakes=()=>all.filter(i=>data.answers[i]!==undefined&&data.answers[i]!==0);
 const domain=t=>all.filter(i=>questions[i].topic===t);
 const checked=ids=>ids.filter(i=>data.answers[i]!==undefined).length;
 const correct=(ids,answers)=>ids.filter(i=>answers[i]===0).length;
