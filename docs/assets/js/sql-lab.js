@@ -57,7 +57,7 @@ $('today-task').href='sql-lab.html?task='+tasks[day%tasks.length].id;
 const requestedTask = new URLSearchParams(location.search).get('task');
 const initialTask = tasks.findIndex(t => t.id === requestedTask);
 $('lesson-return').hidden=new URLSearchParams(location.search).get('from')!=='lessons';
-if(!$('lesson-return').hidden)$('lesson-return').href='academy.html?lesson='+encodeURIComponent(requestedTask)+'#library';
+if(!$('lesson-return').hidden){$('lesson-return').href='academy.html';$('lesson-return').textContent='Return to Academy';}
 showTask(initialTask < 0 ? tasks.findIndex(t=>t.level==='beginner') : initialTask);
 if(tasks[task].id!=='sql-007')editor.value='';
 })();
