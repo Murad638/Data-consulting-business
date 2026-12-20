@@ -5,6 +5,52 @@ const SESSION_SIZE=20;
 const courses=window.academyCatalog.courses;
 for(const course of courses) labels[course.id]=course.title;
 bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra);
+  const fields = ['search-tests','test-topic','test-level','test-time','test-access','test-mode'];
+  function filter(){
+    const [search,subject,level,duration,access,mode] = fields.map(id=>$(id).value);
+    const results=window.academyProgress.read().results || {};
+    let active;
+    try {
+      const session=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));
+      if(session && !session.finished) active=session;
+    } catch { /* The catalogue also works without storage. */ }
+    const grid=$('courses');
+    grid.replaceChildren();
+    $('mode-note').textContent=mode==='exam'?'The timer starts when you open a card. Feedback follows submission.':'No timer. Check each answer with hints and explanations.';
+    for(const c of courses){
+      const tier=c.pro?'pro':'free';
+      const time=c.minutes<=20?'20':c.minutes<=40?'40':'60';
+      if(subject && c.topic!==subject || level && c.difficulty!==level || duration && time!==duration || access && tier!==access) continue;
+      if(![c.title,c.description,labels[c.topic]].join(' ').toLowerCase().includes(search.trim().toLowerCase()))continue;
+      const link=node('a','');
+      link.href='assessment.html?course='+c.id+'&mode='+mode;
+      link.className='box course';
+      const info=node('div','');
+      info.className='course-info';
+      info.append(node('small',labels[c.topic]),node('span',c.pro?'Premium · Free now':'Free'));
+      if(c.pro)info.lastChild.className='premium';
+      const result=results[c.id];
+      const pending=active?.course===c.id;
+      const label=(pending?'In progress':result?'Completed':'Not completed')+(result?' · Last score '+result.right+'/'+result.total:'');
+      link.append(info,node('h3',c.title),node('p',c.description),
+        node('b',c.difficulty+' · '+c.questions.length+' questions · '+c.minutes+' min'),
+        node('span',label),node('strong',pending && active.mode===mode?'Resume →':(mode==='exam'?'Timed exam':'Practice')+' →'));
+      grid.append(link);
+    }
+    $('matches').textContent=grid.children.length ? grid.children.length+' assessments' : 'No matches. Reset the filters to see all assessments.';
+  }
+
+  fields.forEach(id=>$(id).oninput=filter);
+  $('clear-tests').onclick=()=>{fields.slice(0,-1).forEach(id=>$(id).value='');filter()};
+  filter();
+
+
+function panel(button,target,open){
+  $(target).hidden=!open;
+  $(button).setAttribute('aria-expanded',String(open));
+}
+$('custom-toggle').onclick=()=>panel('custom-toggle','custom',$('custom').hidden);
+$('reading-toggle').onclick=()=>panel('reading-toggle','reading',$('reading').hidden);
 let state=null,zoom=0,storageOK=true;topics.forEach(t=>{labels[t.id]=t.label;const o=document.createElement('option');o.value=t.id;o.textContent=t.label;$('topic-select').append(o)});const eligible=()=>bank.filter(q=>($('topic-select').value==='all'||q.topic===$('topic-select').value)&&($('difficulty-select').value==='all'||q.difficulty===$('difficulty-select').value));function catalog(){const n=eligible().length;$('catalog-count').textContent=n===0?'No questions available for this selection.':n<SESSION_SIZE?'This selection has fewer than 20 questions; all will be included.':'20 randomly selected questions per session';$('start-session').disabled=n===0;renderLibrary();renderResources()}['topic-select','difficulty-select'].forEach(id=>$(id).onchange=catalog);
 function read(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{storageOK=false}}
@@ -50,7 +96,7 @@ function results(){
  const actions=node('div',undefined,'ws-actions');const workspace=node('a','My workspace','ws-btn');workspace.href='academy.html#workspace';actions.append(workspace);
  if(course){
    const more=node('a','Browse assessments','button');
-   more.href='academy.html#tests';
+   more.href='assessment.html';
    actions.append(more);
  }else actions.append(btn('New assessment',home,'button'));const misses=qs.filter(q=>attempted(q)&&!correct(q)).map(q=>q.id);if(misses.length)actions.append(btn('Retry incorrect',()=>start(state.category,'practice',misses)));actions.append(btn('Flashcards',showCards));
  const overview=node('div',undefined,'results-overview'),scoreCard=node('section',undefined,'results-score'),ring=node('div',undefined,'score-ring');ring.setAttribute('role','img');ring.setAttribute('aria-label',pct+' percent correct');ring.style.setProperty('--score',String(pct)+'%');const inner=node('div');inner.append(node('strong',pct+'%'),node('span','Overall score'));ring.append(inner);scoreCard.append(ring,node('p',score+' of '+qs.length+' questions correct'));
@@ -88,14 +134,38 @@ for (const [prefix, title, description] of articleSets) {
   $('exam-start').querySelector('h1').after(launch);
 }
 function renderLibrary(){const list=$('topic-library');list.replaceChildren();list.scrollTop=0;const pool=eligible(),level=$('difficulty-select').value,selected=$('topic-select').value;$('coverage-selection').textContent=(selected==='all'?'All topics':labels[selected])+' · '+(level==='all'?'All levels':level.charAt(0).toUpperCase()+level.slice(1));for(const t of topics){const qs=pool.filter(q=>q.topic===t.id);for(const l of ['beginner','intermediate','advanced']){const group=qs.filter(q=>q.difficulty===l);if(!group.length)continue;const ids=new Set(group.map(q=>q.id)),card=node('section',undefined,'coverage-topic coverage-level');card.dataset.level=l;const head=node('div',undefined,'coverage-card-heading');head.append(node('h3',t.label),node('span',l.charAt(0).toUpperCase()+l.slice(1),'coverage-level-label'));card.append(head);const ul=node('ul',undefined,'coverage-skills');const matches=(coverage[t.id]?.[l]||[]).filter(([,keys])=>keys.some(id=>ids.has(id)));for(const [title,keys,description] of matches){const li=node('li');li.append(node('strong',title),node('p',description));ul.append(li)}const covered=new Set(matches.flatMap(([,keys])=>keys));if(group.some(q=>!covered.has(q.id)))ul.append(node('li','Additional practice in this topic'));card.append(ul);list.append(card)}}if(!pool.length)list.append(node('p','No assessment content matches this selection.','ws-muted'))}
-function home(){screen('exam-start');const s=read(key,null);$('resume-session').hidden=!valid(s);$('resume-session').textContent=s?.finished?'View last results':'Resume saved session';catalog()}
+function home(){filter();screen('exam-start');const s=read(key,null);$('resume-session').hidden=!valid(s);$('resume-session').textContent=s?.finished?'View last results':'Resume saved session';catalog()}
 function showCards(){screen('flashcards');const root=$('flashcards');root.replaceChildren(node('h1','Saved flashcards'),btn('← Assessments',home));const ids=cards();if(!ids.length)root.append(node('p','No flashcards yet. Save a concept after checking an attempted question.'));ids.forEach(id=>{const q=bank.find(x=>x.id===id),d=node('details',undefined,'flashcard');d.append(node('summary',q.prompt),node('p',q.explanation),btn('Remove',()=>{write(cardKey,cards().filter(x=>x!==id));showCards()}));root.append(d)})}
 function tick(){if(!state||state.finished||$('exam-session').hidden)return;const t=$('timer');if(state.mode==='practice'){t.textContent='No time limit';t.setAttribute('aria-label','Practice mode: no time limit');return}const left=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));t.textContent='Time left: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');t.setAttribute('aria-label','Time remaining');if(left===0)finish()}
 $('start-session').onclick=()=>{const old=read(key,null);if(valid(old)&&!old.finished&&!window.confirm('Start a new session and replace saved progress?'))return;start($('topic-select').value,document.querySelector('[name=mode]:checked').value,shuffle(eligible()).slice(0,SESSION_SIZE).map(q=>q.id))};
 $('resume-session').onclick=()=>{const s=read(key,null);if(!valid(s))return;state=s;if(s.finished)results();else{screen('exam-session');render();tick()}};
 $('back-to-setup').onclick=()=>{if(state&&!state.finished&&!$('exam-session').hidden){save();if(state.mode==='exam'&&!window.confirm('Return to setup? Your timed assessment will continue counting down.'))return}home()};$('open-flashcards').onclick=showCards;$('prev').onclick=()=>{if(state.index>0){state.index--;save();render()}};$('next').onclick=next;$('flag').onclick=()=>{const id=current().id;state.flags[id]=!state.flags[id];save();render()};$('clear-answer').onclick=()=>{delete state.answers[current().id];save();render()};$('check-answer').onclick=()=>{const q=current();if(state.mode==='practice'&&complete(q)){state.checked[q.id]=true;save();render()}};$('finish').onclick=askSubmit;$('cancel-submit').onclick=()=>$('submit-dialog').close();$('confirm-submit').onclick=finish;$('font-size').onclick=()=>{zoom=(zoom+1)%3;document.body.style.setProperty('--question-scale',String([1,1.15,1.3][zoom]));$('font-size').textContent='Text size: '+['Standard','Large','Extra large'][zoom]};setInterval(tick,1000);const params=new URLSearchParams(location.search);for(const [id,param] of [['topic-select','topic'],['difficulty-select','difficulty']]){const value=params.get(param);if([...$(id).options].some(o=>o.value===value))$(id).value=value}
+// The card filters and custom builder share the same subject, level and mode.
+const pairs=[['test-topic','topic-select'],['test-level','difficulty-select']];
+function syncBuilder(){
+  for(const [field,select] of pairs)$(select).value=$(field).value||'all';
+  document.querySelector('[name=mode][value='+$('test-mode').value+']').checked=true;
+  catalog();
+}
+for(const [field,select] of pairs){
+  $(field).addEventListener('change',syncBuilder);
+  $(select).addEventListener('change',()=>{$(field).value=$(select).value==='all'?'':$(select).value;filter()});
+  $(field).value=$(select).value==='all'?'':$(select).value;
+}
+$('test-mode').addEventListener('change',syncBuilder);
+$('clear-tests').addEventListener('click',syncBuilder);
+for(const radio of document.querySelectorAll('[name=mode]'))radio.onchange=()=>{$('test-mode').value=radio.value;filter()};
+if(params.get('mode')==='exam')$('test-mode').value='exam';
+if(params.has('topic')||params.has('difficulty')||params.has('retry')) panel('custom-toggle','custom',true);
 if(params.get('mode')==='exam')document.querySelector('[name=mode][value=exam]').checked=true;
 home();
+$('courses').addEventListener('click',event=>{
+  const card=event.target.closest('a');
+  if(!card||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  launchCourse(new URL(card.href).searchParams);
+});
+function launchCourse(params){
 const chosen=courses.find(c=>c.id===params.get('course'));
 if(chosen){
   const old=read(key,null);
@@ -107,6 +177,8 @@ if(chosen){
     start(chosen.id,mode,chosen.questions,chosen);
   }
 }
+}
+launchCourse(params);
 if(params.get('retry')==='mistakes'){
   const retry=btn('Practise missed questions',()=>{
     const old=read(key,null);
@@ -118,7 +190,7 @@ if(params.get('retry')==='mistakes'){
   const size=window.academyProgress.read().mistakes.filter(id=>bank.some(q=>q.id===id)).length;
   if(size){
     retry.textContent='Retry '+Math.min(size,SESSION_SIZE)+' missed question'+(size===1?'':'s');
-    $('start-session').before(retry);
+    $('custom-toggle').before(retry);
   }
 }
 })();

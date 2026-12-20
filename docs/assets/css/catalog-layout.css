@@ -1,0 +1,11 @@
+.exam-main #exam-start{max-width:1200px;margin:auto;padding:20px 0}
+.exam-main .catalog-head h1{font-size:clamp(30px,4vw,42px);margin:0 0 8px}
+.exam-main .catalog-head p{margin:0;color:var(--muted)}
+.exam-main .catalog-actions{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+.catalog-actions [aria-expanded=true]{background:var(--violet);color:var(--white)}
+#academy-home.catalog-view{padding:0}
+#academy-home .course h3{font-size:21px}
+#academy-home .course{border-radius:16px}
+#custom,#reading{margin:16px 0}
+#custom .ws-actions{margin-top:12px}
+#exam-start .setup-dashboard{margin-top:0}

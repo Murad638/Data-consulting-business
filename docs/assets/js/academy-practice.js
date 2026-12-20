@@ -18,47 +18,9 @@
   $('daily-title').textContent = daily.title + (progress.read().solved.includes(daily.id) ? ' · Solved ✓' : ' →');
 
   const {courses} = window.academyCatalog;
-  const fields = ['search-tests','test-topic','test-level','test-time','test-access','test-mode'];
-  function filter(){
-    const [search,subject,level,duration,access,mode] = fields.map(id=>$(id).value);
-    const results=progress.read().results || {};
-    let active;
-    try {
-      const session=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));
-      if(session && !session.finished) active=session;
-    } catch { /* The catalogue also works without storage. */ }
-    const grid=$('courses');
-    grid.replaceChildren();
-    $('mode-note').textContent=mode==='exam'?'The timer starts when you open a card. Feedback follows submission.':'No timer. Check each answer with hints and explanations.';
-    for(const c of courses){
-      const tier=c.pro?'pro':'free';
-      const time=c.minutes<=20?'20':c.minutes<=40?'40':'60';
-      if(subject && c.topic!==subject || level && c.difficulty!==level || duration && time!==duration || access && tier!==access) continue;
-      if(![c.title,c.description,topics[c.topic]].join(' ').toLowerCase().includes(search.trim().toLowerCase()))continue;
-      const link=node('a','');
-      link.href='assessment.html?course='+c.id+'&mode='+mode;
-      link.className='box course';
-      const info=node('div','');
-      info.className='course-info';
-      info.append(node('small',topics[c.topic]),node('span',c.pro?'Premium · Free now':'Free'));
-      if(c.pro)info.lastChild.className='premium';
-      const result=results[c.id];
-      const pending=active?.course===c.id;
-      const label=(pending?'In progress':result?'Completed':'Not completed')+(result?' · Last score '+result.right+'/'+result.total:'');
-      link.append(info,node('h3',c.title),node('p',c.description),
-        node('b',c.difficulty+' · '+c.questions.length+' questions · '+c.minutes+' min'),
-        node('span',label),node('strong',pending && active.mode===mode?'Resume →':(mode==='exam'?'Timed exam':'Practice')+' →'));
-      grid.append(link);
-    }
-    $('matches').textContent=grid.children.length ? grid.children.length+' assessments' : 'No matches. Reset the filters to see all assessments.';
-  }
-  window.refreshCourses=filter;
-  fields.forEach(id=>$(id).oninput=filter);
-  $('clear-tests').onclick=()=>{fields.slice(0,-1).forEach(id=>$(id).value='');filter()};
-  filter();
-
   function achievements(data){
-    const xp=2*(data.mastered||[]).length+data.solved.length*10+data.week.length*5;
+    const assignments=Object.values(data.offices||{}).reduce((sum,r)=>sum+r.completed,0);
+    const xp=assignments*5+2*(data.mastered||[]).length+data.solved.length*10+data.week.length*5;
     $('xp').textContent=xp+' XP';
     $('level').textContent=xp>=300?'Advanced':xp>=100?'Intermediate':'Beginner';
     const days=new Set(data.days||[]);
@@ -70,6 +32,7 @@
     const badges=[];
     if(xp)badges.push('First steps');
     if(data.expert)badges.push('SQL Expert');
+    if(Object.values(data.offices||{}).some(r=>r.completed===3))badges.push('First briefing');
     if(data.week.length===5)badges.push('Analyst week');
     if([...days].some(d=>[1,2,3,4,5,6].every(n=>days.has(d-n))))badges.push('Seven days');
     $('badges').textContent=badges.join(' · ')||'Earn your first XP';
@@ -108,7 +71,7 @@
     achievements(data);
     $('my-path').textContent = $('count').textContent;
     $('my-sql').textContent = data.solved.length + ' of ' + tasks.length + ' SQL challenges solved';
-    $('my-week').textContent = 'Virtual workplace · ' + data.week.length + ' of 5';
+    $('my-week').textContent = 'North Market warm-up · ' + data.week.length + ' of 5';
     const totals = {};
     let right = 0, total = 0;
     $('history').replaceChildren();
