@@ -101,7 +101,7 @@
     host.append(make('p',order.map(t=>subjects[t][0]+' '+data.scores[t]+'/5').join('   ·   ')),
       make('h2',data.scores[a]===5?'Stretch your skills':'Focus on '+subjects[a][0]));
     const work=[
-      ['Review SQL for '+subjects[a][0],'academy.html?lesson='+({analytics:'sql-009',engineering:'sql-008',sql:'sql-007'})[a]+'#library'],
+      ['Review SQL for '+subjects[a][0],'sql-lab.html'],
       ['Practise '+subjects[a][0],set(a)],
       ['Solve a related SQL task','sql-lab.html?task='+subjects[a][3]],
       ['Practise '+subjects[b][0],set(b)],
