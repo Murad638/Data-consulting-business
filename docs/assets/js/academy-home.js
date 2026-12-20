@@ -21,6 +21,13 @@
     if (key === 'office' || key === 'desk') window.showOffice(key);
     if (key === 'monthly') key = 'lab';
     if (key === 'lab') { location.replace('sql-lab.html'); return; }
+    if (['margin','delivery'].includes(key)) {
+      window.portfolio.open(key);
+      key='studio';
+    } else {
+      window.portfolio.close();
+      if(key==='studio')key='projects';
+    }
     const current = pages.find(page => page.dataset.page === key) || pages[0];
     for (const page of pages) page.hidden = page !== current;
     if (current.dataset.page === 'study') {
@@ -46,8 +53,8 @@
     window.scrollTo(0, 0);
   }
 
-  const fallback={desk:'office',scorecard:'workspace',game:'workspace',plan:'workspace',study:'paths',sample0:'tests',sample1:'tests',sample2:'tests'};
-  const names={home:'Academy home',tests:'Assessments',office:'All roles',workspace:'My workspace',paths:'Learning paths',interviews:'Interviews',plan:'Study plan'};
+  const fallback={studio:'projects',desk:'office',scorecard:'workspace',game:'workspace',plan:'workspace',study:'paths',sample0:'tests',sample1:'tests',sample2:'tests'};
+  const names={projects:'Business projects',studio:'Project',home:'Academy home',tests:'Assessments',office:'All roles',workspace:'My workspace',paths:'Learning paths',interviews:'Interviews',plan:'Study plan'};
   function go(key,replace=false,lesson='') {
     if (key==='tests'||key==='lab'){
       const source=pages.find(page=>!page.hidden)?.dataset.page;

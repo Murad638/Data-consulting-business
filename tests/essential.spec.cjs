@@ -557,3 +557,29 @@ test('Role exit, team reporting and assessment shortcuts have predictable return
   await page.locator('#flashcards button').first().click();
   await expect(page.locator('#courses')).toBeVisible();
 });
+
+test('essential: Northline project results and drafts survive navigation',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await open(page,'pages/academy/academy.html');
+  await expect(page.locator('.start-line a')).toHaveAttribute('href',/course=diagnostic/);
+  await page.click('#start-case');
+  await expect(page.locator('#case-order_lines')).toHaveText('179,890 rows',{timeout:30000});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
+  await page.click('#case-check');
+  await expect(page.locator('#case-message')).toContainText('Return exactly');
+  await page.fill('#case-query',await page.locator('#case-solution pre').textContent());
+  await page.click('#case-check');
+  await expect(page.locator('#case-message')).toContainText('Result matches');
+  await page.fill('#case-note','Exclude cancelled orders from gross sales.');
+  await page.reload();
+  await expect(page.locator('#case-note')).toHaveValue('Exclude cancelled orders from gross sales.');
+  await expect(page.locator('#case-steps button').first()).toContainText('✓');
+  await page.click('#studio [data-go=projects]');
+  await page.click('[data-page=projects] [data-go=delivery]');
+  await expect(page.locator('#case-note')).toHaveValue('');
+  await expect(page.locator('#case-title')).toContainText('couriers');
+  await expect(page.locator('#case-shipments')).toHaveText('56,320 rows',{timeout:30000});
+  const csv=page.waitForEvent('download');
+  await page.click('[aria-label="Download customers CSV"]');
+  expect((await csv).suggestedFilename()).toBe('customers.csv');
+});

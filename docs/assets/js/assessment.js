@@ -32,7 +32,7 @@ bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra);
       link.className='box course';
       const info=node('div','');
       info.className='course-info';
-      info.append(node('small',labels[c.topic]+' · '+({quiz:'Quiz',mock:'Mock',diagnostic:'Diagnostic'})[format]),node('span',c.pro?'Premium · Free now':'Free'));
+      info.append(node('small',labels[c.topic]+' · '+({quiz:'Quiz',mock:'Mock',diagnostic:'Diagnostic'})[format]),node('span',c.pro?'Extended':'Core'));
       if(c.pro)info.lastChild.className='premium';
       const result=results[c.id];
       const pending=active?.course===c.id;
