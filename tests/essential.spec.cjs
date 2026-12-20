@@ -93,7 +93,7 @@ test('essential: navigation',async({page})=>{
  await expect(page.getByRole('heading',{name:'ProDelta Academy'})).toBeVisible();
  await page.click('.tile[data-go=tests]');
  await page.click('#custom-toggle');await page.click('#reading-toggle');
- await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(15);
+ await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(17);
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
@@ -319,7 +319,7 @@ test('Academy notebook retains wrong answers until a successful retry',async({pa
 test('Academy catalogue launches real sets, records scores and counts unique achievements',async({page})=>{
   const url='pages/academy/assessment.html';
   await open(page,url);
-  await expect(page.locator('#courses a')).toHaveCount(15);
+  await expect(page.locator('#courses a')).toHaveCount(17);
   await page.selectOption('#test-access','pro');
   await page.selectOption('#test-time','60');
   await expect(page.locator('#courses a')).toHaveCount(1);
@@ -393,6 +393,8 @@ test('Virtual Workplace validates queries and exports a briefing for every emplo
   await page.click('.tile[data-go=office]');
   for(const [i,answers] of cases.entries()){
     await page.locator('#roles button').nth(i).click();
+    await expect(page.locator('#people')).toContainText('Manager');
+    await expect(page.locator('#request')).not.toBeEmpty();
     await page.click('#deliver');
     await expect(page.locator('#manager')).toContainText('Check the requested');
     for(const sql of answers.slice(0,2)){
@@ -405,10 +407,61 @@ test('Virtual Workplace validates queries and exports a briefing for every emplo
     await page.fill('#memo','The two figures are '+answers[2]+'. I recommend checking the source records before reporting the result.');
     await page.click('#send-memo');
     await expect(page.locator('#manager')).toContainText('Week in review');
+    await expect(page.locator('#reply')).toBeVisible();
+    await expect(page.locator('#metrics strong')).toHaveCount(3);
     const download=page.waitForEvent('download');
     await page.click('#portfolio');
     expect((await download).suggestedFilename()).toContain('practice-report.txt');
     await page.click('[data-page=desk] [data-go=office]');
   }
   await expect(page.locator('#roles')).toContainText('Review work');
+});
+
+test('Diagnostic answers, saved plan, library and glossary',async({page})=>{
+  await open(page,'pages/academy/assessment.html');
+  await page.click('[data-kind=diagnostic]');
+  await expect(page.locator('#courses a')).toHaveCount(1);
+  await page.click('#courses a');
+  await expect(page.locator('#navigator button')).toHaveCount(15);
+  const ids=await page.evaluate(()=>JSON.parse(localStorage.getItem('prodelta-assessment-v1')).ids);
+  for(const [id,value] of [['applied-0','having'],['applied-1','6'],['applied-match',null]]){
+    await page.locator('#navigator button').nth(ids.indexOf(id)).click();
+    if(value)await page.fill('#question .typed-answer',value);
+    else for(const [i,opt] of ['2','0','1'].entries())await page.locator('#question .match-row select').nth(i).selectOption(opt);
+    await page.click('#check-answer');
+    await expect(page.locator('#feedback')).toContainText('Correct');
+  }
+  await page.click('#finish');await page.click('#confirm-submit');
+  await page.click('#result a[href="academy.html#plan"]');
+  await expect(page.locator('.plan-row')).toHaveCount(7);
+  await expect(page.locator('#plan-details')).toContainText('Business analytics 0/5');
+  await page.locator('.plan-row input').first().check();
+  await page.reload();
+  await expect(page.locator('.plan-row input').first()).toBeChecked();
+  await page.click('[data-page=plan] [data-go=library]');
+  await page.fill('#find-material','pandas');
+  await expect(page.locator('#guides details')).toHaveCount(1);
+  await page.click('[data-page=library] [data-go=game]');
+  for(let i=0;i<5;i++){
+    await page.locator('#terms button').first().click();
+    if(i<4)await page.click('#game-next');
+  }
+  await expect(page.locator('#game-next')).toHaveText('Play again');
+});
+
+test('Weekly mock interview and friend scores',async({page})=>{
+  await page.addInitScript(()=>{Date.now=()=>Date.parse('2026-12-19T11:00:00Z')});
+  await open(page,'pages/academy/academy.html#round');
+  await page.click('#enter-round');
+  await expect(page.locator('#navigator button')).toHaveCount(10);
+  await expect(page.locator('#session-mode')).toContainText('Timed exam');
+  await page.click('#finish');await page.click('#confirm-submit');
+  await page.click('#result a[href="academy.html#round"]');
+  await expect(page.locator('#round-results')).toContainText('PD-2026-12-19-');
+  await page.locator('#round-import input').first().fill('Alex');
+  await page.locator('#round-import input').last().fill('PD-2026-12-19-8');
+  await page.click('#round-import button');
+  await expect(page.locator('#round-results')).toContainText('Alex · 8/10');
+  await expect(page.locator('#enter-round')).toBeHidden();
+  expect(await page.evaluate(()=>window.academyCatalog.roundAt(Date.parse('2026-12-21T11:00:00Z')).open)).toBe(false);
 });
