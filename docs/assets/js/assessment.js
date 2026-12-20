@@ -298,8 +298,8 @@ if(Object.hasOwn(destinations,returnTarget)){
 }
 if(params.get('from')==='lessons'){
   const exit=document.querySelector('.workspace-exit');
-  exit.textContent='← SQL Library';
-  exit.href='academy.html?lesson=joins#library';
+  exit.textContent='← SQL Lab';
+  exit.href='sql-lab.html';
 }
 launchCourse(params);
 if(params.get('retry')==='mistakes'){

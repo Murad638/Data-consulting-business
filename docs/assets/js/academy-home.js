@@ -17,7 +17,8 @@
     if (key === 'progress-tracker' || (topic && (!key || key === 'paths'))) key = 'study';
     if (key === 'tests') { location.replace('assessment.html'); return; }
     if(key.startsWith('desk/')){window.officeRole=key.slice(5);key='desk'}
-    if(['plan','library','round','game'].includes(key))window.showLearning(key);
+    if(key==='library'){location.replace('sql-lab.html');return;}
+    if(['plan','round','game'].includes(key))window.showLearning(key);
     if (key === 'office' || key === 'desk') window.showOffice(key);
     if (key === 'monthly') key = 'lab';
     if (key === 'lab') { location.replace('sql-lab.html'); return; }
@@ -116,5 +117,6 @@
     go('workspace');
   });
   window.addEventListener('popstate', show);
+  window.addEventListener('hashchange', () => { if(location.hash === '#library') show(); });
   show();
 })();
