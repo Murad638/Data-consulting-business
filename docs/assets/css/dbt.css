@@ -82,3 +82,16 @@ header .wrap{padding:10px 0;gap:2px}.brand{font-size:16px}nav{gap:12px}nav butto
 .actions,.row{gap:9px}.primary,.secondary,.outline{padding:12px 14px;font-size:14px}
 .section{padding:23px 0}.study{padding-top:16px}.study .panel{margin:12px 0}.choice{font-size:15px;padding:10px;gap:10px}.panel{padding:15px}.panel.list{padding:0}
 }
+
+/* Shared ProDelta theme preference; light remains the default. */
+:root{--surface:#fff;--green:#08775e;--gold:#a8e8d0}
+:root[data-theme="dark"]{color-scheme:dark;--ink:#e7f0ec;--muted:#a9bcb5;--paper:#101413;--surface:#1a2420;--line:#35453e;--green:#77d9b4;--navy:#172720}
+.panel,.secondary,.choice{background:var(--surface);color:var(--ink);border-color:var(--line)}
+header{background:var(--surface);color:var(--ink);border-color:var(--line)}
+header nav button,.brand i{color:var(--muted)}nav button[aria-current=true],nav b{color:var(--green)}
+.theme-switch{display:inline-grid;place-items:center;min-width:40px;min-height:40px;color:var(--ink)}.theme-switch[hidden]{display:none}
+.choice b{border-radius:50%;background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.choice[aria-pressed=true]{border-color:var(--green);background:var(--surface);box-shadow:0 0 0 1px var(--green)}
+.choice[aria-pressed=true] b{background:#08775e;color:white}
+.primary{background:#08775e;color:white}.line:hover{background:var(--paper)}
+:root[data-theme="dark"] .good{background:#173c2c;color:#b8f5d9}:root[data-theme="dark"] .bad{background:#422c25;color:#ffd2bc}
