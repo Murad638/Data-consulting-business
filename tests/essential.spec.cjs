@@ -583,3 +583,27 @@ test('essential: Northline project results and drafts survive navigation',async(
   await page.click('[aria-label="Download customers CSV"]');
   expect((await csv).suggestedFilename()).toBe('customers.csv');
 });
+
+test('essential: Northline scenario model, export and interview rehearsal',async({page})=>{
+  test.setTimeout(90000);
+  for(const [key,figure] of [['margin','98,655.62'],['delivery','11.41%']]){
+    await open(page,'pages/academy/academy.html#'+key);
+    await expect(page.locator('#case-check')).toBeEnabled({timeout:30000});
+    for(let i=0;i<3;i++){
+      await page.fill('#case-query',await page.locator('#case-solution pre').textContent());
+      await page.click('#case-check');
+      await expect(page.locator('#case-message')).toContainText('Result matches');
+      await page.fill('#case-note','Review the join grain and validate totals.');
+      await page.click('#case-next');
+    }
+    await expect(page.locator('#case-impact')).toContainText(figure);
+    await page.fill('#case-note','Pilot before rollout.');
+    await expect(page.locator('#case-export')).toHaveText('Export portfolio ↓');
+    const memo=page.waitForEvent('download');
+    await page.click('#case-export');
+    expect((await memo).suggestedFilename()).toBe('northline-'+key+'.md');
+    await page.click('#case-defend');
+    await page.click('#rehearsal > details > summary');
+    await expect(page.locator('#rehearsal details p').first()).toContainText('€80');
+  }
+});

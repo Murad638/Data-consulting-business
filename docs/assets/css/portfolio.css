@@ -74,3 +74,7 @@
 #case-model input{width:100%;accent-color:var(--g)}
 #case-model output{display:block;font-weight:650;margin-top:10px}
 #studio [hidden]{display:none!important}
+#academy-home #rehearsal{margin:18px 0;border-left:5px solid var(--g)}
+#rehearsal summary{cursor:pointer;font-weight:650;padding:10px 0;color:var(--g)}
+#academy-home #rehearsal p{margin:10px 0}
+#rehearsal details details{padding-left:15px;border-left:2px solid var(--line)}

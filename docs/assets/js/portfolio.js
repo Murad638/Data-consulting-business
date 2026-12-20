@@ -156,6 +156,7 @@ window.portfolio=(()=>{
     $('task').textContent=stage?stage[0]:'Write your decision memo';
     $('request').textContent=stage?stage[1]:project.decision;
     $('model').hidden=!!stage;
+    $('defend').hidden=!!stage;
     if(!stage)model();
     $('analysis').hidden=!stage;
     $('evidence').open=!stage;
