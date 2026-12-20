@@ -73,14 +73,6 @@ window.academyCatalog = (() => {
     ['Which field is a measure in a sales fact?','Units sold','Product name','Store city','Units can be added across sales, while names and cities describe dimensions.',"Which field can you add across sale lines?"],
     ['Which type best represents an order day for calendar arithmetic?','DATE','Free text','Boolean','A date type supports valid calendar comparisons and intervals.',"A calendar value should support date arithmetic."]
   ]);
-  add('kpi','Business KPIs','analytics','beginner',20,false,'Calculate growth, conversion, margins and customer costs.',
-    ['ana-b001','ana-b002',...range('ana',1,8)],[
-    ['Out of 80 paid orders, 4 are refunded. What is the order refund rate?','5%','4%','20%','Divide 4 by 80 and multiply by 100.',"The denominator includes every paid order."],
-    ['Sales target is €2,000 and actual sales are €1,800. What share of target was reached?','90%','10%','111%','Actual sales divided by target gives 1,800 / 2,000.',"Divide actual sales by the goal."],
-    ['100 customers start the month and 7 leave. What is monthly customer churn on the opening base?','7%','93%','7.53%','Use the starting count of 100 as the denominator.',"Use the customer count before anyone left."],
-    ['Conversion rises from 3% to 5%. What is the change in percentage points?','2','5','66.7','Subtract the rates. Relative growth would use the original rate as a denominator.',"Subtract the earlier percentage from the later one."],
-    ['A store sells 90 of 120 available units. What is sell-through?','75%','30%','133%','Divide sold units by available units, 90 / 120.',"Compare units sold with units originally available."]
-  ]);
   add('optimise','Query Optimisation','sql','advanced',30,true,'Read execution plans and reduce work without changing results.',
     ['sql-v2-019','q19','eng-v2-017','q2','m2'],[
     ['A plan estimates 10 rows but returns two million after a filter. What should you investigate first?','Statistics and column correlation','The output aliases','The client font','Cardinality errors can lead to poor join choices. Check whether distributions or correlations are missing.',"Check what the planner knew about the distribution before execution."],
@@ -106,11 +98,9 @@ window.academyCatalog = (() => {
     ['q2','q3','q4','q6','q8','q9','q10','q16','q17','m2','o2','d1','d2',...range('sql',15,24)]);
   add('engineer','Data Engineer Technical Interview','engineering','advanced',35,true,'Diagnose broken deliveries, data drift and retry behaviour.',
     ['q1','q5','q7','q12','q13','q15','q18','q19','m1','o1','c1',...range('eng',10,21),'contracts-3','contracts-5']);
-  add('senior','Senior Data Analyst Mock Exam','analytics','advanced',35,true,'Evaluate experiments, attribution and difficult reporting decisions.',
-    ['q14','q20','q11','q2','q6','q17',...range('ana',9,22)]);
-  add('case','Real-world Business Case Assessment','analytics','advanced',20,true,'Decide which products to promote and how to interpret campaign results.',
-    ['q11','q14',...range('ana',10,17),'ana-v2-021','ana-v2-022']);
-  add('analyst','Data Analyst Mock Exam','analytics','advanced',60,true,'Combine SQL, business analysis and data quality in a full-length exam.',
+  add('senior','Senior Data Analyst Mock Exam','mixed','advanced',35,true,'Investigate SQL errors, data quality and reliable reporting.',
+    ['q2','q3','q4','q6','q8','q9','q10','q11','q16','q17','m2','o2','d1','d2',...range('eng',16,21)]);
+  add('analyst','Data Analyst Mock Exam','mixed','advanced',60,true,'Combine SQL, data modelling and data quality in a full-length exam.',
     [...group('senior'),...range('sql',9,24),...group('contracts'),...group('normal').slice(0,4)]);
   // Typed questions use one canonical answer and retain the learner's input for review.
   const inputs=[
@@ -119,22 +109,19 @@ window.academyCatalog = (() => {
     ['sql','blank','Fill the blank with the function that returns the previous row’s amount.','____(amount) OVER (ORDER BY day)','LAG','LAG moves backwards in the ordered window. LEAD moves forwards.'],
     ['engineering','blank','Complete the incident note with the term for the unit represented by one row.','The ____ of this fact table is one order line.','grain','Grain defines the event or entity each row represents.'],
     ['engineering','number','How many unique events should be processed after removing retries?','Event IDs in order: A, B, B, A, C, D, D','4','A, B, C and D each count once.'],
-    ['analytics','number','Read the trend. What is the percentage decline from May to June? Enter a positive number.','April  ████████    €800\nMay    ██████████  €1,000\nJune   ███████     €700','30','The €300 decrease divided by the May baseline of €1,000 is 30%.'],
-    ['analytics','number','Enter the gross margin percentage.','Revenue €8,000 · Cost of goods sold €5,200','35','Gross profit is €2,800. Dividing by revenue gives 35%.'],
-    ['analytics','number','What is the blended conversion rate in percent?','Organic  20 orders / 200 visits\nPaid     20 orders / 800 visits','4','Use 40 orders divided by 1,000 visits. The two rates have different denominators.']
   ];
   for(const [i,[topic,type,prompt,code,value,explanation]] of inputs.entries()){
     extra.push({id:'applied-'+i,topic,type,prompt,code,difficulty:'intermediate',options:[value],key:[0],explanation,
-      hint:['Think about filtering after GROUP BY.','Multiply the matching row counts for each shared key.','Look one position backwards.','This term describes the level of detail.','Count each identifier only once.','Use May as the denominator.','Subtract costs before dividing by sales.','Add the orders and visits separately.'][i]});
+      hint:['Think about filtering after GROUP BY.','Multiply the matching row counts for each shared key.','Look one position backwards.','This term describes the level of detail.','Count each identifier only once.'][i]});
   }
   extra.push({id:'applied-match',type:'match',topic:'engineering',difficulty:'intermediate',
     prompt:'Match each quality check to its purpose.',pairs:['No repeated order IDs','No missing order IDs','File arrived by 08:00'],
     options:['Completeness','Freshness','Uniqueness'],key:[2,0,1],hint:'Consider missing values, repeated values and delivery time separately.',
     explanation:'Uniqueness catches repeats, completeness checks for absent values and freshness checks delivery time.'});
   const applied=extra.filter(q=>q.id.startsWith('applied-')).map(q=>q.id);
-  add('diagnostic','Data skills diagnostic','mixed','mixed',20,false,'Find your strongest subject and build a seven-day study plan.',
-    [...applied,'sql-b002','sql-v2-014','contracts-1','normalization-1','ana-v2-002','ana-v2-009']);
-  add('applied','Applied data interview','mixed','intermediate',15,false,'Practise numerical answers, SQL blanks, matching and chart reading.',applied);
+  add('diagnostic','Data skills diagnostic','mixed','mixed',15,false,'Find your strongest subject and build a seven-day study plan.',
+    [...applied,'sql-b002','sql-v2-014','contracts-1','normalization-1']);
+  add('applied','Applied data interview','mixed','intermediate',15,false,'Practise numerical answers, SQL blanks and matching.',applied);
   function roundAt(time=Date.now()){
     const date=new Date(time);
     const start=Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()-(date.getUTCDay()+1)%7,10);

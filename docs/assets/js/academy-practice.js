@@ -4,7 +4,7 @@
   const progress = window.academyProgress;
   const bank = window.prodeltaQuestionBank.concat(window.academyCatalog.extra);
   const tasks = window.prodeltaCodingTasks.filter(t => t.language === 'sql');
-  const topics = {sql:'SQL', engineering:'Data engineering', analytics:'Business analytics'};
+  const topics = {sql:'SQL', engineering:'Data engineering'};
   const node = (tag, text) => {
     const element = document.createElement(tag);
     element.textContent = text;
@@ -40,15 +40,16 @@
   window.renderPracticeWorkspace = () => {
     const data = progress.read();
     achievements(data);
-    $('my-path').textContent = $('count').textContent;
     $('my-sql').textContent = data.solved.length + ' of ' + tasks.length + ' SQL challenges solved';
     $('my-week').textContent = 'North Market warm-up · ' + data.week.length + ' of 5';
     const totals = {};
     let right = 0, total = 0;
     $('history').replaceChildren();
-    data.history.forEach(({date,mode,scores,course},i) => {
+    const sessions = data.history.filter(entry => Object.keys(entry.scores).some(t => Object.hasOwn(topics,t)));
+    sessions.forEach(({date,mode,scores,course},i) => {
       let earned = 0, possible = 0;
       for (const [topic,score] of Object.entries(scores)) {
+        if (!Object.hasOwn(topics,topic)) continue;
         const sum = totals[topic] ||= {right:0,total:0};
         sum.right += score.right;
         sum.total += score.total;
@@ -66,7 +67,7 @@
       }
     });
     if (!total) $('history').textContent = 'Submit your first assessment to see results here.';
-    $('performance').textContent = total ? percent(right,total) + ' correct · ' + data.history.length + ' sessions' : 'Start with a skills check';
+    $('performance').textContent = total ? percent(right,total) + ' correct · ' + sessions.length + ' sessions' : 'Start with a skills check';
     $('skills').replaceChildren();
     let weakest;
     for (const [topic,name] of Object.entries(topics)) {
@@ -83,7 +84,7 @@
       $('skills').append(row);
     }
     $('next-skill').textContent = weakest && totals[weakest].right < totals[weakest].total
-      ? 'Practise ' + topics[weakest] + ' next. It has your lowest accuracy over the last ' + data.history.length + ' submitted sessions, including retries.'
+      ? 'Practise ' + topics[weakest] + ' next. It has your lowest accuracy over the last ' + sessions.length + ' submitted sessions, including retries.'
       : total ? 'Try a new subject or increase the difficulty.' : 'Choose a beginner assessment to get your first score.';
     const missed = bank.filter(q => data.mistakes.includes(q.id));
     $('retry').hidden = !missed.length;

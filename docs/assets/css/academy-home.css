@@ -204,3 +204,8 @@ html[data-theme=dark] #academy-home .choice:is(:hover,[aria-pressed=true]){backg
  #academy-home .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  #academy-home .filters input{grid-column:1/-1}
 }
+
+/* Use the remaining space for the workspace link on the five-tile home page. */
+@media(min-width:641px){
+  #academy-home [data-page="home"] .academy-tiles > .tile:last-child{grid-column:span 2}
+}

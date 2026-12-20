@@ -38,7 +38,7 @@ window.academyProgress.change(data=>{window.academyProgress.activity(data);data.
 renderTasks();attempts()}status.dataset.outcome=check?(d.correct?'correct':'wrong'):'neutral';status.textContent=check?(d.correct?'Correct — your query matched both dataset variants.':d.reason+' '+tasks[task].hint):'Preview only. Submit your query to check it.'};worker.onerror=()=>{if(id!==seq)return;cancel();status.textContent='SQL engine could not load. Please try again.'};timeout=setTimeout(()=>{if(id!==seq)return;cancel();status.textContent='Query stopped after 12 seconds. Simplify your query and retry.'},12000);worker.postMessage({query,reference:check?tasks[task].reference:null})}
 $('sql-level').onchange=()=>{const level=$('sql-level').value;if(level==='all'||tasks[task].level===level){renderTasks();return}drafts.set(tasks[task].id,editor.value);cancel();const i=tasks.findIndex(t=>t.level===level);if(i>=0){showTask(i);editor.value=drafts.get(tasks[i].id)||''}};$('sql-run').onclick=()=>run(false);$('sql-check').onclick=()=>run(true);$('sql-reset').onclick=()=>{cancel();editor.value='';drafts.delete(tasks[task].id);showTask(task)};editor.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run(false)}});
 const returnTarget=new URLSearchParams(location.search).get('from');
-const destinations={plan:'Study plan',round:'Competition',workspace:'My workspace',study:'Learning path',interviews:'Interviews'};
+const destinations={plan:'Study plan',round:'Competition',workspace:'My workspace',interviews:'Interviews'};
 if(Object.hasOwn(destinations,returnTarget)){
   const exit=document.querySelector('.workspace-exit');
   exit.textContent='← '+destinations[returnTarget];
