@@ -29,32 +29,79 @@
       root.querySelector('#study-title').textContent = root.querySelector('[data-path][aria-pressed=true]').textContent;
     }
     if (current.dataset.page === 'workspace') window.renderPracticeWorkspace();
+    const back=current.querySelector('[data-back]');
+    if(back){
+      const origin=new URLSearchParams(location.search).get('from');
+      const parent=history.state?.parent || (origin==='assessments'?'tests':fallback[key]) || 'home';
+      back.textContent='← '+(names[parent]||'Back');
+      const duplicate=current.querySelector('.crumb [data-go="home"]');
+      if(duplicate){
+        duplicate.hidden=parent==='home';
+        duplicate.previousElementSibling.hidden=duplicate.hidden;
+      }
+    }
     const heading = current.querySelector('h1');
     heading.tabIndex = -1;
     heading.focus({preventScroll:true});
     window.scrollTo(0, 0);
   }
 
-  function go(key) {
-    if (key === 'tests') { location.assign('assessment.html'); return; }
-    if (key==='desk') key='desk/'+window.officeRole;
-    if (key === 'lab') { location.assign('sql-lab.html'); return; }
-    const url = new URL(location.href);
-    const index = roles.indexOf(key);
-    url.searchParams.delete('path');
-    if (index >= 0) url.searchParams.set('path', topics[index]);
-    url.hash = index >= 0 ? 'study' : key;
-    history.pushState({academy:true}, '', url);
+  const fallback={desk:'office',scorecard:'workspace',game:'workspace',plan:'workspace',study:'paths',sample0:'tests',sample1:'tests',sample2:'tests'};
+  const names={home:'Academy home',tests:'Assessments',office:'All roles',workspace:'My workspace',paths:'Learning paths',interviews:'Interviews',plan:'Study plan'};
+  function go(key,replace=false,lesson='') {
+    if (key==='tests'||key==='lab'){
+      const source=pages.find(page=>!page.hidden)?.dataset.page;
+      const suffix=!replace&&['workspace','plan','interviews'].includes(source)?'?from='+source:'';
+      location[replace?'replace':'assign']((key==='tests'?'assessment.html':'sql-lab.html')+suffix);
+      return;
+    }
+    const parent=pages.find(page=>!page.hidden)?.dataset.page||'home';
+    if(key===parent&&!lesson)return;
+    if(key===history.state?.parent&&!lesson){history.back();return}
+    if(key==='desk')key='desk/'+window.officeRole;
+    const url=new URL(location.href);
+    const index=roles.indexOf(key);
+    url.search='';
+    if(lesson)url.searchParams.set('lesson',lesson);
+    if(index>=0)url.searchParams.set('path',topics[index]);
+    url.hash=index>=0?'study':key;
+    if(url.href===location.href)return;
+    const depth=history.state?.depth||0;
+    if(key==='home'&&depth&&history.state.root==='home'){
+      history.go(-depth);
+      return;
+    }
+    if(replace||key==='home')history.replaceState(null,'',url);
+    else history.pushState({parent,depth:depth+1,root:history.state?.root||parent},'',url);
     show();
   }
 
   root.addEventListener('click', event => {
+    const link=event.target.closest('a');
+    if(link&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){
+      const target=new URL(link.href,location.href);
+      const source=link.closest('[data-page]')?.dataset.page;
+      if(target.origin===location.origin&&/\/(assessment|sql-lab)\.html$/.test(target.pathname)&&['workspace','plan','round','study'].includes(source)){
+        target.searchParams.set('from',source);
+        link.href=target.href;
+      }
+      if(target.origin===location.origin&&target.pathname===location.pathname&&target.hash){
+        event.preventDefault();
+        const key=target.hash.slice(1);
+        go(key,false,target.searchParams.get('lesson'));
+        return;
+      }
+    }
     const button = event.target.closest('button');
     if (!button) return;
     if (button.hasAttribute('data-back')) {
-      if (history.state?.academy || (document.referrer && new URL(document.referrer).origin===location.origin && history.length>1)) history.back();
-      else if(button.closest('[data-page^=sample]')) location.assign('assessment.html');
-      else go('home');
+      const page=button.closest('[data-page]').dataset.page;
+      const origin=new URLSearchParams(location.search).get('from');
+      if(history.state?.parent)history.back();
+      else if(origin==='assessments'||page.startsWith('sample')){
+        if(document.referrer&&new URL(document.referrer).pathname.endsWith('/assessment.html')&&history.length>1)history.back();
+        else go('tests',true);
+      }else go(fallback[page]||'home',true);
     } else if (button.dataset.go) go(button.dataset.go);
     else if (button.hasAttribute('data-path')) root.querySelector('#study-title').textContent = button.textContent;
     else if (button.hasAttribute('data-answer')) {
@@ -68,6 +115,6 @@
     event.preventDefault();
     go('workspace');
   });
-  window.addEventListener('hashchange', show);
+  window.addEventListener('popstate', show);
   show();
 })();

@@ -37,6 +37,20 @@ function run(check){const query=editor.value.trim();if(!query){status.textConten
 window.academyProgress.change(data=>{window.academyProgress.activity(data);data.solved=[...new Set([...data.solved,tasks[task].id])]});
 renderTasks();attempts()}status.dataset.outcome=check?(d.correct?'correct':'wrong'):'neutral';status.textContent=check?(d.correct?'Correct — your query matched both dataset variants.':d.reason+' '+tasks[task].hint):'Preview only. Submit your query to check it.'};worker.onerror=()=>{if(id!==seq)return;cancel();status.textContent='SQL engine could not load. Please try again.'};timeout=setTimeout(()=>{if(id!==seq)return;cancel();status.textContent='Query stopped after 12 seconds. Simplify your query and retry.'},12000);worker.postMessage({query,reference:check?tasks[task].reference:null})}
 $('sql-level').onchange=()=>{const level=$('sql-level').value;if(level==='all'||tasks[task].level===level){renderTasks();return}drafts.set(tasks[task].id,editor.value);cancel();const i=tasks.findIndex(t=>t.level===level);if(i>=0){showTask(i);editor.value=drafts.get(tasks[i].id)||''}};$('sql-run').onclick=()=>run(false);$('sql-check').onclick=()=>run(true);$('sql-reset').onclick=()=>{cancel();editor.value='';drafts.delete(tasks[task].id);showTask(task)};editor.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run(false)}});
+const returnTarget=new URLSearchParams(location.search).get('from');
+const destinations={plan:'Study plan',round:'Competition',workspace:'My workspace',study:'Learning path',interviews:'Interviews'};
+if(Object.hasOwn(destinations,returnTarget)){
+  const exit=document.querySelector('.workspace-exit');
+  exit.textContent='← '+destinations[returnTarget];
+  exit.href='academy.html#'+returnTarget;
+  if(document.referrer&&new URL(document.referrer).pathname.endsWith('/academy.html')&&history.length>1){
+    exit.onclick=event=>{
+      if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      history.back();
+    };
+  }
+}
 const today=new Date();
 const day=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000;
 $('today-task').href='sql-lab.html?task='+tasks[day%tasks.length].id;

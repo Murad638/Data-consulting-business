@@ -13,33 +13,75 @@
     a.href=url;
     return a;
   }
-  const guides=[
-    ['Filter rows with WHERE','A shop records payments of €20 paid, €12 cancelled and €30 paid. Which amounts actually came in?', "SELECT amount FROM payments\nWHERE status = 'paid';",'You get 20 and 30. WHERE tests each row before it enters the result. Now find completed events in the SQL Lab.','sql-007'],
-    ['Count unique IDs','A log contains customer IDs 7, 7 and 9. How many different customers visited?', 'SELECT COUNT(DISTINCT customer_id)\nFROM visits;', 'The result is 2. COUNT(*) would count all three visits. Now count unique orders.','sql-008'],
-    ['Add up each group','Three payments arrived. May had €20 and €30, June had €10. How much came in each month?', 'SELECT month, SUM(amount)\nFROM payments\nGROUP BY month;', 'May totals €50 and June totals €10. GROUP BY produces one row per month. Now total quantities per product.','sql-009'],
-    ['Calculate a value for each row','A line contains three items at €10 each. The discount for the whole line is €4.', 'SELECT line_id, units * price - discount\nFROM sales;', 'The result is €26. Subtract the discount once per line. Now include refunds as well.','sql-010'],
-    ['Find missing dates','An open support ticket has no closing date. How can you find it?', 'SELECT ticket_id FROM tickets\nWHERE closed_at IS NULL;', 'IS NULL keeps tickets with no recorded closing date. An equality comparison with NULL cannot do this. Now find active prices.','sql-011'],
-    ['Keep unmatched rows with LEFT JOIN','Mia has no orders. Leo has two. Show customers with their own orders, including customers who have none.', 'SELECT c.name, o.id\nFROM customers c LEFT JOIN orders o\n  ON o.customer_id = c.id;', 'Mia appears once with NULL and Leo twice. CROSS JOIN would pair both customers with both orders. Now practise matching rows.','joins']
+  const examples=[
+    ['sql-007','WHERE','Which payments cleared?', "SELECT amount FROM payments\nWHERE status = 'paid'", "WHERE keeps the rows that pass your filter. Replace paid with cancelled to find the amount missing from the bank statement."],
+    ['sql-008','DISTINCT','How many customers paid?', "SELECT COUNT(DISTINCT customer_id) AS customers\nFROM payments WHERE status = 'paid'",'Remove DISTINCT. The same customer paid twice, so counting rows overstates the number of people.'],
+    ['sql-009','GROUP BY','What was collected each month?', "SELECT month, SUM(amount) AS total\nFROM payments WHERE status = 'paid'\nGROUP BY month", 'Remove the WHERE line. June now includes a cancelled payment. GROUP BY still gives one total per month.'],
+    ['sql-010','Expressions','How much remains after fees?', 'SELECT amount, amount - 2 AS net\nFROM payments WHERE status = \'paid\'', 'Replace the fixed fee of 2 with amount * 0.05. Compare how the two fees affect smaller payments.'],
+    ['sql-011','IS NULL','Which payments have no receipt?', 'SELECT id, status FROM payments\nWHERE receipt IS NULL', 'Try = NULL instead of IS NULL. SQL treats a comparison with an unknown value as unknown, so the filter returns no rows.'],
+    ['joins','LEFT JOIN','Who has no payments?', 'SELECT c.name, p.id FROM customers c\nLEFT JOIN payments p ON p.customer_id = c.id', 'Switch LEFT JOIN to INNER JOIN. Mia disappears because she has no payments. Then try CROSS JOIN without the ON condition to see every possible pairing.']
   ];
-  function library(){
-    const host=$('guides');
-    host.replaceChildren();
-    const search=$('find-material').value.trim().toLowerCase();
-    const saved=new URLSearchParams(location.search).get('lesson');
-    guides.forEach(([title,body,code,result,id],index)=>{
-      if(![title,body,code].join(' ').toLowerCase().includes(search))return;
-      const item=make('details','');
-      const heading=make('summary','');
-      heading.append(make('small','Lesson '+(index+1)),make('strong',title));
-      const lab=id.startsWith('sql-');
-      const target=(lab?'sql-lab.html?task=':'assessment.html?course=')+id+'&from=lessons';
-      item.append(heading,make('p',body),make('pre',code),make('p',result),link(lab?'Try this in SQL Lab':'Practise SQL joins',target));
-      item.open=search?host.childElementCount===0:id===(saved||'sql-007');
-      host.append(item);
-    });
-    if(!host.children.length)host.textContent='Try WHERE, COUNT, GROUP BY or JOIN.';
+  const payments={table:'payments',columns:['id','month','customer_id','amount','status','receipt'],rows:[[1,'May',1,20,'paid','A'],[2,'June',1,30,'paid','B'],[3,'June',2,12,'cancelled',null],[4,'June',2,40,'paid','C']]};
+  const customers={table:'customers',columns:['id','name'],rows:[[1,'Leo'],[2,'Eva'],[3,'Mia']]};
+  function showRows(host,columns,rows){
+    const table=make('table','');
+    for(const [i,row] of [columns,...rows].entries()){
+      const tr=table.insertRow();
+      for(const value of row)tr.append(make(i?'td':'th',String(value??'NULL')));
+    }
+    host.append(table);
   }
-  $('find-material').oninput=library;
+  let runner,timeout;
+  const workerURL=new URL('office-worker.js?v=3',document.currentScript.src);
+  function stop(){
+    runner?.terminate();clearTimeout(timeout);
+    $('example-run').disabled=false;
+  }
+  function library(){
+    const id=new URLSearchParams(location.search).get('lesson');
+    const active=examples.find(row=>row[0]===id)||examples[0];
+    const list=$('example-list');
+    list.replaceChildren();
+    for(const row of examples){
+      const button=make('button',row[1],row===active?'btn':'sub');
+      button.setAttribute('aria-pressed',String(row===active));
+      button.onclick=()=>{
+        const url=new URL(location.href);
+        url.searchParams.set('lesson',row[0]);
+        history.replaceState(history.state,'',url);
+        library();
+      };
+      list.append(button);
+    }
+    stop();
+    const [key,,title,query,change]=active;
+    const output=$('example-output'),source=$('example-data');
+    $('example-title').textContent=title;
+    $('example-query').value=query;
+    $('example-change').textContent=change;
+    source.replaceChildren();
+    for(const item of key==='joins'?[customers,payments]:[payments]){
+      source.append(make('b',item.table));
+      showRows(source,item.columns,item.rows);
+    }
+    $('example-reset').onclick=library;
+    $('example-run').onclick=()=>{
+      stop();
+      runner=new Worker(workerURL);
+      $('example-run').disabled=true;
+      output.textContent='Running…';
+      timeout=setTimeout(()=>{stop();output.textContent='Query took too long. Simplify it and run again.'},8000);
+      runner.onerror=()=>{stop();output.textContent='Could not load SQLite. Reload this page.'};
+      runner.onmessage=({data})=>{
+        stop();
+        if(data.error){output.textContent=data.error;return}
+        output.replaceChildren(make('b',data.values.length?'Result · up to 30 rows':'No matching rows'));
+        if(data.values.length)showRows(output,data.columns,data.values);
+      };
+      runner.postMessage({...payments,extra:key==='joins'?customers:null,preview:true,query:$('example-query').value});
+    };
+    $('example-run').click();
+  }
   const subjects={
     sql:['SQL','basics','windows','sql-026','retail'],
     engineering:['Data engineering','model','contracts','sql-001','cargo'],
@@ -117,11 +159,14 @@
   function game(){deck=shuffle(terms);turn=points=0;play()}
   $('game-next').onclick=()=>{if(++turn===5)game();else play()};
   function round(){
-    const event=window.academyCatalog.roundAt(),data=store.read();
+    const data=store.read();
+    let event=window.academyCatalog.roundAt();
+    const expired=event.open&&data.starts?.[event.id]<=Date.now()&&data.rounds?.[event.id]==null;
+    if(expired||data.rounds?.[event.id]!=null)event=window.academyCatalog.roundAt(event.end);
     const format=t=>new Date(t).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});
     const score=data.rounds?.[event.id],started=data.starts?.[event.id];
     const late=started && started<=Date.now();
-    $('round-status').textContent=score!=null?'Your score · '+score+'/10':event.open?(late?'Attempt expired':'Open now'):'Next round';
+    $('round-status').textContent=score!=null?'Your score · '+score+'/10':event.open?(late?'Attempt expired':'Open now'):expired?'Time expired · Next round':'Next round';
     $('round-time').textContent='Your local time · '+format(event.start)+' – '+format(event.end);
     $('enter-round').hidden=!event.open||score!=null||!!late;
     $('enter-round').href='assessment.html?round='+event.id;
@@ -132,37 +177,52 @@
       const a=link('Event',URL.createObjectURL(new Blob([text],{type:'text/calendar'})));
       a.download='ProDelta-'+event.id+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
     };
-    const board=$('round-results');
-    board.replaceChildren();
-    const ids=[...new Set([event.id,...Object.keys(data.rounds||{}),...Object.keys(data.rivals||{})])].sort().reverse();
-    for(const id of ids){
-      const own=data.rounds?.[id];
-      const entries=[...(data.rivals?.[id]||[])];
-      if(own==null&&!entries.length)continue;
-      board.append(make('b','Round · '+id));
-      if(own!=null){
-        board.append(make('p','Your code · PD-'+id+'-'+own));
-        entries.push({name:'You',points:own});
+    const history=$('round-history');
+    const ids=Object.keys(data.rounds||{}).sort().reverse();
+    $('private-results').hidden=!ids.length;
+    if(history.dataset.snapshot!==JSON.stringify(data.rounds||{})){
+      history.dataset.snapshot=JSON.stringify(data.rounds||{});
+      history.replaceChildren();
+      for(const id of ids){
+        const points=data.rounds[id];
+        const body='Please list my score for '+id+' ('+points+'/10) on the public weekly board. My public nickname is [replace with nickname].';
+        const request=link('Request publication by email','mailto:murad.khalilov.data@gmail.com?subject=ProDelta%20weekly%20score&body='+encodeURIComponent(body));
+        history.append(make('p',id+' · '+points+'/10'),request);
       }
-      const list=make('ol','');
-      entries.sort((a,b)=>b.points-a.points).forEach(item=>list.append(make('li',item.name+' · '+item.points+'/10')));
-      board.append(list);
+    }
+    if(!$('round-results').dataset.loaded)loadBoard();
+  }
+  async function loadBoard(){
+    const board=$('round-results');
+    board.dataset.loaded='true';
+    board.textContent='Loading standings…';
+    try{
+      const response=await fetch('standings.json',{cache:'no-store'});
+      if(!response.ok)throw Error();
+      const scores=(await response.json()).filter(row=>/^\d{4}-\d{2}-\d{2}$/.test(row.week)&&typeof row.nickname==='string'&&Number.isInteger(row.score)&&row.score>=0&&row.score<=10);
+      scores.sort((a,b)=>b.week.localeCompare(a.week)||b.score-a.score);
+      board.replaceChildren();
+      if(!scores.length)board.textContent='No published scores yet. Complete a round to request a place on the board.';
+      for(const week of new Set(scores.map(row=>row.week))){
+        board.append(make('h3','Week of '+week));
+        const list=make('ol','');
+        let previous,rank;
+        scores.filter(row=>row.week===week).forEach(({score,nickname},i)=>{
+          if(score!==previous)rank=i+1;
+          previous=score;
+          const item=make('li',nickname+' · '+score+'/10');
+          item.value=rank;
+          list.append(item);
+        });
+        board.append(list);
+      }
+    }catch{
+      board.textContent='Standings could not load. ';
+      const retry=make('button','Retry','sub');
+      retry.onclick=loadBoard;
+      board.append(retry);
     }
   }
-  $('round-import').onsubmit=e=>{
-    e.preventDefault();
-    const form=e.target,name=form.elements[0].value.trim(),match=/^PD-(\d{4}-\d\d-\d\d)-(10|[0-9])$/.exec(form.elements[1].value.trim());
-    if(!name||name.toLowerCase()==='you'||!match||store.read().rounds?.[match[1]]==null){
-      $('import-status').textContent='Use a friend’s name and a code from a round you completed.';return;
-    }
-    store.change(d=>{
-      d.rivals ||= {};
-      const id=match[1];
-      d.rivals[id]=[...(d.rivals[id]||[]).filter(r=>r.name!==name),{name,points:Number(match[2])}];
-    });
-    $('import-status').textContent='Score added to this browser.';
-    form.reset();round();
-  };
   window.showLearning=key=>({plan,library,game,round})[key]();
   setInterval(()=>{if(!document.querySelector('[data-page=round]').hidden)round()},30000);
 })();
