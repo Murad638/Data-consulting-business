@@ -16,10 +16,18 @@ const shuffled=a=>{
  }
  return copy;
 };
-const mistakes=()=>all.filter(i=>data.answers[i]!==undefined&&data.answers[i]!==0);
+// Keep numeric single answers and the original question indices for saved sessions.
+const keyFor=id=>questions[id].correct||[0];
+const multiple=id=>keyFor(id).length>1;
+const selected=a=>Array.isArray(a)?a:Number.isInteger(a)&&a>=0?[a]:[];
+const rightAnswer=(id,a)=>{
+ const values=selected(a),key=keyFor(id);
+ return values.length===key.length&&key.every(v=>values.includes(v));
+};
+const mistakes=()=>all.filter(i=>data.answers[i]!==undefined&&!rightAnswer(i,data.answers[i]));
 const domain=t=>all.filter(i=>questions[i].topic===t);
 const checked=ids=>ids.filter(i=>data.answers[i]!==undefined).length;
-const correct=(ids,answers)=>ids.filter(i=>answers[i]===0).length;
+const correct=(ids,answers)=>ids.filter(i=>rightAnswer(i,answers[i])).length;
 const button=(action,label,cls='primary')=>'<button class="'+cls+'" data-act="'+action+'">'+label+'</button>';
 const doc=t=>'<a href="'+topics[t][1]+'" target="_blank" rel="noopener">Read the dbt docs ↗</a>';
 let page='home',active='practice';
@@ -52,16 +60,28 @@ function home(){
  <p>Build a sales model, trace its dependencies and practise the decisions behind a reliable dbt project.</p>
  <div class="actions">${button('daily',data.practice?'Resume practice →':'Start 10 questions →')}${button('exam',data.mock?'Resume mock':'Timed mock','outline')}</div></div>
  <section class="studio" aria-label="Interactive selector example"></section></div>
- <dl class="stats"><div><dt>Attempted</dt><dd>${n} / 65</dd></div><div><dt>Latest accuracy</dt><dd>${n?Math.round(correct(all,data.answers)*100/n)+'%':'—'}</dd></div><div><dt>To revisit</dt><dd>${m}</dd></div><div><dt>Lab steps</dt><dd>${data.steps.length} / 7</dd></div></dl></div></div>
+ <dl class="stats"><div><dt>Attempted</dt><dd>${n} / ${all.length}</dd></div><div><dt>Latest accuracy</dt><dd>${n?Math.round(correct(all,data.answers)*100/n)+'%':'—'}</dd></div><div><dt>To revisit</dt><dd>${m}</dd></div><div><dt>Lab steps</dt><dd>${data.steps.length} / 7</dd></div></dl></div></div>
  <div class="wrap section"><div class="row"><h2>Study by topic</h2>${button('lab','Open the build lab ↗','text')}</div>
- <p class="muted">Choose any topic. Short sessions prioritise missed questions and unexplored topics.</p>
+ <p class="muted">Pick a topic for a full set with explanations after each answer. Missed questions come first, followed by new ones.</p>
  ${data.result?button('results','Review last mock · '+correct(all,data.result.answers)+'/65 →','text'):''}
  <div class="panel list">${topics.map(([title],i)=>{
  const ids=domain(i);
  return '<button class="line" data-act="topic-'+i+'"><span class="number">0'+(i+1)+'</span><b>'+title+'</b><small>'+correct(ids,data.answers)+' / '+ids.length+' correct</small><span>→</span></button>';
  }).join('')}</div>
- <p class="muted">65 original questions · One shared bank for practice and the two-hour mock. Repeated questions can raise scores. Use the build lab to check your understanding.</p></div>`,'home');
+ <p class="muted">${all.length} original questions · ${all.filter(multiple).length} with multiple answers. The timed mock draws from this bank, so you may see questions again.</p></div>`,'home');
  graph(0);
+}
+function topicIds(n){
+ const rank=id=>data.answers[id]===undefined?1:rightAnswer(id,data.answers[id])?2:0;
+ return shuffled(domain(n)).sort((a,b)=>rank(a)-rank(b));
+}
+function mockIds(){
+ // Eight per topic, including one multiple-answer item, and one additional item.
+ const ids=topics.flatMap((_,t)=>{
+  const pool=shuffled(domain(t));
+  return [pool.find(multiple),...pool.filter(i=>!multiple(i)).slice(0,7)];
+ });
+ return shuffled([...ids,shuffled(all).find(i=>!ids.includes(i))]);
 }
 function daily(){
  if(data.practice)return resume('practice');
@@ -77,7 +97,7 @@ function start(ids,name,mock=false){
  if(!ids.length)return home();
  if(!mock&&data.practice&&!confirm('Replace your current practice session? Checked answers will stay saved.'))return;
  const type=mock?'mock':'practice';
- data[type]={ids,name,at:0,answers:{},flags:{},order:ids.map(()=>shuffled([0,1,2,3])),end:mock?Date.now()+7200000:null};
+ data[type]={ids,name,at:0,answers:{},flags:{},order:ids.map(id=>shuffled(questions[id].choices.map((_,i)=>i))),end:mock?Date.now()+7200000:null};
  save();resume(type);
 }
 function resume(type){active=type;question()}
@@ -85,35 +105,53 @@ function exam(){
  if(data.mock)return resume('mock');
  paint(`<div class="wrap study"><section class="panel"><div class="eyebrow">Timed mock</div><h1>65 questions · 120 minutes</h1>
  <p>Answer in any order. Flag uncertain choices, then submit to see explanations and scores by topic. Unanswered questions count as incorrect.</p>
- <p>This independent mock uses the practice bank and one correct choice per question. The actual exam may include other formats.</p>
+ <p>Select one answer with a circle or two with square boxes. Both correct choices are required for credit. This independent practice set uses a mix of topics and may differ from the exam.</p>
  <p>The timer keeps running when you leave. Return in this browser to continue.</p>
  <div class="actions">${button('begin','Start timer →')}${button('home','Back','secondary')}</div></section></div>`,'exam');
 }
+function answerText(id,a){
+ return selected(a).map(v=>safe(questions[id].choices[v])).join(' · ')||'Skipped';
+}
 function explanation(id,answer){
- const q=questions[id];
- return `<div class="feedback ${answer===0?'good':'bad'}"><strong>${answer===0?'Correct':answer===undefined?'Unanswered':'Try this reasoning'} · ${safe(q.choices[0])}</strong>
+ const q=questions[id],ok=rightAnswer(id,answer);
+ return `<div class="feedback ${ok?'good':'bad'}"><strong>${ok?'Correct':selected(answer).length?'Incorrect':'Unanswered'}</strong>
+ <p>Correct ${multiple(id)?'answers':'answer'} · ${answerText(id,keyFor(id))}</p>
  <p>${safe(q.why)}</p>${doc(q.topic)}</div>`;
 }
+function choices(s,id,done,mock){
+ const multi=multiple(id),values=selected(s.answers[id]??s.drafts?.[id]),q=questions[id];
+ return `<fieldset class="options"><legend class="muted">${multi?'Select two answers.':'Select one answer.'} ${mock?'You can change your selection until submission.':multi?'Check both choices together.':'Feedback appears immediately.'}</legend>
+ ${s.order[s.at].map(v=>{
+  const picked=values.includes(v),correct=keyFor(id).includes(v);
+  return `<label class="choice ${done?(correct?'good':picked?'bad':''):''}">
+   <input type="${multi?'checkbox':'radio'}" name="answer" value="${v}" data-act="answer-${v}" ${picked?'checked':''} ${done?'disabled':''}>
+   <span>${safe(q.choices[v])}</span></label>`;
+ }).join('')}</fieldset>
+ ${multi&&!mock&&!done?'<button class="primary" data-act="check" '+(values.length===2?'':'disabled')+'>Check answers</button>':''}`;
+}
+function complete(s,id){
+ return selected(s.answers[id]).length===keyFor(id).length;
+}
+const answered=s=>s.ids.filter(id=>complete(s,id)).length;
 function question(focus=true){
  const s=data[active],mock=active==='mock',id=s.ids[s.at],q=questions[id],a=s.answers[id],done=!mock&&a!==undefined;
- const count=Object.keys(s.answers).length;
+ const count=answered(s);
  paint(`<div class="wrap study">
  <div class="row">${button('home','← Overview','text')}<span>${s.name} · ${s.at+1} / ${s.ids.length}</span>${mock?'<b id="clock"></b>':''}</div>
  <progress value="${count}" max="${s.ids.length}" aria-label="Answered"></progress>
  <section class="panel"><div class="eyebrow">${topics[q.topic][0]}</div><h1>${safe(q.prompt)}</h1>
- <p class="muted">${mock?'Select one. You can change your answer until submission.':'Choose an answer for instant feedback.'}</p>
- ${s.order[s.at].map((v,i)=>`<button data-act="answer-${v}" class="choice ${done?(v===0?'good':v===a?'bad':''):''}" aria-pressed="${v===a}" ${done?'disabled':''}><b>${'ABCD'[i]}</b><span>${safe(q.choices[v])}</span></button>`).join('')}
+ ${choices(s,id,done,mock)}
  <div role="status">${done?explanation(id,a):''}</div>
  <div class="actions">${s.at?button('back','Previous','secondary'):''}${mock?button('flag',s.flags[id]?'Unflag':'Flag','secondary'):''}
  ${s.at<s.ids.length-1?(mock||done?button('next','Next →'):''):mock?'':done?button('finish','See results →'):''}
  ${mock?button('finish','Submit mock','text'):''}</div></section>
  ${mock?`<details><summary>${count} answered · ${Object.values(s.flags).filter(Boolean).length} flagged · Jump to question</summary>
- <div class="jump">${s.ids.map((v,i)=>`<button class="${s.answers[v]!==undefined?'done':''} ${s.flags[v]?'flag':''}" aria-label="Question ${i+1}${s.flags[v]?', flagged':''}" aria-current="${s.at===i}" data-act="jump-${i}">${i+1}</button>`).join('')}</div></details>`:''}</div>`,'session',focus);
- tick();
+ <div class="jump">${s.ids.map((v,i)=>`<button class="${complete(s,v)?'done':''} ${s.flags[v]?'flag':''}" aria-label="Question ${i+1}${s.flags[v]?', flagged':''}" aria-current="${s.at===i}" data-act="jump-${i}">${i+1}</button>`).join('')}</div></details>`:''}</div>`,'session',focus);
+ limitChoices();tick();
 }
 function finish(type,auto=false){
  const s=data[type];if(!s)return;
- if(type==='mock'&&!auto&&!confirm('Submit now? '+(65-Object.keys(s.answers).length)+' unanswered.'))return;
+ if(type==='mock'&&!auto&&!confirm('Submit now? '+(s.ids.length-answered(s))+' unanswered.'))return;
  if(type==='mock'){
   for(const id of s.ids)data.answers[id]=s.answers[id]??-1;
   data.result=s;
@@ -132,11 +170,11 @@ function tick(){
 function reviewRows(ids,answers){
  return ids.map(id=>{
   const q=questions[id],v=answers[id];
-  return `<details><summary>${v===0?'✓':'○'} ${safe(q.prompt)}</summary><p>Your answer · ${safe(q.choices[v]??'Skipped')}</p>${explanation(id,v<0?undefined:v)}</details>`;
+  return `<details><summary>${rightAnswer(id,v)?'✓':'○'} ${safe(q.prompt)}</summary><p>Your answer · ${answerText(id,v)}</p>${explanation(id,v)}</details>`;
  }).join('');
 }
 function results(s){
- const right=correct(s.ids,s.answers),missed=s.ids.filter(i=>s.answers[i]!==0);
+ const right=correct(s.ids,s.answers),missed=s.ids.filter(i=>!rightAnswer(i,s.answers[i]));
  paint(`<div class="wrap study"><section class="panel"><div class="eyebrow">${s.name} · Results</div><h1>${right} / ${s.ids.length} correct · ${Math.round(right*100/s.ids.length)}%</h1>
  ${topics.map(([t],i)=>{const ids=s.ids.filter(id=>questions[id].topic===i);return ids.length?'<p class="row">'+t+'<b>'+correct(ids,s.answers)+' / '+ids.length+'</b></p>':''}).join('')}
  <div class="actions">${missed.length?button('retry','Retry missed · '+missed.length):button('lab','Try the build lab')}${button('home','Overview','secondary')}</div></section>
@@ -167,6 +205,41 @@ function lab(){
  <p>${data.steps.length} of 7 complete</p>
  ${tasks.map(([name,brief,cmd,check],i)=>`<details ${i===next?'open':''}><summary>${data.steps.includes(i)?'✓':i+1+' ·'} ${name}</summary><p>${brief}</p><pre>${safe(cmd)}</pre><details><summary>Check your reasoning</summary><p>${check}</p></details>${button('step-'+i,data.steps.includes(i)?'Mark incomplete':'Mark complete','text')}</details>`).join('')}</section></div>`,'lab');
 }
+function record(s,id,value){
+ s.answers[id]=value;
+ if(active==='practice'){
+  data.answers[id]=value;
+  if(s.drafts)delete s.drafts[id];
+ }
+ save();question(false);
+ app.querySelector(active==='mock'?'input:checked':'.actions .primary')?.focus({preventScroll:true});
+}
+function limitChoices(){
+ const inputs=[...app.querySelectorAll('.options input[type=checkbox]')];
+ if(!inputs.length||app.querySelector('.feedback'))return;
+ const full=inputs.filter(i=>i.checked).length===2;
+ inputs.forEach(i=>i.disabled=full&&!i.checked);
+ const check=app.querySelector('[data-act=check]');
+ if(check)check.disabled=!full;
+}
+app.addEventListener('change',event=>{
+ const input=event.target;
+ if(!input.matches('.options input'))return;
+ if(active==='mock'&&Date.now()>=data.mock.end){tick();return}
+ const s=data[active],id=s.ids[s.at];
+ if(!multiple(id))return record(s,id,Number(input.value));
+ const values=[...app.querySelectorAll('.options input:checked')].map(i=>Number(i.value));
+ if(active==='practice'){
+  s.drafts??={};
+  s.drafts[id]=values;
+  limitChoices();save();
+ }else{
+  if(values.length)s.answers[id]=values;
+  else delete s.answers[id];
+  save();question(false);
+  app.querySelector('[data-act="answer-'+input.value+'"]')?.focus({preventScroll:true});
+ }
+});
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');
  if(!b||!b.isConnected)return;
@@ -182,14 +255,13 @@ document.addEventListener('click',event=>{
  case 'review':review();break;
  case 'mistakes':start(mistakes(),'Mistakes');break;
  case 'exam':exam();break;
- case 'begin':start(shuffled(all),'Timed mock',true);break;
+ case 'begin':start(mockIds(),'Timed mock',true);break;
  case 'results':results(data.result);break;
- case 'topic':start(shuffled(domain(n)),topics[n][0]);break;
- case 'answer':{
-  const id=s.ids[s.at];s.answers[id]=n;
-  if(active==='practice')data.answers[id]=n;
-  save();question(false);
-  app.querySelector(active==='mock'?'[aria-pressed=true]':'.actions .primary')?.focus();break;
+ case 'topic':start(topicIds(n),topics[n][0]);break;
+ case 'check':{
+  const id=s.ids[s.at],values=s.drafts?.[id];
+  if(active==='practice'&&values?.length===keyFor(id).length)record(s,id,values);
+  break;
  }
  case 'flag':s.flags[s.ids[s.at]]=!s.flags[s.ids[s.at]];save();question(false);break;
  case 'jump':case 'back':case 'next':s.at=action==='jump'?n:s.at+(action==='back'?-1:1);save();question();break;
