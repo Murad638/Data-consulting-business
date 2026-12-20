@@ -10,6 +10,8 @@ bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra);
   function filter(){
     const [search,subject,level,duration,access,mode] = fields.map(id=>$(id).value);
     const results=window.academyProgress.read().results || {};
+    const activeFilters=[subject,level,duration,access].filter(Boolean).length+Number(kind!=='all');
+    $('filter-toggle').textContent=activeFilters?'Filters ('+activeFilters+')':'Filters';
     let active;
     try {
       const session=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));
@@ -64,7 +66,21 @@ function panel(button,target,open){
   $(target).hidden=!open;
   $(button).setAttribute('aria-expanded',String(open));
 }
-$('custom-toggle').onclick=()=>panel('custom-toggle','custom',$('custom').hidden);
+function customView(open){
+  panel('custom-toggle','custom',open);
+  $('academy-home').hidden=open;
+  document.querySelector('.start-here').hidden=open;
+  $('custom-toggle').textContent=open?'← Back to catalogue':'Custom assessment';
+}
+$('custom-toggle').onclick=()=>customView($('custom').hidden);
+$('filter-toggle').onclick=()=>panel('filter-toggle','extra-filters',$('extra-filters').hidden);
+const narrow=matchMedia('(max-width: 979px)');
+function guideLayout(){
+  $('reading-toggle').hidden=!narrow.matches;
+  panel('reading-toggle','reading',!narrow.matches);
+}
+narrow.addEventListener('change',guideLayout);
+guideLayout();
 $('reading-toggle').onclick=()=>panel('reading-toggle','reading',$('reading').hidden);
 let state=null,zoom=0,storageOK=true;topics.forEach(t=>{labels[t.id]=t.label;const o=document.createElement('option');o.value=t.id;o.textContent=t.label;$('topic-select').append(o)});const eligible=()=>bank.filter(q=>($('topic-select').value==='all'||q.topic===$('topic-select').value)&&($('difficulty-select').value==='all'||q.difficulty===$('difficulty-select').value));function catalog(){const n=eligible().length;$('catalog-count').textContent=n===0?'No questions available for this selection.':n<SESSION_SIZE?'This selection has fewer than 20 questions; all will be included.':'20 randomly selected questions per session';$('start-session').disabled=n===0;renderLibrary();renderResources()}['topic-select','difficulty-select'].forEach(id=>$(id).onchange=catalog);
 function read(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
@@ -221,7 +237,7 @@ $('back-to-setup').onclick=()=>{if(state&&!state.finished&&!$('exam-session').hi
 // The card filters and custom builder share the same subject, level and mode.
 const pairs=[['test-topic','topic-select'],['test-level','difficulty-select']];
 function syncBuilder(){
-  for(const [field,select] of pairs)$(select).value=$(field).value||'all';
+  for(const [field,select] of pairs)$(select).value=$(field).value==='mixed'?'all':$(field).value||'all';
   document.querySelector('[name=mode][value='+$('test-mode').value+']').checked=true;
   catalog();
 }
@@ -234,7 +250,7 @@ $('test-mode').addEventListener('change',syncBuilder);
 $('clear-tests').addEventListener('click',syncBuilder);
 for(const radio of document.querySelectorAll('[name=mode]'))radio.onchange=()=>{$('test-mode').value=radio.value;filter()};
 if(params.get('mode')==='exam')$('test-mode').value='exam';
-if(params.has('topic')||params.has('difficulty')||params.has('retry')) panel('custom-toggle','custom',true);
+if(params.has('topic')||params.has('difficulty')||params.has('retry')) customView(true);
 if(params.get('mode')==='exam')document.querySelector('[name=mode][value=exam]').checked=true;
 home();
 $('courses').addEventListener('click',event=>{
