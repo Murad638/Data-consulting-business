@@ -609,7 +609,7 @@ test('essential: Northline scenario model, export and interview rehearsal',async
     await page.click('#case-export');
     expect((await memo).suggestedFilename()).toBe('northline-'+key+'.md');
     await page.click('#case-defend');
-    await page.click('#rehearsal > details > summary');
+    if(!await page.locator('#rehearsal > details').evaluate(d=>d.open))await page.click('#rehearsal > details > summary');
     await expect(page.locator('#rehearsal details p').first()).toContainText('€80');
   }
 });
