@@ -92,7 +92,8 @@ test('essential: navigation',async({page})=>{
  await expect(page).toHaveURL(/academy\/academy\.html$/);
  await expect(page.getByRole('heading',{name:'ProDelta Academy'})).toBeVisible();
  await page.click('.tile[data-go=tests]');
- await page.click('[data-page=tests] a[href="assessment.html"]');
+ await page.click('#custom-toggle');await page.click('#reading-toggle');
+ await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(15);
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
@@ -248,13 +249,13 @@ test('Academy sample feedback, history and workspace example', async ({page})=>{
   await open(page,'pages/academy/academy.html');
   await page.click('.tile[data-go=tests]');
   for(const [i,answer] of [1,2,0].entries()){
-    await page.click('[data-go=sample'+i+']');
+    await page.click('a[href="academy.html#sample'+i+'"]');
     await page.click('[data-answer="'+answer+'"]:visible');
     await expect(page.locator('.answer:visible')).toContainText('Correct.');
     await page.click('[data-back]:visible');
-    await expect(page.locator('[data-page=tests]')).toBeVisible();
+    await expect(page.locator('#courses')).toBeVisible();
   }
-  await page.click('[data-go=home]:visible');
+  await page.click('.workspace-exit');
   await page.click('.tile[data-go=workspace]');
   await page.click('[data-go=scorecard]:visible');
   await expect(page.locator('[data-page=scorecard]')).toBeVisible();
@@ -267,6 +268,7 @@ test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
   const home='pages/academy/academy.html';
   await open(page,home);
   await expect(page.locator('#daily')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d+/);
+  await page.click('.tile[data-go=office]');
   await page.click('[data-go=week]:visible');
   await expect(page.locator('#advance')).toBeHidden();
   for(const [i,pick] of [1,0,2,1,2].entries()){
@@ -315,7 +317,7 @@ test('Academy notebook retains wrong answers until a successful retry',async({pa
 });
 
 test('Academy catalogue launches real sets, records scores and counts unique achievements',async({page})=>{
-  const url='pages/academy/academy.html#tests';
+  const url='pages/academy/assessment.html';
   await open(page,url);
   await expect(page.locator('#courses a')).toHaveCount(15);
   await page.selectOption('#test-access','pro');
@@ -323,8 +325,8 @@ test('Academy catalogue launches real sets, records scores and counts unique ach
   await expect(page.locator('#courses a')).toHaveCount(1);
   await page.click('#courses a');
   await expect(page.locator('#navigator button')).toHaveCount(50);
-  await page.evaluate(()=>localStorage.removeItem('prodelta-assessment-v1'));
-  await page.click('.practice-nav [data-section=tests]');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.click('#back-to-setup');await page.click('#clear-tests');
   await page.click('#courses a[href*="course=joins"]');
   await expect(page.locator('#navigator button')).toHaveCount(10);
   const choice=await page.evaluate(()=>{
@@ -336,7 +338,7 @@ test('Academy catalogue launches real sets, records scores and counts unique ach
   await page.locator('#navigator button').nth(choice[0]).click();
   await page.locator('#question input[data-choice="'+choice[1]+'"]').check();
   await page.click('#finish');await page.click('#confirm-submit');
-  await page.click('.practice-nav [data-section=workspace]');
+  await page.click('#result a[href="academy.html#workspace"]');
   await expect(page.locator('#xp')).toHaveText('2 XP');
   await expect(page.locator('#streak')).toHaveText('1 day');
   await page.click('.competition summary');
@@ -344,7 +346,7 @@ test('Academy catalogue launches real sets, records scores and counts unique ach
   await page.fill('#peer-form input:first-child','Alex');
   await page.click('#peer-form button');
   await expect(page.locator('#standings li').first()).toContainText('Alex');
-  await page.click('.practice-nav [data-section=tests]');
+  await page.click('[data-page=workspace] [data-go=tests]');
   await expect(page.locator('#courses a[href*="course=joins"]')).toContainText('Last score 1/10');
 });
 
@@ -376,4 +378,37 @@ test('Academy validates every assessment, XP, badges and streak',async({page})=>
   await expect(page.locator('#xp')).toHaveText('40 XP');
   await expect(page.locator('#badges')).toContainText('SQL Expert');
   await expect(page.locator('#streak')).toHaveText('7 days');
+});
+
+test('Virtual Workplace validates queries and exports a briefing for every employer',async({page})=>{
+  test.setTimeout(110000);
+  const cases=[
+    ['SELECT month,sum(amount) FROM orders GROUP BY month ORDER BY month',"SELECT month,sum(amount) FROM orders WHERE status='paid' GROUP BY month ORDER BY month",'1150 and 850'],
+    ['SELECT segment,count(*) FROM invoices WHERE days_late>30 GROUP BY segment ORDER BY segment','SELECT segment,sum(balance) FROM invoices WHERE days_late>30 GROUP BY segment ORDER BY 2 DESC','900 and 250'],
+    ['SELECT event_id,count(*) FROM scans GROUP BY event_id HAVING count(*)>1 ORDER BY event_id',"SELECT count(*),count(DISTINCT parcel) FROM scans WHERE state='delivered'",'4 and 2'],
+    ['SELECT channel,sum(orders) FROM campaigns GROUP BY channel ORDER BY 2 DESC','SELECT channel,sum(spend)*1.0/sum(orders) FROM campaigns GROUP BY channel ORDER BY 2','15 and 25']
+  ];
+  await open(page,'pages/academy/academy.html');
+  await expect(page.locator('.practice-nav')).toHaveCount(0);
+  await page.click('.tile[data-go=office]');
+  for(const [i,answers] of cases.entries()){
+    await page.locator('#roles button').nth(i).click();
+    await page.click('#deliver');
+    await expect(page.locator('#manager')).toContainText('Check the requested');
+    for(const sql of answers.slice(0,2)){
+      await page.fill('#query',sql);
+      await page.click('#deliver');
+      await expect(page.locator('#next-mail')).toBeVisible({timeout:10000});
+      await page.click('#next-mail');
+    }
+    await page.reload();
+    await page.fill('#memo','The two figures are '+answers[2]+'. I recommend checking the source records before reporting the result.');
+    await page.click('#send-memo');
+    await expect(page.locator('#manager')).toContainText('Week in review');
+    const download=page.waitForEvent('download');
+    await page.click('#portfolio');
+    expect((await download).suggestedFilename()).toContain('practice-report.txt');
+    await page.click('[data-page=desk] [data-go=office]');
+  }
+  await expect(page.locator('#roles')).toContainText('Review work');
 });
