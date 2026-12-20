@@ -85,18 +85,17 @@
   const subjects={
     sql:['SQL','basics','windows','sql-026','retail'],
     engineering:['Data engineering','model','contracts','sql-001','cargo'],
-    analytics:['Business analytics','kpi','case','sql-008','growth']
   };
   function plan(){
     const data=store.read().plan,host=$('plan-details');
     host.replaceChildren();
     if(!data){
-      host.append(make('p','Take the free 15-question diagnostic. Your lowest-scoring subject gets the first three days. Each task links directly to the material.'));
+      host.append(make('p','Take the free 10-question diagnostic. Your lowest-scoring subject gets the first three days. Each task links directly to the material.'));
       return;
     }
     $('diagnose').textContent='Retake diagnostic and rebuild plan →';
     const order=Object.keys(subjects).sort((a,b)=>data.scores[a]-data.scores[b]);
-    const [a,b,c]=order;
+    const [a,b]=order;
     const set=t=>'assessment.html?course='+subjects[t][data.scores[t]<4?1:2];
     host.append(make('p',order.map(t=>subjects[t][0]+' '+data.scores[t]+'/5').join('   ·   ')),
       make('h2',data.scores[a]===5?'Stretch your skills':'Focus on '+subjects[a][0]));
@@ -105,7 +104,7 @@
       ['Practise '+subjects[a][0],set(a)],
       ['Solve a related SQL task','sql-lab.html?task='+subjects[a][3]],
       ['Practise '+subjects[b][0],set(b)],
-      ['Consolidate '+subjects[c][0],set(c)],
+      ['Apply '+subjects[b][0]+' in SQL Lab','sql-lab.html?task='+subjects[b][3]],
       ['Brief your manager','academy.html#desk/'+subjects[a][4]],
       ['Retake the diagnostic','assessment.html?course=diagnostic']
     ];
@@ -124,11 +123,11 @@
     });
   }
   const terms=[
-    ['Grain','What a single row represents.'],['Churn','Share of the starting customer base lost in a period.'],
+    ['Grain','What a single row represents.'],['Index','A structure that helps a database locate rows efficiently.'],
     ['Foreign key','A column or group of columns referencing a key in another table.'],['Idempotency','Running the same operation twice leaves the same state as running it once.'],
-    ['Gross margin','Gross profit divided by revenue.'],['Cardinality','The number of distinct values in a column in a data profile.'],
+    ['Primary key','A unique, non-null identifier for a row.'],['Cardinality','The number of distinct values in a column in a data profile.'],
     ['Window function','A calculation over related rows that preserves each input row.'],['Cohort','A group of users sharing a starting event or period.'],
-    ['Data contract','An agreement defining the structure and quality of a data delivery.'],['Conversion rate','Share of eligible visits that lead to a desired action.']
+    ['Data contract','An agreement defining the structure and quality of a data delivery.'],['Watermark','A stored boundary marking how far a pipeline has processed data.']
   ];
   const shuffle=items=>{
     const copy=items.slice();

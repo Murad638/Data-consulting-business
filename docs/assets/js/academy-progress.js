@@ -47,7 +47,7 @@ window.academyProgress = (() => {
       data.mastered = [...new Set([...(data.mastered||[]), ...passed.map(q=>q.id)])];
       if (course && questions.length === course.questions.length) {
         data.results ||= {};
-        data.results[course.id] = {right:passed.length,total:questions.length};
+        data.results[course.id] = {right:passed.length,total:questions.length,revision:2};
         if(course.topic==='sql' && course.difficulty==='advanced' && passed.length>=questions.length*0.8 && questions.every(attempted)) data.expert=true;
       }
       data.history.unshift({date:Date.now(), mode, scores, course:course?.id});

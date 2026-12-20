@@ -77,7 +77,7 @@ test('essential: pages and local links',async({page})=>{
  }
 });
 test('essential: navigation',async({page})=>{
- await open(page,'pages/academy/academy.html');await expect(page.locator('#journey li')).toHaveCount(4);
+ await open(page,'pages/academy/academy.html');await expect(page.locator('#journey, [data-page=paths], [data-page=study]')).toHaveCount(0);
  await open(page,'index.html');
  await expect(page.locator('.integration-next a[href$="#data-integration"]')).toHaveText('Explore data integration');
  await expect(page.locator('main a[href$="#ongoing-data-partnership"]').filter({hasText:'Explore ongoing partnership'})).toHaveCount(2);
@@ -98,17 +98,18 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('#reading')).toBeHidden();
  await page.click('#reading-toggle');
  await expect(page.locator('#reading')).toBeVisible();
- await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(17);
+ await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(15);
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
  expect(counts.total).toBeGreaterThanOrEqual(110);
+ expect(await page.evaluate(()=>window.prodeltaQuestionBank.every(q=>['sql','engineering'].includes(q.topic)))).toBe(true);
  await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
  await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText(counts.beginner<20?'fewer than 20 questions':'20 randomly selected questions per session');
  await page.locator('#difficulty-select').selectOption('all');
  await expect(page.locator('#question-limit')).toHaveCount(0);
  await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
- await expect(page.locator('.coverage-topic')).toHaveCount(9);
+ await expect(page.locator('.coverage-topic')).toHaveCount(6);
  const coverageHeight=await page.locator('#topic-library').evaluate(el=>el.clientHeight);
  expect(await page.locator('#topic-library').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
  await page.locator('#topic-select').selectOption('engineering');await page.locator('#difficulty-select').selectOption('advanced');
@@ -118,9 +119,10 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('#topic-library')).toContainText('Watermarks and streaming semantics');
  await expect(page.locator('#recommended-learning')).toContainText('Working with CDC and streaming data');
  await expect(page.locator('#recommended-learning')).not.toContainText('Revenue is not profit');
- await page.locator('#topic-select').selectOption('analytics');await page.locator('#difficulty-select').selectOption('beginner');
- await expect(page.locator('#recommended-learning')).toContainText('Revenue is not profit');
- await expect(page.locator('#recommended-learning')).not.toContainText('Working with CDC and streaming data');
+ await expect(page.locator('#topic-select option[value=analytics], #test-topic option[value=analytics], a[href$="#sample2"]')).toHaveCount(0);
+ await page.locator('#topic-select').selectOption('sql');await page.locator('#difficulty-select').selectOption('beginner');
+ await expect(page.locator('#recommended-learning')).toContainText('SQL Lab');
+ await expect(page.locator('#recommended-learning')).not.toContainText('Revenue is not profit');
  await page.locator('#topic-select').selectOption('all');await page.locator('#difficulty-select').selectOption('all');
  await page.locator('#start-session').click();
  await expect(page.locator('#navigator button')).toHaveCount(Math.min(counts.total,20));
@@ -196,31 +198,30 @@ test('essential: service-specific delivery steps, training and mobile deep links
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('essential: Academy paths, saved steps, projects and coaching inquiries', async ({page})=>{
+test('essential: Academy workspace, technical projects and coaching inquiries', async ({page})=>{
   const home = 'pages/academy/academy.html';
   await open(page,home);
   await expect(page.locator('#challenge')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d{3}/);
-  await expect(page.locator('#paths')).not.toHaveAttribute('open','');
-  await page.click(".tile[data-go=workspace]");await page.click("[data-go=paths]:visible");
-  await page.click('[data-page=paths] [data-go=analytics]');
-  const names = ['sql','engineering','analytics'];
-  for (const [i, topic] of names.entries()) {
-    await page.locator('[data-path]').nth(i).click();
-    await expect(page.locator('#journey a').nth(2)).toHaveAttribute('href','assessment.html?topic='+topic);
-    await page.locator('#journey input').first().check();
-    await page.reload();
-    await expect(page.locator('#count')).toContainText('1 of 4');
-    await page.locator('#journey a').last().click();
-    await expect(page.locator('[data-path]').nth(i)).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('[data-go=paths], [data-go=study], [data-go=projects], #my-path')).toHaveCount(0);
+  await open(page,home+'?path=analytics#study');
+  await expect(page.locator('[data-page=workspace]')).toBeVisible();
+  await expect(page.locator('#skills')).not.toContainText('Business analytics');
+  await open(page,home+'#office');
+  await expect(page.locator('a[href*="learners.html?project="]')).toHaveCount(2);
+  for(const [i,topic] of ['sql','engineering'].entries()){
+    await page.click('a[href$="project='+topic+'"]');
+    await expect(page.locator('[data-project]')).toHaveCount(2);
+    await expect(page.locator('[data-project]').nth(i)).toHaveAttribute('aria-pressed','true');
     await page.fill('#answer','0');
     await page.locator('#check-answer button').click();
     await expect(page.locator('#result')).toContainText('Try again');
-    await page.fill('#answer',['210','100','310'][i]);
+    await page.fill('#answer',['210','100'][i]);
     await page.locator('#check-answer button').click();
     await expect(page.locator('#result')).toContainText('Correct');
     await page.locator('#return').click();
-    await expect(page.locator('#journey li')).toHaveCount(4);
+    await expect(page.locator('[data-page=office]')).toBeVisible();
   }
+  await open(page,home);
   await page.setViewportSize({width:360,height:800});
   await page.locator('.navtoggle').click();
   await page.locator('#nav').getByRole('link',{name:'Academy',exact:true}).click();
@@ -255,7 +256,7 @@ test('essential: browse Insights by topic and search',async({page})=>{
 test('Academy sample feedback, history and workspace example', async ({page})=>{
   await open(page,'pages/academy/academy.html');
   await page.click('.tile[data-go=tests]');
-  for(const [i,answer] of [1,2,0].entries()){
+  for(const [i,answer] of [1,2].entries()){
     await page.click('a[href="academy.html#sample'+i+'"]');
     await page.click('[data-answer="'+answer+'"]:visible');
     await expect(page.locator('.answer:visible')).toContainText('Correct.');
@@ -327,7 +328,7 @@ test('Academy notebook retains wrong answers until a successful retry',async({pa
 test('Academy catalogue launches real sets, records scores and counts unique achievements',async({page})=>{
   const url='pages/academy/assessment.html';
   await open(page,url);
-  await expect(page.locator('#courses a')).toHaveCount(17);
+  await expect(page.locator('#courses a')).toHaveCount(15);
   await page.click('#filter-toggle');
   await page.selectOption('#test-access','pro');
   await page.selectOption('#test-time','60');
@@ -381,7 +382,9 @@ test('Academy validates every assessment, XP, badges and streak',async({page})=>
     window.renderPracticeWorkspace();
     return sizes;
   });
-  expect(counts).toMatchObject({basics:15,joins:10,windows:15,ctes:15,optimise:20,contracts:10,normal:10,warehouse:20,kpi:15,analyst:50});
+  expect(counts).toMatchObject({basics:15,joins:10,windows:15,ctes:15,optimise:20,contracts:10,normal:10,warehouse:20,senior:20,analyst:50});
+  expect(counts).not.toHaveProperty('kpi');
+  expect(counts).not.toHaveProperty('case');
   await expect(page.locator('#xp')).toHaveText('40 XP');
   await expect(page.locator('#badges')).toContainText('SQL Expert');
   await expect(page.locator('#streak')).toHaveText('7 days');
@@ -444,7 +447,7 @@ test('Diagnostic answers, saved plan, SQL Lab redirect and glossary',async({page
   await page.click('[data-kind=diagnostic]');
   await expect(page.locator('#courses a')).toHaveCount(1);
   await page.click('#courses a');
-  await expect(page.locator('#navigator button')).toHaveCount(15);
+  await expect(page.locator('#navigator button')).toHaveCount(10);
   const ids=await page.evaluate(()=>JSON.parse(localStorage.getItem('prodelta-assessment-v1')).ids);
   for(const [id,value] of [['applied-0','having'],['applied-1','6'],['applied-match',null]]){
     await page.locator('#navigator button').nth(ids.indexOf(id)).click();
@@ -456,7 +459,9 @@ test('Diagnostic answers, saved plan, SQL Lab redirect and glossary',async({page
   await page.click('#finish');await page.click('#confirm-submit');
   await page.click('#result a[href="academy.html#plan"]');
   await expect(page.locator('.plan-row')).toHaveCount(7);
-  await expect(page.locator('#plan-details')).toContainText('Business analytics 0/5');
+  await expect(page.locator('#plan-details')).toContainText('Data engineering 1/5');
+  await expect(page.locator('#plan-details')).toContainText('SQL 2/5');
+  await expect(page.locator('#plan-details')).not.toContainText('Business analytics');
   await page.locator('.plan-row input').first().check();
   await page.reload();
   await expect(page.locator('.plan-row input').first()).toBeChecked();
@@ -746,4 +751,22 @@ test('dbt dedicated forms stay separate and preserve scores after review',async(
   await act('form-2');
   await act('launch-2');
   await expect(page.locator('.case')).toContainText('Ledger');
+});
+
+test('Academy keeps previous scores separate from the new diagnostic',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('prodelta-practice-v1',JSON.stringify({
+    history:[{date:Date.now(),course:'diagnostic',mode:'practice',scores:{
+      sql:{right:4,total:5},engineering:{right:3,total:5},analytics:{right:5,total:5}
+    }}],
+    results:{diagnostic:{right:12,total:15}},mistakes:['ana-v2-002'],solved:[],week:[]
+  })));
+  await open(page,'pages/academy/academy.html#paths');
+  await expect(page.locator('#history')).toContainText('12/15');
+  await expect(page.locator('#skills')).toContainText('SQL · 4/5');
+  await expect(page.locator('#skills')).not.toContainText('Business analytics');
+  await expect(page.locator('#retry')).toBeHidden();
+  await page.click('[data-page=workspace] [data-go=tests]');
+  const diagnostic=page.locator('#courses a[href*="course=diagnostic"]');
+  await expect(diagnostic).toContainText('10 questions');
+  await expect(diagnostic).not.toContainText('12/15');
 });

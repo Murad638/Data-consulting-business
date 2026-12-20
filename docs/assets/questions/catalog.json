@@ -10,11 +10,6 @@
       "id": "engineering",
       "label": "Data Engineering",
       "file": "engineering.json"
-    },
-    {
-      "id": "analytics",
-      "label": "Business Analytics",
-      "file": "analytics.json"
     }
   ]
 }
