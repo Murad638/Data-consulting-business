@@ -571,7 +571,15 @@ test('essential: dbt practice, recovery, lab and timed review',async({page})=>{
   await page.click('[data-act=graph-2]');
   await expect(page.locator('.console')).toContainText('stg_orders+');
   await page.click('[data-act=daily]');
-  await page.click('[data-act=answer-1]');
+  const answer=async correct=>{
+    if(await page.locator('.options input[type=checkbox]').count()){
+      await page.check('[data-act=answer-0]');
+      await page.check(correct?'[data-act=answer-1]':'[data-act=answer-2]');
+      const check=page.locator('[data-act=check]');
+      if(await check.count())await check.click();
+    }else await page.click(correct?'[data-act=answer-0]':'[data-act=answer-1]');
+  };
+  await answer(false);
   await expect(page.locator('.feedback')).toBeVisible();
   await fits();
   await page.reload();
@@ -580,7 +588,7 @@ test('essential: dbt practice, recovery, lab and timed review',async({page})=>{
   await page.click('[data-view=review]');
   page.once('dialog',d=>d.accept());
   await page.click('[data-act=mistakes]');
-  await page.click('[data-act=answer-0]');
+  await answer(true);
   await page.click('[data-act=finish]');
   await expect(page.locator('#misses')).toHaveText('0');
   await page.click('[data-view=lab]');
@@ -593,13 +601,83 @@ test('essential: dbt practice, recovery, lab and timed review',async({page})=>{
   await page.click('[data-view=home]');
   await page.click('[data-act=exam]');
   await page.click('[data-act=begin]');
-  await page.click('[data-act=answer-0]');
+  await answer(true);
   await expect(page.locator('.feedback')).toHaveCount(0);
   await page.click('[data-act=flag]');
   await page.reload();
   await page.click('[data-act=exam]');
   await expect(page.locator('#clock')).toBeVisible();
   await expect(page.locator('[data-act=flag]')).toHaveText('Unflag');
+  page.once('dialog',d=>d.accept());
+  await page.click('[data-act=finish]');
+  await expect(page.locator('h1')).toContainText('1 / 65');
+  await expect(page.locator('#misses')).toHaveText('64');
+});
+
+test('dbt topic practice saves partial choices and grades the exact set',async({page})=>{
+  await page.setViewportSize({width:375,height:812});
+  await open(page,'pages/academy/dbt.html');
+  const bank=await page.evaluate(()=>dbtBank);
+  expect(bank.length).toBeGreaterThanOrEqual(300);
+  expect(new Set(bank.map(q=>q.prompt)).size).toBe(bank.length);
+  for(const q of bank){
+    expect(new Set(q.choices).size).toBeGreaterThanOrEqual(4);
+    expect(q.why.length).toBeGreaterThan(30);
+  }
+  await expect(page.locator('.line')).toHaveCount(8);
+  const id=bank.findIndex(q=>q.topic===7&&q.correct);
+  await page.evaluate(id=>localStorage.setItem('prodelta-dbt-v1',JSON.stringify({answers:{[id]:-1}})),id);
+  await page.reload();
+  await page.click('[data-act=topic-7]');
+  await expect(page.getByRole('checkbox')).toHaveCount(4);
+  await page.check('[data-act=answer-1]');
+  await expect(page.locator('[data-act=check]')).toBeDisabled();
+  await page.reload();
+  await page.click('[data-act=daily]');
+  await expect(page.locator('[data-act=answer-1]')).toBeChecked();
+  await page.check('[data-act=answer-2]');
+  await page.click('[data-act=check]');
+  await expect(page.locator('.feedback')).toContainText('Incorrect');
+  await expect(page.locator('.feedback')).toContainText(bank[id].why);
+  await page.click('[data-view=review]');
+  page.once('dialog',d=>d.accept());
+  await page.click('[data-act=mistakes]');
+  await page.check('[data-act=answer-1]');
+  await page.check('[data-act=answer-0]');
+  await page.click('[data-act=check]');
+  await expect(page.locator('.feedback.good')).toBeVisible();
+  await page.click('[data-act=finish]');
+  await expect(page.locator('h1')).toContainText('1 / 1');
+  await expect(page.locator('#misses')).toHaveText('0');
+});
+
+test('dbt mixed mock gives no partial credit and restores checked boxes',async({page})=>{
+  await open(page,'pages/academy/dbt.html');
+  await page.click('[data-act=exam]');
+  await page.click('[data-act=begin]');
+  const picks=await page.evaluate(()=>{
+    const ids=JSON.parse(localStorage.getItem('prodelta-dbt-v1')).mock.ids;
+    return {size:new Set(ids).size,topics:new Set(ids.map(i=>dbtBank[i].topic)).size,
+      multi:ids.flatMap((id,index)=>dbtBank[id].correct?[index]:[])};
+  });
+  expect(picks.size).toBe(65);
+  expect(picks.topics).toBe(8);
+  expect(picks.multi.length).toBeGreaterThanOrEqual(8);
+  const jump=async i=>{
+    await page.click('details summary');
+    await page.click('[data-act=jump-'+i+']');
+  };
+  await jump(picks.multi[0]);
+  await page.check('[data-act=answer-0]');
+  await expect(page.locator('summary')).toContainText('0 answered');
+  await page.reload();
+  await page.click('[data-act=exam]');
+  await expect(page.locator('[data-act=answer-0]')).toBeChecked();
+  await jump(picks.multi[1]);
+  await page.check('[data-act=answer-1]');
+  await page.check('[data-act=answer-0]');
+  await expect(page.locator('.feedback')).toHaveCount(0);
+  await expect(page.locator('summary')).toContainText('1 answered');
   page.once('dialog',d=>d.accept());
   await page.click('[data-act=finish]');
   await expect(page.locator('h1')).toContainText('1 / 65');
