@@ -55,3 +55,46 @@
  .start-here{padding:18px}
  .match-row{grid-template-columns:1fr}
 }
+
+/* Assessment catalogue and custom builder share the same study guide. */
+.assessment-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(330px,1fr);gap:28px;align-items:start;margin-top:22px}
+.assessment-layout [hidden]{display:none!important}
+.assessment-options,#reading{min-width:0}
+#reading .setup-dashboard,#custom .exam-start-grid{display:grid;grid-template-columns:minmax(0,1fr);margin:0;gap:16px}
+#reading .setup-panel{padding:18px}
+#reading h2{font-size:20px;margin:0}
+#reading #topic-library{height:240px;min-height:0}
+#reading #recommended-learning{height:auto;max-height:300px;overflow:auto}
+#reading .learning-resource{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#reading .learning-resource> :first-child{display:none}
+#reading .ws-muted,#reading .coverage-skills p{font-size:14px}
+.assessment-options #academy-home .kinds{margin-top:0}
+#academy-home #courses{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#academy-home .catalog-tools{display:flex;gap:10px;margin:14px 0}
+#academy-home #search-tests{min-width:0;flex:1}
+#academy-home #extra-filters select{flex:1 1 125px;width:auto}
+#filter-toggle[aria-expanded=true]{border-color:var(--ws-active)}
+@media(max-width:979px){
+ .assessment-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ #reading{grid-row:2}
+ #reading-toggle{justify-self:start}
+}
+@media(max-width:680px){
+ #academy-home #courses{grid-template-columns:minmax(0,1fr)}
+ #academy-home #extra-filters select{flex-basis:42%}
+}
+#exam-start .start-here[hidden]{display:none}
+.assessment-layout #reading,.assessment-layout #custom,.assessment-layout #academy-home .catalog-tools:first-child{margin-top:0}
+#academy-home #extra-filters .kinds{flex-basis:100%;margin:0}
+#academy-home #filter-toggle{padding:9px 16px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--white);font-weight:650}
+#academy-home #filter-toggle[aria-expanded=true]{background:#076c5b;color:white}
+@media(max-width:680px){
+ #exam-start .start-here{padding:14px 16px;gap:6px;margin:12px 0}
+ #exam-start .start-here strong{font-size:17px}
+ #exam-start .start-here p,#exam-start .catalog-head p{font-size:14px}
+ #exam-start .catalog-actions{gap:6px;margin-top:12px}
+ #exam-start .catalog-actions .ws-btn,#reading-toggle{font-size:13px;padding:8px;min-height:40px}
+ .assessment-layout{margin-top:12px;gap:12px}
+ #academy-home .mode-row{margin:12px 0;gap:8px}
+ #mode-note{order:3;flex-basis:100%;font-size:13px}
+}

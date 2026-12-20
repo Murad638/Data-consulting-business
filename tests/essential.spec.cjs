@@ -92,7 +92,12 @@ test('essential: navigation',async({page})=>{
  await expect(page).toHaveURL(/academy\/academy\.html$/);
  await expect(page.getByRole('heading',{name:'ProDelta Academy'})).toBeVisible();
  await page.click('.tile[data-go=tests]');
- await page.click('#custom-toggle');await page.click('#reading-toggle');
+ await expect(page.locator('#extra-filters')).toBeHidden();
+ await page.click('#custom-toggle');
+ await expect(page.locator('#academy-home')).toBeHidden();
+ if(page.viewportSize().width<980)await page.click('#reading-toggle');
+ else expect((await page.locator('#reading').boundingBox()).x).toBeGreaterThan((await page.locator('#custom').boundingBox()).x);
+ await expect(page.locator('#reading')).toBeVisible();
  await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(17);
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
@@ -138,7 +143,9 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText((Math.min(counts.total,20)-1)+' unanswered');
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
- await page.locator('.workspace-exit').click();await page.click('.tile[data-go=lab]');
+ await page.locator('.workspace-exit').click();
+ await page.waitForURL('**/academy.html*',{waitUntil:'load'});
+ await page.click('.tile[data-go=lab]');
  await expect(page.locator('#sql-task-list button')).toHaveCount(26);
  await page.locator('#sql-level').selectOption('intermediate');
  await expect(page.locator('#sql-task-list button')).toHaveCount(10);
@@ -285,6 +292,7 @@ test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
   await page.click('.tile[data-go=tests]');
   await page.fill('#search-tests','SQL');
   await page.selectOption('#test-mode','exam');
+  await page.click('#filter-toggle');
   await page.selectOption('#test-level','beginner');
   await page.click('#courses a[href*="course=basics"]');
   await expect(page.locator("#session-title")).toHaveText("SQL Fundamentals");
@@ -320,6 +328,7 @@ test('Academy catalogue launches real sets, records scores and counts unique ach
   const url='pages/academy/assessment.html';
   await open(page,url);
   await expect(page.locator('#courses a')).toHaveCount(17);
+  await page.click('#filter-toggle');
   await page.selectOption('#test-access','pro');
   await page.selectOption('#test-time','60');
   await expect(page.locator('#courses a')).toHaveCount(1);
@@ -419,6 +428,7 @@ test('Virtual Workplace validates queries and exports a briefing for every emplo
 
 test('Diagnostic answers, saved plan, library and glossary',async({page})=>{
   await open(page,'pages/academy/assessment.html');
+  await page.click('#filter-toggle');
   await page.click('[data-kind=diagnostic]');
   await expect(page.locator('#courses a')).toHaveCount(1);
   await page.click('#courses a');
