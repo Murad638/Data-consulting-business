@@ -20,7 +20,7 @@ test('ProDelta dark branding, redesigned homepage and responsive layout', async 
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.goto('pages/analytics/work.html');
   await expect(page.locator('.lab')).toBeVisible();
-  await expect(page.locator('.lab')).toHaveCSS('background-color','rgb(24, 33, 31)');
+  await expect(page.locator('.lab')).toHaveCSS('background-color','rgb(27, 35, 40)');
   await page.getByRole('button',{name:'Switch to light theme'}).click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
@@ -58,16 +58,16 @@ test('dark theme all pages, local links and analytics tooltip interaction',async
 test('integration and all nine Analytics Lab panels follow selected theme',async({page},info)=>{
  await page.goto('./');
  const diagram=page.locator('.architecture-flow');
- await expect(diagram.locator('.source-pair span').first()).toHaveCSS('background-color','rgb(241, 247, 245)');
+ await expect(diagram.locator('.source-pair span').first()).toHaveCSS('background-color','rgb(245, 247, 248)');
  await page.getByRole('button',{name:'Switch to dark theme'}).click();
- await expect(diagram.locator('.source-pair span').first()).toHaveCSS('background-color','rgb(21, 32, 30)');
+ await expect(diagram.locator('.source-pair span').first()).toHaveCSS('background-color','rgb(27, 34, 39)');
  await expect(diagram.locator('.pipeline-engine')).toContainText('PROΔELTA');
  await diagram.screenshot({path:info.outputPath('prodelta-dark-integration.png'),animations:'disabled'});
  await page.goto('pages/analytics/work.html');
  const lab=page.locator('[data-lab]');
- await expect(lab).toHaveCSS('background-color','rgb(24, 33, 31)');
- await expect(lab.locator('.labmetric').first()).toHaveCSS('background-color','rgb(27, 54, 48)');
- await expect(lab.locator('.subchart').first()).toHaveCSS('background-color','rgb(20, 29, 27)');
+ await expect(lab).toHaveCSS('background-color','rgb(27, 35, 40)');
+ await expect(lab.locator('.labmetric').first()).toHaveCSS('background-color','rgb(32, 41, 47)');
+ await expect(lab.locator('.subchart').first()).toHaveCSS('background-color','rgb(32, 41, 47)');
  await expect(lab.locator('svg text[fill="#405569"]').first()).toHaveCSS('fill','rgb(168, 187, 181)');
  await lab.screenshot({path:info.outputPath('prodelta-dark-analytics.png'),animations:'disabled'});
  for(const key of ['sales','funnel','profit','product','reliability','efficiency','customers','plan','billing']){
@@ -82,7 +82,7 @@ test('integration and all nine Analytics Lab panels follow selected theme',async
  await page.getByRole('button',{name:'Switch to light theme'}).click();
  await expect(lab).toHaveCSS('background-color','rgb(255, 255, 255)');
  await page.goto('./');
- await expect(diagram.locator('.source-pair span').first()).toHaveCSS('background-color','rgb(241, 247, 245)');
+ await expect(diagram.locator('.source-pair span').first()).toHaveCSS('background-color','rgb(245, 247, 248)');
 });
 
 test('default light even with dark system preference; dark calculator and data streams',async({page},info)=>{
@@ -207,3 +207,4 @@ test('homepage process, engagement options, security and direct FAQ remain reada
   if(theme==='light')await page.locator('.theme-switch').click();
  }
 });
+

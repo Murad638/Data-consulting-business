@@ -22,7 +22,7 @@ test('reduced motion keeps data streams static and normal motion animates the fu
 test('shared service examples and integration motion markup',async({page})=>{
  await page.goto('./');await expect(page.locator('#services .pd-service')).toHaveCount(4);
  await expect(page.locator('.architecture-flow .arch-view')).toHaveCount(4);
- await page.goto('pages/services/services.html');await expect(page.locator('.offer-detail')).toHaveCount(4);await expect(page.locator('.offer-detail .link').first()).toHaveAttribute('href',/demo=profit$/);
+ await page.goto('pages/services/services.html');await expect(page.locator('.offer-detail')).toHaveCount(5);await expect(page.locator('.offer-detail .link').first()).toHaveAttribute('href',/demo=profit#demo-profit$/);
 });
 test('integration connections animate and respect reduced motion',async({page})=>{
  await page.goto('./');const diagram=page.locator('.architecture-flow');await diagram.scrollIntoViewIfNeeded();
@@ -63,4 +63,25 @@ test('homepage outcomes and data links select the requested dashboard even witho
  await page.goto('./');
  await expect(page.locator('.pd-service .service-art')).toHaveCount(4);
  await expect(page.locator('.signal-legend')).toHaveCount(0);
+});
+
+
+test('refined services and Lab retain functional navigation in both themes',async({page})=>{
+ await page.goto('./');
+ const art=page.locator('.pd-service .service-art');
+ await expect(art).toHaveCount(4);
+ await expect(art.nth(0)).toHaveCSS('color','rgb(83, 127, 168)');
+ await expect(art.nth(1)).toHaveCSS('color','rgb(115, 117, 181)');
+ for(const theme of ['light','dark']){
+  await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
+  await page.goto('pages/services/services.html#data-integration');
+  await expect(page.locator('.offer-detail:visible')).toHaveCount(1);
+  await expect(page.locator('#data-integration .service-art')).toBeVisible();
+  await page.locator('#data-integration .offer-links a').first().click();
+  await expect(page.locator('[data-demo="efficiency"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.lab-section-nav a')).toHaveCount(4);
+  await expect(page.locator('.labmetric')).toHaveCount(4);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+  if(theme==='light')await page.locator('.theme-switch').click();
+ }
 });
