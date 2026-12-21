@@ -1,46 +1,5 @@
 (() => {
 'use strict';
-
-const $ = id => document.getElementById(id);
-const slugs = ['dashboards-analysis','calculators-simulators','data-integration','ongoing-data-partnership'];
-const panels = slugs.map($);
-const services = panels.map(panel => [panel.querySelector("h2").textContent]);
-let active=0,stage=0;
-function selectService(index) {
-  if (location.hash !== '#' + slugs[index]) history.pushState(null, '', '#' + slugs[index]);
-  show(index);
-}
-function fromHash() {
-  const index = slugs.indexOf(location.hash.slice(1));
-  if (index >= 0 || !location.hash || location.hash === '#industries') {
-    show(Math.max(index,0));
-    if (index >= 0 || location.hash === '#industries') $('guide').scrollIntoView({block:'start'});
-  }
-}
-const opts=rows=>rows.map((r,i)=>'<option value="'+i+'">'+r[0]+'</option>').join('');
-$('mobile').innerHTML=opts(services);
-$('mobile').onchange=e=>selectService(+e.target.value);
-services.forEach((s,i)=>{const b=document.createElement('button');
-  b.textContent = s[0];
-  b.onclick=()=>selectService(i);
-  $('choices').append(b)});
-
-function show(i){
-  active=i;
-  $('mobile').value=i;
-  [...$('choices').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
-  panels.forEach((panel,index) => { panel.hidden = index !== i; });
-$('process').textContent='How we work';
-  $('steps').replaceChildren();
-  processes[i].map(row=>row[0]).forEach((x,j)=>{const b=document.createElement('button');
-  b.innerHTML='<span>0'+(j+1)+'</span>'+x;
-  b.onclick=()=>step(j);
-    $('steps').append(b);
-  });
-  step(0);
-}
-
-// Each service has six stages: label, our work, customer input and deliverable.
 const processes=[
 [
 ['Discovery','We identify the decision your dashboard should support, such as which products to promote.','Tell us who uses the report and what they need to decide.','A shortlist of business questions and the metrics that answer them.'],
@@ -71,21 +30,36 @@ const processes=[
 ['Monthly delivery','We update agreed reports and investigate changes in performance.','Share business context and flag new questions before the review.','Updated reports, findings and actions for the next meeting.'],
 ['Continuous improvement','We review which analyses led to decisions and retire unused reports.','Tell us what helped and what has changed in the business.','A revised plan for the next month with priorities and owners.']
 ]];
-function step(j){
- stage=j;
- const [,work,input,result]=processes[active][j];
- [...$('steps').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===j));
- const render=(id,label,copy)=>$(id).innerHTML='<small>'+label+'</small><p>'+copy+'</p>';
- render('task','What we do',work);
- render('input','What we need from you',input);
- render('outcome','What you receive',result);
- $('next').textContent=j===5?'Start over ↺':'Next step →';
-}
-$('next').onclick=()=>step((stage+1)%6);
-show(0);
-$('delivery').hidden=false;
-$('interactive-services').hidden=false;
-window.addEventListener('hashchange', fromHash);
-fromHash();
-
+ const buttons=[...document.querySelectorAll('.sv-choice')],panels=[...document.querySelectorAll('.sv-panel')];
+ function show(slug){
+  const i=panels.findIndex(p=>p.id===slug);if(i<0)return;
+  panels.forEach((p,j)=>p.hidden=j!==i);buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  document.querySelector('#detail-title').textContent='Detailed delivery process · '+panels[i].querySelector('h2').textContent;
+  const details=document.querySelector('#detailed-process');details.replaceChildren();
+  for(const [stage,work,input,result] of processes[i]){
+   const row=document.createElement('div');row.className='sv-detail-row';
+   const title=document.createElement('h4');title.textContent=stage;row.append(title);
+   for(const [label,copy] of [['What we do',work],['What we need from you',input],['What you receive',result]]){
+    const block=document.createElement('div'),strong=document.createElement('strong'),p=document.createElement('p');strong.textContent=label;p.textContent=copy;block.append(strong,p);row.append(block);
+   }details.append(row);
+  }
+ }
+ function select(slug,scroll=false){
+  show(slug);if(location.hash!=='#'+slug)history.pushState(null,'','#'+slug);
+  document.querySelectorAll('.nav a[href*="services.html#"]').forEach(a=>{if(a.hash==='#'+slug)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+  if(scroll)document.querySelector('#guide').scrollIntoView({block:'start'});
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.service)));
+ document.querySelectorAll('a[href^="#"],a[href*="services.html#"]').forEach(a=>a.addEventListener('click',e=>{
+   const slug=a.getAttribute('href').split('#').pop();if(panels.some(p=>p.id===slug)){e.preventDefault();select(slug,true);a.closest('.drop')?.removeAttribute('open');document.querySelector('#nav')?.classList.remove('open');document.querySelector('.navtoggle')?.setAttribute('aria-expanded','false');}
+ }));
+ function fromHash(scroll=false){const slug=location.hash.slice(1);if(panels.some(p=>p.id===slug)){show(slug);if(scroll)document.querySelector('#guide').scrollIntoView({block:'start'});}else if(!slug||slug==='industries'){show(panels[0].id);if(scroll&&slug==='industries')document.querySelector('#guide').scrollIntoView({block:'start'});}}
+ window.addEventListener('popstate',()=>fromHash());window.addEventListener('hashchange',()=>fromHash(true));
+ show(panels[0].id);document.querySelector('#interactive-services').hidden=false;document.querySelector('#delivery-details').hidden=false;fromHash(true);
+ const $=id=>document.getElementById(id);
+ function calc(){const price=+$('sv-price').value,cost=+$('sv-cost').value,qty=+$('sv-qty').value,eur=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+  $('sv-price-value').textContent=eur(price);$('sv-cost-value').textContent=eur(cost);$('sv-qty-value').textContent=qty;
+  $('sv-revenue').textContent=eur(price*qty);$('sv-profit').textContent=eur((price-cost)*qty);$('sv-margin').textContent=((price-cost)/price*100).toFixed(1)+'%';
+ }
+ ['sv-price','sv-cost','sv-qty'].forEach(id=>$(id).addEventListener('input',calc));calc();
 })();

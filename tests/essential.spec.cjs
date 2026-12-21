@@ -168,32 +168,33 @@ test('essential: service-specific delivery steps and mobile deep links', async (
   const url = 'pages/services/services.html';
   await open(page, url + '#dashboards-analysis');
   await expect(page.locator('.offer-detail')).toHaveCount(4);
-  await expect(page.locator('#choices button')).toHaveCount(4);
-  await expect(page.locator('#mobile option')).toHaveCount(4);
-  const steps = page.locator('#steps button');
+  const choices = page.locator('#choices button');
+  await expect(choices).toHaveCount(4);
   const tasks = new Set();
-  for (const service of await page.locator('#choices button').all()) {
-    if (await service.isVisible()) await service.click();
-    else await page.selectOption('#mobile',String(tasks.size/6));
+  for (const service of await choices.all()) {
+    await service.click();
+    await expect(service).toHaveAttribute('aria-pressed','true');
     await expect(page.locator('.offer-detail:visible')).toHaveCount(1);
     await expect(page.locator('.offer-detail:visible dd')).toHaveCount(4);
-    await expect(steps).toHaveCount(6);
-    for (let i=0;i<6;i++) {
-      await expect(steps.nth(i)).toHaveAttribute('aria-pressed','true');
-      await expect(page.locator('.service-detail p')).toHaveCount(3);
-      tasks.add(await page.locator('#task p').innerText());
-      await page.locator('#next').click();
+    const detail=page.locator('#delivery-details');
+    if(!(await detail.evaluate(el=>el.open)))await detail.locator('summary').click();
+    const rows=detail.locator('.sv-detail-row');
+    await expect(rows).toHaveCount(6);
+    for(const row of await rows.all()){
+      await expect(row.locator('p')).toHaveCount(3);
+      tasks.add(await row.locator('p').first().innerText());
     }
-    await expect(steps.first()).toHaveAttribute('aria-pressed','true');
   }
   expect(tasks.size).toBe(24);
   await page.setViewportSize({width:390,height:850});
-  await page.selectOption('#mobile','2');
+  await expect(choices).toHaveCount(4);
+  for(const choice of await choices.all())await expect(choice).toBeVisible();
+  await choices.nth(2).click();
   await expect(page).toHaveURL(/#data-integration$/);
   await page.reload();
-  await expect(page.locator('#mobile')).toHaveValue('2');
-  await steps.nth(2).click();
-  await expect(page.locator('#outcome')).toContainText('workflow diagram');
+  await expect(choices.nth(2)).toHaveAttribute('aria-pressed','true');
+  await page.locator('#delivery-details summary').click();
+  await expect(page.locator('.sv-detail-row').nth(2)).toContainText('workflow diagram');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
