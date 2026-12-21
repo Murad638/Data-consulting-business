@@ -358,7 +358,10 @@ test('Academy catalogue launches real sets, records scores and counts unique ach
   await expect(page.locator('#streak')).toHaveText('1 day');
   await page.click('.competition summary');
   await expect(page.locator('#peer-form')).toHaveCount(0);
-  await expect(page.locator('[data-page=workspace] [data-go=round]')).toBeVisible();
+  await expect(page.locator('[data-page=workspace] [data-go=round]')).toHaveCount(0);
+  await chooseAcademy(page,'round');
+  await expect(page.locator('#round-status')).toBeVisible();
+  await chooseAcademy(page,'workspace');
   await page.click('[data-page=workspace] [data-go=tests]');
   await expect(page.locator('#courses a[href*="course=joins"]')).toContainText('Last score 1/10');
 });

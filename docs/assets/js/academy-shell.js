@@ -19,9 +19,13 @@
   });
   select?.addEventListener('change',()=>navigate(select.value));
   // The retired reference route now opens Coding Labs directly.
-  if(location.pathname.endsWith('/sql-lab.html')&&location.hash==='#reference'){
-    history.replaceState(null,'',location.pathname+location.search);
+  function retireReference(){
+    if(/\/sql-lab(?:\.html)?$/.test(location.pathname)&&location.hash==='#reference'){
+      history.replaceState(null,'',location.pathname+location.search);
+    }
   }
+  retireReference();
+  window.addEventListener('hashchange',retireReference);
   // Academy is the active marketing destination even on its deeper routes.
   document.querySelector('.site-header .nav a[href$="/academy/academy.html"]')?.setAttribute('aria-current','page');
 })();
