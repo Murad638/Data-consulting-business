@@ -1,3 +1,4 @@
+async function chooseDashboard(page,key){const mobile=page.locator('.al-mobile-report select');if(await mobile.isVisible())await mobile.selectOption(key);else await page.locator('[data-demo="'+key+'"]').click()}
 const {test,expect}=require('@playwright/test');
 test('ProDelta dark branding, redesigned homepage and responsive layout', async ({page},info)=>{
   await page.goto('./');
@@ -20,7 +21,7 @@ test('ProDelta dark branding, redesigned homepage and responsive layout', async 
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await page.goto('pages/analytics/work.html');
   await expect(page.locator('.lab')).toBeVisible();
-  await expect(page.locator('.lab')).toHaveCSS('background-color','rgb(27, 35, 40)');
+  await expect(page.locator('.lab')).toHaveCSS('background-color','rgb(24, 33, 32)');
   await page.getByRole('button',{name:'Switch to light theme'}).click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
@@ -65,13 +66,13 @@ test('integration and all nine Analytics Lab panels follow selected theme',async
  await diagram.screenshot({path:info.outputPath('prodelta-dark-integration.png'),animations:'disabled'});
  await page.goto('pages/analytics/work.html');
  const lab=page.locator('[data-lab]');
- await expect(lab).toHaveCSS('background-color','rgb(27, 35, 40)');
+ await expect(lab).toHaveCSS('background-color','rgb(24, 33, 32)');
  await expect(lab.locator('.labmetric').first()).toHaveCSS('background-color','rgb(32, 41, 47)');
- await expect(lab.locator('.subchart').first()).toHaveCSS('background-color','rgb(32, 41, 47)');
+ await expect(lab.locator('.subchart').first()).toHaveCSS('background-color','rgb(24, 33, 32)');
  await expect(lab.locator('svg text[fill="#405569"]').first()).toHaveCSS('fill','rgb(168, 187, 181)');
  await lab.screenshot({path:info.outputPath('prodelta-dark-analytics.png'),animations:'disabled'});
  for(const key of ['sales','funnel','profit','product','reliability','efficiency','customers','plan','billing']){
-  await lab.locator('[data-demo="'+key+'"]').click();
+  await chooseDashboard(page,key);
   await expect(lab.locator('.labmetric')).toHaveCount(4);
   await lab.locator('[data-period]').selectOption('first');
   await lab.locator('[data-segment]').selectOption({index:1});
@@ -92,9 +93,9 @@ test('default light even with dark system preference; dark calculator and data s
  await page.getByRole('button',{name:'Switch to dark theme'}).click();
  await expect(page.locator('#wavefield')).toBeVisible();
  await expect(page.locator('.pd-hero')).toHaveCSS('background-color','rgb(7, 27, 22)');
- await page.goto('pages/analytics/work.html');
+ await page.goto('pages/analytics/work.html#calculator');
  const calc=page.locator('#calculator');
- await expect(calc.locator('.simulator')).toHaveCSS('background-color','rgb(24, 33, 31)');
+ await expect(calc.locator('.simulator')).toHaveCSS('background-color','rgb(24, 33, 32)');
  await expect(calc.locator('.result')).toHaveCSS('background-color','rgb(20, 29, 27)');
  await expect(calc.locator('#profit')).toHaveText('€3,600');
  await calc.locator('#range5').evaluate(el=>{el.value='20';el.dispatchEvent(new Event('input',{bubbles:true}))});

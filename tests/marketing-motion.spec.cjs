@@ -33,7 +33,7 @@ test('sample offer, outcomes and relevant service demo links',async({page})=>{
  await page.goto('./');await expect(page.locator('.pd-outcomes a')).toHaveCount(3);
  await expect(page.locator('.pd-contact-card a[href*="sample=1"]')).toBeVisible();
  await page.goto('pages/services/services.html#data-integration');await expect(page.locator('#data-integration .offer-links a').first()).toHaveAttribute('href',/demo=efficiency/);
- await page.goto('pages/analytics/work.html');await expect(page.locator('.dp-demo-preview a')).toHaveCount(3);
+ await page.goto('pages/analytics/work.html');await expect(page.locator('.al-modes button')).toHaveCount(2);
  await page.goto('pages/company/contact.html?sample=1');await expect(page.locator('.dp-sample-intent')).toBeVisible();await expect(page.locator('textarea[name="question"]')).toHaveAttribute('placeholder',/sample dashboard/i);
 });
 test('touch service and Explore cards stay accessible and sample CTA is not floating',async({page},info)=>{
@@ -42,7 +42,7 @@ test('touch service and Explore cards stay accessible and sample CTA is not floa
  await expect(page.locator('.pd-contact-card a[href*="sample=1"]')).toBeVisible();
  for(const card of await page.locator('#services .pd-service').all()){await card.scrollIntoViewIfNeeded();await expect(card.locator('h3')).toBeVisible();await expect(card.locator('p')).toBeVisible();}
  await page.goto('pages/services/services.html');await expect(page.locator('.dp-mobile-contact')).toHaveCount(0);
- await page.goto('pages/analytics/work.html');const tile=page.locator('.dp-demo-tile').first();await tile.scrollIntoViewIfNeeded();await expect(tile).toHaveClass(/dp-preview-visible/);
+ await page.goto('pages/analytics/work.html');await expect(page.locator('.al-mobile-report select')).toBeVisible();await expect(page.locator('.al-mobile-report option')).toHaveCount(9);
 });
 test('homepage service cards respond to hover without changing the layout',async({page})=>{
  await page.goto('./');test.skip(!await page.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches),'Mouse interaction');
@@ -79,7 +79,7 @@ test('refined services and Lab retain functional navigation in both themes',asyn
   await expect(page.locator('#data-integration .sv-preview')).toBeVisible();
   await page.locator('#data-integration .offer-links a').first().click();
   await expect(page.locator('[data-demo="efficiency"]')).toHaveAttribute('aria-pressed','true');
-  await expect(page.locator('.lab-section-nav a')).toHaveCount(4);
+  await expect(page.locator('.al-modes button')).toHaveCount(2);
   await expect(page.locator('.labmetric')).toHaveCount(4);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   if(theme==='light')await page.locator('.theme-switch').click();
