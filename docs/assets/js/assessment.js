@@ -6,7 +6,7 @@ const courses=[...window.academyCatalog.courses,...window.academySubjects.course
 topics=[...topics,...window.academySubjects.topics];window.academySubjects.migrateLegacy();
 for(const course of courses) labels[course.id]=course.title;
 bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra,window.academySubjects.bank);
-  let kind='all';
+  let kind='quiz';
   const fields = ['search-tests','test-topic','test-level','test-time','test-access','test-mode'];
   function filter(){
     const [search,subject,level,duration,access,mode] = fields.map(id=>$(id).value);
@@ -21,7 +21,7 @@ bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra,window.
     } catch { /* The catalogue also works without storage. */ }
     const grid=$('courses');
     grid.replaceChildren();
-    $('mode-note').textContent=mode==='exam'?'The timer starts when you open a card. Feedback follows submission.':'No timer. Check each answer with hints and explanations.';
+    $('mode-note').textContent=kind==='certification'?'Certification mocks are always timed. Feedback follows submission.':mode==='exam'?'The timer starts when you open a card. Feedback follows submission.':'No timer. Check each answer with hints and explanations.';
     for(const c of courses){
       const format=c.kind==='certification'?'certification':c.id==='diagnostic'?'diagnostic':['engineer','senior','sql-interview','analyst','applied'].includes(c.id)?'mock':'quiz';
       if(kind!=='all' && format!==kind)continue;
@@ -55,15 +55,17 @@ bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra,window.
     $('matches').textContent=grid.children.length ? grid.children.length+' assessments' : 'No matches. Reset the filters to see all assessments.';
   }
 
-  function setKind(value){
+  function setKind(value,resetSubject=false){
+    if(resetSubject){$('test-topic').value=value==='certification'?'dbt':'';$('test-level').value='';$('test-time').value='';$('test-access').value='';$('search-tests').value='';}
     kind=value;
+    customView(false);
     for(const button of document.querySelectorAll('[data-kind]'))button.setAttribute('aria-pressed',String(button.dataset.kind===kind));
     filter();
   }
-  for(const button of document.querySelectorAll('[data-kind]'))button.onclick=()=>setKind(button.dataset.kind);
+  for(const button of document.querySelectorAll('[data-kind]'))button.onclick=()=>{setKind(button.dataset.kind,true);syncBuilder()};
   fields.forEach(id=>$(id).oninput=filter);
-for(const b of document.querySelectorAll('[data-ac-subject]'))b.onclick=()=>{$('test-topic').value=b.dataset.acSubject;$('test-topic').dispatchEvent(new Event('change'));setKind('all');filter()};
-  $('clear-tests').onclick=()=>{fields.slice(0,-1).forEach(id=>$(id).value='');setKind('all')};
+for(const b of document.querySelectorAll('[data-ac-subject]'))b.onclick=()=>{$('test-topic').value=b.dataset.acSubject;$('test-topic').dispatchEvent(new Event('change'));filter()};
+  $('clear-tests').onclick=()=>{fields.slice(0,-1).forEach(id=>$(id).value='');setKind('quiz')};
   filter();
 
 
@@ -75,9 +77,10 @@ function customView(open){
   panel('custom-toggle','custom',open);
   $('academy-home').hidden=open;
   document.querySelector('.start-here').hidden=open;
-  $('custom-toggle').textContent=open?'← Back to catalogue':'Custom assessment';
+  $('custom-toggle').setAttribute('aria-pressed',String(open));
+  for(const button of document.querySelectorAll('[data-kind]'))button.setAttribute('aria-pressed',String(!open&&button.dataset.kind===kind));
 }
-$('custom-toggle').onclick=()=>customView($('custom').hidden);
+$('custom-toggle').onclick=()=>customView(true);
 $('filter-toggle').onclick=()=>panel('filter-toggle','extra-filters',$('extra-filters').hidden);
 $('reading-toggle').onclick=()=>panel('reading-toggle','reading',$('reading').hidden);
 let state=null,zoom=0,storageOK=true;topics.forEach(t=>{labels[t.id]=t.label;const o=document.createElement('option');o.value=t.id;o.textContent=t.label;$('topic-select').append(o)});const eligible=()=>bank.filter(q=>q.form==null&&($('topic-select').value==='all'||q.topic===$('topic-select').value)&&($('difficulty-select').value==='all'||q.difficulty===$('difficulty-select').value));function catalog(){const n=eligible().length;$('catalog-count').textContent=n===0?'No questions available for this selection.':n<SESSION_SIZE?'This selection has fewer than 20 questions; all will be included.':'20 randomly selected questions per session';$('start-session').disabled=n===0;renderLibrary();renderResources()}['topic-select','difficulty-select'].forEach(id=>$(id).onchange=catalog);
@@ -241,11 +244,11 @@ function showCards(){screen('flashcards');const root=$('flashcards');root.replac
 function tick(){if(!state||state.finished||$('exam-session').hidden)return;const t=$('timer');if(state.mode==='practice'){t.textContent='No time limit';t.setAttribute('aria-label','Practice mode: no time limit');return}const left=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));t.textContent='Time left: '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');t.setAttribute('aria-label','Time remaining');if(left===0)finish()}
 $('start-session').onclick=()=>{const old=read(key,null);if(valid(old)&&!old.finished&&!window.confirm('Start a new session and replace saved progress?'))return;start($('topic-select').value,document.querySelector('[name=mode]:checked').value,shuffle(eligible()).slice(0,SESSION_SIZE).map(q=>q.id))};
 $('resume-session').onclick=()=>{const s=read(key,null);if(!valid(s))return;state=s;if(s.finished)results();else{screen('exam-session');render();tick()}};
-$('back-to-setup').onclick=()=>{if(state&&!state.finished&&!$('exam-session').hidden){save();if(state.mode==='exam'&&!window.confirm('Return to setup? Your timed assessment will continue counting down.'))return}home()};$('open-flashcards').onclick=showCards;$('prev').onclick=()=>{if(state.index>0){state.index--;save();render()}};$('next').onclick=next;$('flag').onclick=()=>{const id=current().id;state.flags[id]=!state.flags[id];save();render()};$('clear-answer').onclick=()=>{delete state.answers[current().id];save();render()};$('check-answer').onclick=()=>{const q=current();if(state.mode==='practice'&&complete(q)){state.checked[q.id]=true;save();render()}};$('finish').onclick=askSubmit;$('cancel-submit').onclick=()=>$('submit-dialog').close();$('confirm-submit').onclick=finish;$('font-size').onclick=()=>{zoom=(zoom+1)%3;document.body.style.setProperty('--question-scale',String([1,1.15,1.3][zoom]));$('font-size').textContent='Text size: '+['Standard','Large','Extra large'][zoom]};setInterval(tick,1000);const params=new URLSearchParams(location.search);if(params.get('kind')==='diagnostic')setKind('diagnostic');for(const [id,param] of [['topic-select','topic'],['difficulty-select','difficulty']]){const value=params.get(param);if([...$(id).options].some(o=>o.value===value))$(id).value=value}
+$('back-to-setup').onclick=()=>{if(state&&!state.finished&&!$('exam-session').hidden){save();if(state.mode==='exam'&&!window.confirm('Return to setup? Your timed assessment will continue counting down.'))return}home()};$('open-flashcards').onclick=showCards;$('prev').onclick=()=>{if(state.index>0){state.index--;save();render()}};$('next').onclick=next;$('flag').onclick=()=>{const id=current().id;state.flags[id]=!state.flags[id];save();render()};$('clear-answer').onclick=()=>{delete state.answers[current().id];save();render()};$('check-answer').onclick=()=>{const q=current();if(state.mode==='practice'&&complete(q)){state.checked[q.id]=true;save();render()}};$('finish').onclick=askSubmit;$('cancel-submit').onclick=()=>$('submit-dialog').close();$('confirm-submit').onclick=finish;$('font-size').onclick=()=>{zoom=(zoom+1)%3;document.body.style.setProperty('--question-scale',String([1,1.15,1.3][zoom]));$('font-size').textContent='Text size: '+['Standard','Large','Extra large'][zoom]};setInterval(tick,1000);const params=new URLSearchParams(location.search);if(['diagnostic','all','quiz','mock','certification'].includes(params.get('kind')))setKind(params.get('kind'));for(const [id,param] of [['topic-select','topic'],['difficulty-select','difficulty']]){const value=params.get(param);if([...$(id).options].some(o=>o.value===value))$(id).value=value}
 // The card filters and custom builder share the same subject, level and mode.
 const pairs=[['test-topic','topic-select'],['test-level','difficulty-select']];
 function syncBuilder(){
-  for(const [field,select] of pairs)$(select).value=$(field).value==='mixed'?'all':$(field).value||'all';
+  for(const [field,select] of pairs)$(select).value=field==='test-topic'&&$(field).value==='mixed'?'all':$(field).value||'all';
   document.querySelector('[name=mode][value='+$('test-mode').value+']').checked=true;
   catalog();
 }
@@ -259,7 +262,9 @@ $('clear-tests').addEventListener('click',syncBuilder);
 for(const radio of document.querySelectorAll('[name=mode]'))radio.onchange=()=>{$('test-mode').value=radio.value;filter()};
 if(params.get('mode')==='exam')$('test-mode').value='exam';
 if(params.has('topic')||params.has('difficulty')||params.has('retry')) customView(true);
+if(params.get('kind')==='certification')$('test-topic').value='dbt';
 if(params.has('subject')&&[...$('test-topic').options].some(o=>o.value===params.get('subject'))){$('test-topic').value=params.get('subject');syncBuilder();filter();}
+if(params.get('kind')==='certification'){syncBuilder();filter();}
 if(params.get('mode')==='exam')document.querySelector('[name=mode][value=exam]').checked=true;
 home();
 $('courses').addEventListener('click',event=>{
@@ -318,6 +323,7 @@ if(params.get('from')==='lessons'){
   exit.href='sql-lab.html';
 }
 launchCourse(params);
+if(params.has('flashcards'))showCards();
 if(params.get('retry')==='mistakes'){
   const retry=btn('Practise missed questions',()=>{
     const old=read(key,null);

@@ -37,6 +37,15 @@
     if([...days].some(d=>[1,2,3,4,5,6].every(n=>days.has(d-n))))badges.push('Seven days');
     $('badges').textContent=badges.join(' · ')||'Earn your first XP';
   }
+  window.renderAcademyOverview=()=>{
+    const data=progress.read();
+    const sessions=data.history.filter(r=>r.scores&&Object.values(r.scores).some(s=>s.total>0));
+    const values=sessions.map(r=>{const counts=Object.values(r.scores);return counts.reduce((n,s)=>n+s.right,0)/counts.reduce((n,s)=>n+s.total,0)});
+    $('overview-assessments').textContent=String(sessions.length);
+    $('overview-mistakes').textContent=String(bank.filter(q=>data.mistakes.includes(q.id)).length);
+    $('overview-score').textContent=values.length?Math.round(values.reduce((a,b)=>a+b,0)/values.length*100)+'%':'—';
+  };
+  window.renderAcademyOverview();
   window.renderPracticeWorkspace = () => {
     const data = progress.read();
     achievements(data);

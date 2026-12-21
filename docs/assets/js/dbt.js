@@ -37,7 +37,7 @@ const doc=t=>'<a href="'+topics[t][1]+'" target="_blank" rel="noopener">Read the
 let page='home',active='practice';
 function paint(html,view,focus=true){
  page=view;
- document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===view)));
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===view)));
  document.querySelector('#misses').textContent=mistakes().length;
  app.innerHTML=html;
  if(focus){

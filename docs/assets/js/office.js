@@ -214,6 +214,8 @@
       const work=data.offices[role.id] ||= {completed:0,queries:[],memo:''};
       fn(work);
     });
+    const badge=$('roles').querySelector('[data-company="'+role.id+'"] small');
+    if(badge){const count=saved(role.id).completed;badge.textContent=count===3?'Review work · 3/3':count+' / 3 complete'}
   }
   function table(where,columns,rows){
     const t=el('table','');
@@ -302,29 +304,25 @@
       $('send-memo').hidden=complete;
     }
   }
-  window.showOffice=key=>{
+  window.showOffice=()=> {
     cancel();
-    if(key==='office'){
-      $('roles').replaceChildren();
-      for(const r of roles){
-        const card=el('section','','box');
-        const count=saved(r.id).completed;
-        const row=el('div','','work-actions');
-        const open=el('button',count===3?'Review work →':count?'Open inbox →':'Join team →','btn');
-        open.dataset.go='desk';
-        open.onclick=()=>{window.officeRole=r.id};
-        row.append(el('small',count+' / 3 complete'),open);
-        const note=el('div','','mail-preview');
-        note.append(el('b',r.manager+'  ·  Your manager'),el('p',stories[r.id].mail[0]));
-        card.append(el('small',r.sector+' · '+r.company),el('h2',r.role),el('strong',stories[r.id].goal),note,row);
-        $('roles').append(card);
-      }
-    }else{
-      role=roles.find(r=>r.id===window.officeRole)||roles[0];
-      $('position').textContent=role.sector+' · '+role.role;
-      $('employer').textContent=role.company;
-      showStep(Math.min(2,saved(role.id).completed));
+    role=roles.find(r=>r.id===window.officeRole)||roles[0];
+    window.officeRole=role.id;
+    $('roles').replaceChildren();
+    for(const r of roles){
+      const count=saved(r.id).completed;
+      const button=el('button',r.company,'pd-ac-company');
+      button.type='button';
+      button.dataset.go='desk';
+      button.dataset.company=r.id;
+      button.setAttribute('aria-pressed',String(r.id===role.id));
+      button.append(el('small',count===3?'Review work · 3/3':count+' / 3 complete'));
+      button.onclick=()=>{window.officeRole=r.id};
+      $('roles').append(button);
     }
+    $('position').textContent=role.sector+' · '+role.role;
+    $('employer').textContent=role.company;
+    showStep(Math.min(2,saved(role.id).completed));
   };
   const spec=el('p','');
   spec.id='task-spec';
