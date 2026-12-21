@@ -23,3 +23,16 @@ test('services uses the homepage process and readable previews on both screen si
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBeTruthy();
  }
 });
+
+
+test('detailed Services column labels retain brand green in both themes',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.goto('pages/services/services.html');
+ await page.locator('#delivery-details summary').click();
+ const labels=page.locator('.sv-detail-header span').nth(1);
+ await expect(labels).toHaveCSS('color','rgb(8, 127, 120)');
+ await page.getByRole('button',{name:'Switch to dark theme'}).click();
+ await expect(labels).toHaveCSS('color','rgb(112, 219, 184)');
+ await page.setViewportSize({width:390,height:850});
+ await expect(page.locator('.sv-detail-row strong').first()).toHaveCSS('color','rgb(112, 219, 184)');
+});
