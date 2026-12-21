@@ -37,7 +37,6 @@ html[data-theme=dark] .service-art{--pd-surface:#1c2429;--pd-soft:#222c33;--pd-b
 html[data-theme=dark] .service-art.art-analytics,html[data-theme=dark] .service-art.art-integration :is(.service-sources,.service-db){color:#88b2d8}
 html[data-theme=dark] .service-art.art-calculator{color:#a7a5e0}
 html[data-theme=dark] .service-art.art-partnership{color:#e4b575}
-.art-training{color:#7375b5}.training-code{display:grid;gap:8px;padding:12px}.training-code i{height:4px;width:75%;border-radius:3px;background:currentColor}.training-code i:nth-child(2){width:50%}.training-code i:nth-child(3){width:85%;background:var(--pd-green)}
 
 /* Consultation services */
 .services-page,.analytics-page{--ref-surface:#fff;--ref-muted:#f5f7f9;--ref-line:#dfe5e8;--ref-heading:#23343d;--ref-teal:#087f78}
@@ -154,7 +153,7 @@ html[data-theme=dark] .analytics-page .lab :is(.subchart,.labtable,.labinsight){
 .prodelta-wordmark,.pipeline-emblem{font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",Arial,sans-serif}
 
 /* One cohesive brand language for service illustrations; category colour remains on real data charts. */
-.service-art:is(.art-analytics,.art-calculator,.art-integration,.art-partnership,.art-training){color:#8496a5}
+.service-art:is(.art-analytics,.art-calculator,.art-integration,.art-partnership){color:#8496a5}
 .service-art.art-analytics .service-chart-bars i{background:#8496a5}
 .service-art.art-analytics .service-chart-bars i:last-child{background:var(--pd-green)}
 .service-art.art-calculator .service-sliders i:after{background:var(--pd-green)}
@@ -162,7 +161,7 @@ html[data-theme=dark] .analytics-page .lab :is(.subchart,.labtable,.labinsight){
 .service-art.art-integration :is(.service-sources,.service-db){color:#8496a5}
 .service-art.art-partnership .service-status{border-color:var(--pd-green);border-right-color:var(--pd-border)}
 .service-art.art-partnership .service-status span{color:var(--pd-green)}
-html[data-theme=dark] .service-art:is(.art-analytics,.art-calculator,.art-integration,.art-partnership,.art-training),
+html[data-theme=dark] .service-art:is(.art-analytics,.art-calculator,.art-integration,.art-partnership),
 html[data-theme=dark] .service-art.art-integration :is(.service-sources,.service-db){color:#a7b5bf}
 html[data-theme=dark] .service-art.art-analytics .service-chart-bars i:not(:last-child){background:#a7b5bf}
 
@@ -232,3 +231,27 @@ html[data-theme=dark] .contact-page .contact-centered .sidebox{background:var(--
  .contact-page .contact-centered .form>label{grid-column:1/-1!important}
  .contact-page .contact-centered .sidebox{padding:16px}
 }
+
+/* Common brand layer for all public pages; keep learning/editor controls and data series intact. */
+:root{--pd-site-font:Geist,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--pd-site-surface:#fff;--pd-site-soft:#f5f7f8;--pd-site-line:#dfe5e7;--pd-site-heading:#23343d;--pd-site-accent:#087f78;font-family:var(--pd-site-font)}
+html[data-theme=dark]{--pd-site-surface:#101616;--pd-site-soft:#1b2227;--pd-site-line:#344148;--pd-site-heading:#f2f5f7;--pd-site-accent:#70dbb8}
+body,body.workspace-page,.editorial-body .learn-note{font-family:var(--pd-site-font)}
+/* All the ordinary page headers share a neutral surface and typography.
+   Full-screen assessment and SQL workspaces retain their specialised UI. */
+main:not(.homepage) .pagehero{background:var(--pd-site-soft);border-bottom:1px solid var(--pd-site-line)}
+html[data-theme=dark] main:not(.homepage) .pagehero{background:var(--pd-site-soft)}
+main:not(.homepage) .pagehero h1{color:var(--pd-site-heading)}
+body.insights-page .insights-intro{background:var(--pd-site-soft);border-bottom:1px solid var(--pd-site-line)}
+html[data-theme=dark] body.insights-page .insights-intro{background:var(--pd-site-soft)}
+body.insights-page .insights-intro h1{color:var(--pd-site-heading)}
+/* Shared six-question FAQ, used on both the homepage and Contact. */
+.shared-faq{background:var(--pd-site-soft);border-block:1px solid var(--pd-site-line);padding:45px 0}
+.shared-faq .pd-section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:27px}
+.shared-faq .pd-section-head h2{color:var(--pd-site-heading);font-size:clamp(29px,3vw,42px);font-weight:680;letter-spacing:-.05em;line-height:1.13}
+.shared-faq .faq{max-width:none;display:block;width:100%;margin:0}
+.shared-faq .faq>details,.contact-page .shared-faq .faq>details{background:var(--pd-site-surface);border:1px solid var(--pd-site-line);border-radius:7px;margin:0 0 8px;padding:0}
+.shared-faq .faq>details>summary{padding:14px 18px;font-size:15px;cursor:pointer}
+.shared-faq .faq>details>p{padding:0 18px 15px;font-size:14px;line-height:1.55}
+@media(max-width:760px){.shared-faq{padding:30px 0}.shared-faq .pd-section-head{margin-bottom:19px}.shared-faq .faq>details>summary{font-size:14px;padding:13px}.shared-faq .faq>details>p{padding:0 13px 13px}}
+.contact-page .section.shared-faq{padding:45px 0}
+@media(max-width:760px){.contact-page .section.shared-faq{padding:30px 0}}

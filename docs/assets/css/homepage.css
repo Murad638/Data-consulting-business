@@ -658,11 +658,9 @@ html[data-theme=dark] .pd-hero-v2 .pd-lead{color:#bed3cb}
 html[data-theme=dark] .homepage .report-bars i:not(:last-child),html[data-theme=dark] .homepage .mini-ui-bars i:not(:last-child){background:#88b2d8}
 
 
-/* Connected process, open layout, with a slow data pulse behind the milestones. */
+/* Connected process, open layout; static connector lines only. */
 .pd-work-steps{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:visible;background:none;border:0;border-radius:0;padding:8px 0 12px}
-.pd-work-steps:before,.pd-work-steps:after{content:"";position:absolute;pointer-events:none;top:42px;left:16.667%;right:16.667%;height:1px;background:repeating-linear-gradient(90deg,#8496a5 0 5px,transparent 5px 10px);opacity:.6}
-.pd-work-steps:after{right:auto;width:9px;height:9px;top:38px;border-radius:50%;background:var(--pd-green);box-shadow:0 0 9px var(--pd-green);opacity:1;animation:pdProcessPulse 5.5s linear infinite}
-@keyframes pdProcessPulse{0%{left:16.667%;opacity:0}10%{opacity:1}90%{opacity:1}100%{left:83.333%;opacity:0}}
+.pd-work-steps:before{content:"";position:absolute;pointer-events:none;top:42px;left:16.667%;right:16.667%;height:1px;background:repeating-linear-gradient(90deg,#8496a5 0 5px,transparent 5px 10px);opacity:.6}
 .pd-work-step,.pd-work-step+.pd-work-step{position:relative;z-index:1;border:0;display:grid;justify-items:center;text-align:center;align-content:start;padding:0 24px;gap:13px}
 .pd-work-step h3{font-size:20px;margin-top:0;margin-bottom:7px}
 .pd-work-step p{max-width:340px;font-size:14px;line-height:1.55}
@@ -674,17 +672,16 @@ html[data-theme=dark] .homepage .report-bars i:not(:last-child),html[data-theme=
 .process-deliver{display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-bottom:19px}
 .process-deliver i{display:block;width:6px;height:11px;border-radius:2px 2px 0 0;background:#8496a5}
 .process-deliver i:nth-child(2){height:17px}.process-deliver i:nth-child(3){height:23px}.process-deliver i:nth-child(4){height:29px;background:var(--pd-green)}
-/* Intentional graphite band: one focal section rather than a succession of pale panels. */
-.homepage .pd-explore{--pd-surface:#26343d;--pd-soft:#202b33;--pd-border:#43525b;--pd-title:#f2f6f7;--pd-copy:#c5d0d5;--pd-green:#70dbb8;background:#202b33;color:#f2f6f7}
-html[data-theme=dark] .homepage .pd-explore{background:#151e24;--pd-surface:#202b33;--pd-soft:#151e24;--pd-border:#39464f}
-.homepage .pd-explore .analytics-art{background:#34464e}
-.homepage .pd-explore .academy-card .explore-visual{background:#263f3e}
-.homepage .pd-explore .article-art{background:#3a4855}
+/* Theme-consistent Explore section. The illustration panels remain visually distinct. */
+.homepage .pd-explore{background:var(--pd-soft);color:var(--pd-title);border-block:1px solid var(--pd-border)}
+.homepage .pd-explore-card{background:var(--pd-surface);border-color:var(--pd-border)}
+.homepage .pd-explore .analytics-art{background:#e8eff1}
+.homepage .pd-explore .academy-card .explore-visual{background:#e8eeee}
+.homepage .pd-explore .article-art{background:#e7edf3}
+html[data-theme=dark] .homepage .pd-explore .analytics-art{background:#263b3d}
+html[data-theme=dark] .homepage .pd-explore .academy-card .explore-visual{background:#20342f}
+html[data-theme=dark] .homepage .pd-explore .article-art{background:#293847}
 .homepage .pd-explore .mini-ui-bars i:last-child,.homepage .pd-explore .mini-paper-chart b:last-child{background:#087f78}
-.homepage .pd-explore .demo-open{color:var(--pd-green)}
-/* Dialog retains the page's actual light/dark theme despite the graphite band. */
-.homepage .pd-explore .dashboard-dialog{--pd-surface:#fff;--pd-soft:#f5f7f8;--pd-title:#202b33;--pd-copy:#52616a;--pd-border:#dfe5e7;--pd-green:#087f78}
-html[data-theme=dark] .homepage .pd-explore .dashboard-dialog{--pd-surface:#101616;--pd-soft:#1b2227;--pd-title:#f2f5f7;--pd-copy:#b7c4c9;--pd-border:#344148;--pd-green:#70dbb8}
 @media(max-width:760px){
  .pd-work-steps{grid-template-columns:1fr;padding:5px 0 0;gap:16px}
  .pd-work-step,.pd-work-step+.pd-work-step{grid-template-columns:46px minmax(0,1fr);justify-items:start;text-align:left;align-items:center;padding:0;gap:13px}
@@ -693,6 +690,5 @@ html[data-theme=dark] .homepage .pd-explore .dashboard-dialog{--pd-surface:#1016
  .process-deliver{padding-bottom:12px;gap:3px}.process-deliver i{width:4px;height:8px}.process-deliver i:nth-child(2){height:12px}.process-deliver i:nth-child(3){height:17px}.process-deliver i:nth-child(4){height:21px}
  .pd-work-step h3{font-size:17px;margin-bottom:4px}.pd-work-step p{font-size:13px;max-width:none}
  .pd-work-steps:before{top:20px;bottom:25px;left:22px;right:auto;height:auto;width:1px;background:repeating-linear-gradient(180deg,#8496a5 0 5px,transparent 5px 10px)}
- .pd-work-steps:after{display:none}
 }
-@media(prefers-reduced-motion:reduce){.pd-work-steps:after{display:none;animation:none}}
+

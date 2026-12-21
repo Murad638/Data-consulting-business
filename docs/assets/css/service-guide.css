@@ -22,7 +22,7 @@ html[data-theme="dark"] #guide{--g:#72d9c8;--l:#384c46;--card:#18211f;--tint:#20
 #guide p {color:var(--muted)}
 #interactive-services>p {font-size:18px}
 #guide .service-layout {margin:26px 0 32px;display:grid;grid-template-columns:1fr}
-#guide #choices {display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+#guide #choices {display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
 #guide #choices button {padding:14px 8px;text-align:center;font-weight:620;font-size:16px}
 
 #guide svg {flex:none;color:var(--g)}
@@ -97,8 +97,6 @@ html[data-theme="dark"] #guide{--g:#72d9c8;--l:#384c46;--card:#18211f;--tint:#20
 #guide .sector-examples p{margin:0}
 #guide .offer-detail .offer-lead{margin:14px 0 24px}
 #guide #delivery{margin-top:32px}
-#guide #workshop{margin:20px 0 12px;font-weight:650}
-#guide #lesson{margin-top:8px}
 #guide .offer-links a{color:var(--g);text-decoration:underline;text-underline-offset:4px}
 @media(max-width:980px){
  #guide #choices{display:none}

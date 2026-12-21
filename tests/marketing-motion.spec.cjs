@@ -22,7 +22,7 @@ test('reduced motion keeps data streams static and normal motion animates the fu
 test('shared service examples and integration motion markup',async({page})=>{
  await page.goto('./');await expect(page.locator('#services .pd-service')).toHaveCount(4);
  await expect(page.locator('.architecture-flow .arch-view')).toHaveCount(4);
- await page.goto('pages/services/services.html');await expect(page.locator('.offer-detail')).toHaveCount(5);await expect(page.locator('.offer-detail .link').first()).toHaveAttribute('href',/demo=profit#demo-profit$/);
+ await page.goto('pages/services/services.html');await expect(page.locator('.offer-detail')).toHaveCount(4);await expect(page.locator('.offer-detail .link').first()).toHaveAttribute('href',/demo=profit#demo-profit$/);
 });
 test('integration connections animate and respect reduced motion',async({page})=>{
  await page.goto('./');const diagram=page.locator('.architecture-flow');await diagram.scrollIntoViewIfNeeded();
@@ -92,11 +92,26 @@ test('Geist typography and cohesive process visuals respect mobile and motion se
  expect(await page.evaluate(async()=>{await document.fonts.load('600 16px Geist');return [...document.fonts].some(f=>f.family==='Geist'&&f.status==='loaded')})).toBe(true);
  expect(await page.locator('html').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Geist');
  const process=page.locator('#process');await expect(process.locator('.process-icon')).toHaveCount(3);
- await expect(page.locator('.pd-explore')).toHaveCSS('background-color','rgb(32, 43, 51)');
- await page.emulateMedia({reducedMotion:'reduce'});expect(await process.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('none');
+ await expect(page.locator('.pd-explore')).toHaveCSS('background-color','rgb(245, 247, 248)');
+ expect(await process.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('none');
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
  await page.goto('pages/company/about.html');await expect(page.locator('.career')).toBeVisible();
  await page.goto('pages/company/contact.html');await expect(page.locator('#inquiry')).toBeVisible();
  await expect(page.locator('#inquiry')).toHaveAttribute('action','https://formspree.io/f/mqpqoolj');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+});
+
+test('shared brand, four service offers and identical FAQ on homepage and Contact',async({page})=>{
+ await page.goto('./');
+ const questions=await page.locator('#faq details').allTextContents();
+ await expect(page.locator('#faq details')).toHaveCount(6);
+ await page.goto('pages/company/contact.html');
+ expect(await page.locator('#faq details').allTextContents()).toEqual(questions);
+ await page.locator('#faq details summary').first().click();await expect(page.locator('#faq details p').first()).toBeVisible();
+ await expect(page.locator('#inquiry select option').filter({hasText:'Corporate training'})).toHaveCount(0);
+ for(const url of ['pages/academy/academy.html','pages/academy/assessment.html','pages/academy/sql-lab.html','pages/academy/dbt.html','pages/insights/insights.html','pages/insights/data-contracts.html','pages/company/privacy.html']){
+  await page.goto(url);
+  expect(await page.locator('body').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Geist');
+  await expect(page.locator('header a[href*="corporate-training"]')).toHaveCount(0);
+ }
 });

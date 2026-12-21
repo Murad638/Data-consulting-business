@@ -164,13 +164,12 @@ test('essential: contact form (mocked)',async({page})=>{await open(page,'pages/c
 test('essential: dashboard',async({page})=>{await open(page,'pages/analytics/work.html');const lab=page.locator('[data-lab]');await lab.locator('[data-demo="profit"]').click();await expect(lab.locator('.labmetric')).toHaveCount(4);await lab.locator('[data-period]').selectOption('first');await expect(lab.locator('[data-results]')).not.toContainText(/NaN|Infinity|undefined/);});
 
 
-test('essential: service-specific delivery steps, training and mobile deep links', async ({page})=>{
+test('essential: service-specific delivery steps and mobile deep links', async ({page})=>{
   const url = 'pages/services/services.html';
-  await open(page, url + '#corporate-training');
-  await expect(page.locator('#corporate-training select')).toHaveCount(0);
-  await expect(page.locator('#corporate-training dt')).toHaveCount(4);
-  await expect(page.locator('#corporate-training')).toContainText('Data automation with Python');
-  await expect(page.locator('#actions a').first()).toHaveAttribute('href', /topic=training#inquiry$/);
+  await open(page, url + '#dashboards-analysis');
+  await expect(page.locator('.offer-detail')).toHaveCount(4);
+  await expect(page.locator('#choices button')).toHaveCount(4);
+  await expect(page.locator('#mobile option')).toHaveCount(4);
   const steps = page.locator('#steps button');
   const tasks = new Set();
   for (const service of await page.locator('#choices button').all()) {
@@ -187,7 +186,7 @@ test('essential: service-specific delivery steps, training and mobile deep links
     }
     await expect(steps.first()).toHaveAttribute('aria-pressed','true');
   }
-  expect(tasks.size).toBe(30);
+  expect(tasks.size).toBe(24);
   await page.setViewportSize({width:390,height:850});
   await page.selectOption('#mobile','2');
   await expect(page).toHaveURL(/#data-integration$/);
@@ -234,7 +233,7 @@ test('essential: Academy workspace, technical projects and coaching inquiries', 
     await expect(page.locator('#inquiry select')).toHaveValue(new RegExp(minutes+' min'));
     await expect(page.locator('#inquiry h3')).toContainText('Request an interview session');
     await expect(page.locator('#inquiry [name=business]')).toBeHidden();
-    await page.selectOption('#inquiry select','Corporate training');
+    await page.selectOption('#inquiry select','Dashboards & Analysis');
     await expect(page.locator('#inquiry [name=business]')).toBeVisible();
     await expect(page.locator('#inquiry h3')).toHaveText('Describe your business needs');
   }
