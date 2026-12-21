@@ -92,7 +92,7 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('#nav summary').filter({hasText:'Academy'})).toHaveCount(0);
  await page.locator('#nav').getByRole('link',{name:'Academy',exact:true}).click();
  await expect(page).toHaveURL(/academy\/academy\.html$/);
- await expect(page.getByRole('heading',{name:'ProDelta Academy'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Build skills that matter at work.',exact:true})).toBeVisible();
  await page.click('.tile[data-go=tests]');
  await expect(page.locator('#extra-filters')).toBeHidden();
  await page.click('#custom-toggle');
@@ -232,7 +232,9 @@ test('essential: Academy workspace, technical projects and coaching inquiries', 
   await expect(page.locator('#interviews')).toBeInViewport();
   for(const [i,minutes] of ['30','60'].entries()){
     if(i) await open(page,home+'#interviews');
-    await page.locator('#interviews a').nth(i).click();
+    const inquiry=page.locator('#interviews').getByRole('link',{name:new RegExp('Request '+minutes+' minutes')});
+    await expect(inquiry).toHaveAttribute('href',new RegExp('contact\\.html\\?topic='+['practice','simulation'][i]+'#inquiry$'));
+    await inquiry.click();
     await expect(page.locator('#inquiry select')).toHaveValue(new RegExp(minutes+' min'));
     await expect(page.locator('#inquiry h3')).toContainText('Request an interview session');
     await expect(page.locator('#inquiry [name=business]')).toBeHidden();
@@ -664,12 +666,14 @@ test('dbt mixed mock gives no partial credit and restores checked boxes',async({
   expect(picks.topics).toBe(8);
   expect(picks.multi.length).toBeGreaterThanOrEqual(8);
   const jump=async i=>{
-    await page.click('details summary');
+    const navigator=page.locator('#app details').filter({has:page.locator('.jump')});
+    await expect(navigator).toHaveCount(1);
+    if(!(await navigator.evaluate(el=>el.open)))await navigator.locator('summary').click();
     await page.click('[data-act=jump-'+i+']');
   };
   await jump(picks.multi[0]);
   await page.check('[data-act=answer-0]');
-  await expect(page.locator('summary')).toContainText('0 answered');
+  await expect(page.locator('#app details').filter({has:page.locator('.jump')}).locator('summary')).toContainText('0 answered');
   await page.reload();
   await page.click('[data-act=exam]');
   await expect(page.locator('[data-act=answer-0]')).toBeChecked();
@@ -677,7 +681,7 @@ test('dbt mixed mock gives no partial credit and restores checked boxes',async({
   await page.check('[data-act=answer-1]');
   await page.check('[data-act=answer-0]');
   await expect(page.locator('.feedback')).toHaveCount(0);
-  await expect(page.locator('summary')).toContainText('1 answered');
+  await expect(page.locator('#app details').filter({has:page.locator('.jump')}).locator('summary')).toContainText('1 answered');
   page.once('dialog',d=>d.accept());
   await page.click('[data-act=finish]');
   await expect(page.locator('h1')).toContainText('1 / 65');
