@@ -95,7 +95,7 @@ test('essential: navigation',async({page})=>{
  await expect(page.getByRole('heading',{name:'Build skills that matter at work.',exact:true})).toBeVisible();
  await page.click('.tile[data-go=tests]');
  await expect(page.locator('#extra-filters')).toBeVisible();
- await expect(page.locator('#custom-toggle,#test-time,#test-mode,#test-access,#filter-toggle,.ac-subject-tabs')).toHaveCount(0);
+ await expect(page.locator('#custom-toggle,#test-time,#test-mode,#filter-toggle,.ac-subject-tabs')).toHaveCount(0);
  await expect(page.locator('#reading')).toBeHidden();
  await page.click('#reading-toggle');
  await expect(page.locator('#reading')).toBeVisible();
@@ -323,6 +323,13 @@ test('Academy catalogue launches real sets, records scores and counts unique ach
   await expect(page.locator('#courses a')).toHaveCount(19);
   await page.click('[data-kind=mock]');
   await expect(page.locator('#courses a')).toHaveCount(5);
+  await expect(page.locator('#test-access')).toBeVisible();
+  await page.selectOption('#test-access','pro');
+  await expect(page.locator('#courses a')).toHaveCount(4);
+  await expect(page.locator('#courses .premium')).toHaveCount(4);
+  await page.selectOption('#test-access','free');
+  await expect(page.locator('#courses a')).toHaveCount(1);
+  await page.selectOption('#test-access','');
   await page.click('#courses a[href*="course=analyst"]');
   await expect(page.locator('#navigator button')).toHaveCount(20);
   page.once('dialog',dialog=>dialog.accept());
@@ -497,7 +504,7 @@ test('SQL lessons return to Academy and reveal answers after three failed submis
   await expect(page.locator('#sql-solution-panel')).toBeHidden();
   await page.fill('#sql-editor','SELECT 1');
   await page.click('#sql-run');
-  await expect(page.locator('#sql-status')).toContainText('Preview only');
+  await expect(page.locator('#sql-status')).toHaveText('Query completed.');
   await expect(page.locator('#sql-count')).toContainText('Submissions: 0');
   for(let i=1;i<=3;i++){
     await page.click('#sql-check');
