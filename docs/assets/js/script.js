@@ -191,7 +191,7 @@ function initMarketingMotion(){
  if(!heading||!kpis||!chart||!link)return;
  const original={heading:heading.textContent,kpis:kpis.innerHTML,chart:chart.innerHTML,chartLabel:chart.getAttribute('aria-label'),href:link.getAttribute('href')};
  // All additional previews use the same deterministic synthetic models as Analytics Lab.
- const slides=[{name:'Sales',title:original.heading,kpis:original.kpis,chart:original.chart,chartLabel:original.chartLabel,href:original.href}];
+ const slides=[{name:'Sales',title:original.heading,kpis:original.kpis,chart:original.chart,chartLabel:original.chartLabel,href:original.href+'?demo=sales'}];
  const specs=[
   ['customers','Customers','Customer analytics',['active','repeatshare','new'],'donut'],
   ['reliability','Operations','Pipeline reliability',['runs','successrate','failed'],'line'],
@@ -244,7 +244,8 @@ function initMarketingMotion(){
    slides.push({name,title,metrics,chartLabel:'Illustrative '+d.name+' chart, January to June 2026. '+metrics.map(m=>m.join(': ')).join('; '),href:original.href+'?demo='+key,svg:previewChart(key,type,d,a,rows)});
   });
  }
- let current=0,visible=true,timer=0;
+ let current=0,visible=true,timer=0,paused=false;
+ const prev=root.querySelector(".preview-prev"),next=root.querySelector(".preview-next"),pause=root.querySelector(".preview-pause"),count=root.querySelector(".preview-count");
  function render(i){
   current=i;const slide=slides[i];
   heading.textContent=slide.title;
@@ -252,17 +253,23 @@ function initMarketingMotion(){
   chart.classList.toggle('hero-chart-alternate',!!slide.svg);
   chart.innerHTML=slide.svg||slide.chart;chart.setAttribute('aria-label',slide.chartLabel);
   link.setAttribute('href',slide.href);
-  link.textContent=i===0?'Explore interactive dashboards ↗':'Explore this dashboard ↗';
+  link.textContent='Open dashboard ↗'; if(count)count.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
   
   if(!motion.matches&&typeof kpis.animate==='function'){
    const frames=[{opacity:.25,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}];
    [kpis,chart].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.animate(frames,{duration:240,easing:'ease-out'});});
   }
  }
- function schedule(){clearTimeout(timer);if(!motion.matches&&visible&&!document.hidden){timer=setTimeout(()=>{render((current+1)%slides.length);schedule();},2000);}}
+ function schedule(){clearTimeout(timer);if(!paused&&!motion.matches&&visible&&!document.hidden){timer=setTimeout(()=>{render((current+1)%slides.length);schedule();},5500);}}
  document.addEventListener('visibilitychange',schedule);
  motion.addEventListener?.('change',schedule);
  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule();},{threshold:.1});observer.observe(root);}
+ function userPause(value){paused=value;if(pause){pause.textContent=value?'▶':'Ⅱ';pause.setAttribute('aria-pressed',String(value));pause.setAttribute('aria-label',value?'Resume dashboard previews':'Pause dashboard previews');}schedule();}
+ prev?.addEventListener('click',()=>{userPause(true);render((current+slides.length-1)%slides.length);});
+ next?.addEventListener('click',()=>{userPause(true);render((current+1)%slides.length);});
+ pause?.addEventListener('click',()=>userPause(!paused));
+ root.addEventListener('focusin',()=>{if(!paused)clearTimeout(timer);});
+ root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))schedule();});
  render(0);schedule();
 }
 document.addEventListener('DOMContentLoaded',initMarketingMotion);
