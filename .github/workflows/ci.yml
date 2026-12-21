@@ -24,18 +24,41 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
       - uses: actions/checkout@v4
+        with:
+          # PR merge checkout plus first parents, so diff includes all changes
+          # introduced by the PR, not unrelated changes on the target branch.
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run test:unit
-      - run: npx playwright install --with-deps --only-shell chromium
-      - name: Essential browser checks
-        if: github.event_name != 'workflow_dispatch'
-        run: npx playwright test tests/essential.spec.cjs --project=desktop --workers=4 --reporter=list
-      - name: Full regression (manual)
+      - run: node --test tests/ci-plan.test.cjs
+      - name: Cache Chromium headless shell
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-shell-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json') }}
+      - run: npx playwright install --only-shell chromium
+      - name: Verify browser and install missing system dependencies only if needed
+        shell: bash
+        run: |
+          probe='require("@playwright/test").chromium.launch().then(async b=>{await b.close()}).catch(e=>{console.error(e);process.exit(1)})'
+          if ! node -e "$probe"; then
+            npx playwright install-deps chromium
+            node -e "$probe"
+          fi
+      - name: Essential browser checks (changed modules)
+        if: github.event_name == 'pull_request' && github.base_ref == 'test'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/ci-plan.cjs
+      - name: Complete essential regression (production PR)
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: npx playwright test tests/essential.spec.cjs --project=desktop --fully-parallel --workers=2 --reporter=list
+      - name: Full regression (manual, all projects)
         if: github.event_name == 'workflow_dispatch'
-        run: npm run test:browser -- --workers=4
+        run: npm run test:browser -- --fully-parallel --workers=2
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
