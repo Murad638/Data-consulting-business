@@ -9,8 +9,8 @@ category: "Data Engineering"
 difficulty: "All levels"
 draft: false
 illustrative: true
-cover: ""
-cover_alt: ""
+cover: "/assets/images/insights/data-grain-before-joining-cover.webp"
+cover_alt: "Tables at different grains merge into a matched dataset with duplicate rows highlighted."
 legacy_order: 5
 ---
 

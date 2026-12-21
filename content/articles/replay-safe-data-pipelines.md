@@ -9,8 +9,8 @@ category: "Data Engineering"
 difficulty: "Advanced"
 draft: false
 illustrative: true
-cover: ""
-cover_alt: ""
+cover: "/assets/images/insights/replay-safe-data-pipelines-cover.webp"
+cover_alt: "Two database modules connected by a replay loop with duplicates filtered out."
 legacy_order: 3
 ---
 

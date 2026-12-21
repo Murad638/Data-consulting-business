@@ -751,3 +751,7 @@ html[data-theme=dark] .homepage{--pd-copy:#c6d1d6}
   .homepage .pd-services-grid .pd-service,.homepage .pd-services-grid .pd-service:nth-child(4){grid-template-columns:61px minmax(0,1fr) 14px;gap:8px}
   .homepage .pd-section-head .link{max-width:90px}
 }
+
+/* Keep the approved green contact panel; reduce only its headline scale. */
+.homepage .pd-contact-card h2{font-size:clamp(25px,2.4vw,32px);line-height:1.16}
+@media(max-width:760px){.homepage .pd-contact-card h2{font-size:25px}}

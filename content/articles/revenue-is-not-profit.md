@@ -9,8 +9,8 @@ category: "Business Analytics"
 difficulty: "All levels"
 draft: false
 illustrative: true
-cover: ""
-cover_alt: ""
+cover: "/assets/images/insights/revenue-is-not-profit-cover.webp"
+cover_alt: "A waterfall chart illustrates revenue reduced by costs to reach profit."
 legacy_order: 4
 ---
 

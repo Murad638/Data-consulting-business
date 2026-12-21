@@ -9,8 +9,8 @@ category: "SME Strategy"
 difficulty: "All levels"
 draft: false
 illustrative: false
-cover: ""
-cover_alt: ""
+cover: "/assets/images/insights/what-small-businesses-should-focus-on-cover.webp"
+cover_alt: "A business dashboard brings cash flow, capacity and margin indicators together."
 legacy_order: 2
 ---
 

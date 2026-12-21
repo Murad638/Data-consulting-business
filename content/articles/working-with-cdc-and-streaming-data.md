@@ -9,8 +9,8 @@ category: "Data Engineering"
 difficulty: "Advanced"
 draft: false
 illustrative: true
-cover: ""
-cover_alt: ""
+cover: "/assets/images/insights/working-with-cdc-and-streaming-data-cover.webp"
+cover_alt: "Data packets move through a pipeline while late events join the stream."
 legacy_order: 1
 ---
 
