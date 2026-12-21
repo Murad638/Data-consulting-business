@@ -14,17 +14,19 @@
     if (key === 'sample2') key = 'tests';
     if (key === 'tests') { location.replace('assessment.html'); return; }
     if(key.startsWith('desk/')){window.officeRole=key.slice(5);key='desk'}
-    if(key==='library'){location.replace('sql-lab.html');return;}
+    if(key==='library'){location.replace('sql-lab.html#reference');return;}
     if(['plan','round','game'].includes(key))window.showLearning(key);
-    if (key === 'office' || key === 'desk') window.showOffice(key);
+    if(key==='office'){window.officeRole ||= 'retail';key='desk'}
+    if(key==='desk')window.showOffice('desk');
     if (key === 'monthly') key = 'lab';
     if (key === 'lab') { location.replace('sql-lab.html'); return; }
     const current = pages.find(page => page.dataset.page === key) || pages[0];
     const group={desk:'office',week:'office',plan:'workspace',game:'workspace',scorecard:'workspace'}[current.dataset.page]||current.dataset.page;
-    root.querySelectorAll('.ac-app-nav [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===group?'page':'false'));
-    const select=root.querySelector('.ac-mobile-nav select');if(select&&[...select.options].some(o=>o.value===group))select.value=group;
+    document.querySelectorAll('.pd-ac-nav [data-ac-go]').forEach(a=>a.setAttribute('aria-current',a.dataset.acGo===group?'page':'false'));
+    const select=document.querySelector('.ac-mobile-nav select');if(select&&[...select.options].some(o=>o.value===group))select.value=group;
     for (const page of pages) page.hidden = page !== current;
     if (current.dataset.page === 'workspace') window.renderPracticeWorkspace();
+    if (current.dataset.page === 'home') window.renderAcademyOverview?.();
     const back=current.querySelector('[data-back]');
     if(back){
       const origin=new URLSearchParams(location.search).get('from');
@@ -52,9 +54,9 @@
       return;
     }
     const parent=pages.find(page=>!page.hidden)?.dataset.page||'home';
+    if(key==='desk')key='desk/'+window.officeRole;
     if(key===parent&&!lesson)return;
     if(key===history.state?.parent&&!lesson){history.back();return}
-    if(key==='desk')key='desk/'+window.officeRole;
     const url=new URL(location.href);
     url.search='';
     if(lesson)url.searchParams.set('lesson',lesson);
@@ -108,8 +110,8 @@
     event.preventDefault();
     go('workspace');
   });
-  root.querySelector('.ac-mobile-nav select')?.addEventListener('change',e=>go(e.target.value));
+  window.academyNavigate=go;
   window.addEventListener('popstate', show);
-  window.addEventListener('hashchange', () => { if(location.hash === '#library') show(); });
+  window.addEventListener('hashchange',show);
   show();
 })();
