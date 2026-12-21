@@ -41,6 +41,7 @@ const returnTarget=new URLSearchParams(location.search).get('from');
 const destinations={plan:'Study plan',round:'Competition',workspace:'My workspace',interviews:'Interviews'};
 if(Object.hasOwn(destinations,returnTarget)){
   const exit=document.querySelector('.workspace-exit');
+  exit.hidden=false;
   exit.textContent='← '+destinations[returnTarget];
   exit.href='academy.html#'+returnTarget;
   if(document.referrer&&new URL(document.referrer).pathname.endsWith('/academy.html')&&history.length>1){
@@ -51,9 +52,6 @@ if(Object.hasOwn(destinations,returnTarget)){
     };
   }
 }
-const today=new Date();
-const day=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000;
-$('today-task').href='sql-lab.html?task='+tasks[day%tasks.length].id;
 const requestedTask = new URLSearchParams(location.search).get('task');
 const initialTask = tasks.findIndex(t => t.id === requestedTask);
 $('lesson-return').hidden=new URLSearchParams(location.search).get('from')!=='lessons';

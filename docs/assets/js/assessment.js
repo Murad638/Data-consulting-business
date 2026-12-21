@@ -307,6 +307,7 @@ const returnTarget=new URLSearchParams(location.search).get('from');
 const destinations={plan:'Study plan',round:'Competition',workspace:'My workspace',interviews:'Interviews'};
 if(Object.hasOwn(destinations,returnTarget)){
   const exit=document.querySelector('.workspace-exit');
+  exit.hidden=false;
   exit.textContent='← '+destinations[returnTarget];
   exit.href='academy.html#'+returnTarget;
   if(document.referrer&&new URL(document.referrer).pathname.endsWith('/academy.html')&&history.length>1){
@@ -319,6 +320,7 @@ if(Object.hasOwn(destinations,returnTarget)){
 }
 if(params.get('from')==='lessons'){
   const exit=document.querySelector('.workspace-exit');
+  exit.hidden=false;
   exit.textContent='← SQL Lab';
   exit.href='sql-lab.html';
 }

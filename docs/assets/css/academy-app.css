@@ -125,3 +125,15 @@ body.pd-academy-page .sql-workspace #sql-task-list{max-height:650px;overflow:aut
  body.pd-academy-page .pd-ac-assessment-tabs button,.pd-ac-lab-tabs button{min-height:40px;padding:8px 10px;font-size:14px}
 }
 @media(min-width:681px) and (max-width:850px){.pd-ac-content{padding-inline:20px}}
+
+/* Six equal destinations. Older five-card sizing must not carry over. */
+.pd-academy-page #academy-home [data-page="home"] .ac-destinations>.tile:nth-child(n){grid-column:auto;width:100%;max-width:none;min-width:0}
+.pd-academy-page .pd-ac-toolbar:not(:has(> :not([hidden]))){display:none}
+body.pd-academy-page #exam-start .assessment-layout>.pd-ac-assessment-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+body.pd-academy-page .pd-ac-assessment-actions>.ws-btn{margin:0;min-height:44px}
+@media(min-width:851px) and (max-width:1150px){
+  .pd-academy-page #academy-home .ac-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px){
+  .pd-academy-page #academy-home .ac-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
