@@ -76,7 +76,7 @@ test('refined services and Lab retain functional navigation in both themes',asyn
   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
   await page.goto('pages/services/services.html#data-integration');
   await expect(page.locator('.offer-detail:visible')).toHaveCount(1);
-  await expect(page.locator('#data-integration .service-art')).toBeVisible();
+  await expect(page.locator('#data-integration .sv-preview')).toBeVisible();
   await page.locator('#data-integration .offer-links a').first().click();
   await expect(page.locator('[data-demo="efficiency"]')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('.lab-section-nav a')).toHaveCount(4);

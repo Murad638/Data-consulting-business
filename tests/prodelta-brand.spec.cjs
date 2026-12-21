@@ -164,7 +164,7 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
     if(theme==='light')await toggle.click();
   }
   await page.goto('pages/services/services.html');
-  for(const link of await page.locator('.offer-detail .link').all())await expect(link).toHaveCSS('color','rgb(92, 201, 184)');
+  for(const link of await page.locator('.offer-detail .link').all())await expect(link).toHaveCSS('color','rgb(112, 219, 184)');
   await toggle.click();
   for(const link of await page.locator('.offer-detail .link').all())await expect(link).toHaveCSS('color','rgb(8, 127, 120)');
   await expect(page.locator('footer').getByRole('link',{name:'LinkedIn'})).toHaveAttribute('href','https://www.linkedin.com/company/prodelta-ee/');

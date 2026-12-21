@@ -50,7 +50,7 @@ test('calculator input help explains all six filters without changing inputs',as
 
 test('Cloudflare extensionless routes and sample inquiry navigation',async({page})=>{
  const errors=await open(page,'pages/services/services#data-integration');
- await expect(page.locator('main .cta a.button')).toHaveAttribute('href',/contact\.html\?sample=1#inquiry$/);
+ await expect(page.locator('.sv-contact-card a[href*="sample=1"]')).toHaveAttribute('href',/contact\.html\?sample=1#inquiry$/);
  await open(page,'pages/company/contact?sample=1&topic=engineering');
  await expect(page.locator('.dp-sample-intent')).toBeVisible();
  await expect(page.locator('#inquiry [name="topic"]')).toHaveValue('Data Integration & Automation');
