@@ -788,7 +788,7 @@ test('essential: redesigned homepage content and interactive previews',async({pa
  await expect(dialog).toBeVisible();
  await expect(dialog.locator('.preview-count')).toHaveText('01 / 09');
  for(const key of ['customers','reliability','profit','product','funnel','efficiency','plan','billing','sales']){
-   await dialog.locator('.preview-next').click();await expect(dialog.locator('.hero-dashboard a.link')).toHaveAttribute('href',new RegExp('demo='+key+'$'));
+   await dialog.locator('.preview-next').click();await expect(dialog.locator('.hero-dashboard a.link')).toHaveAttribute('href',new RegExp('demo='+key+'#demo-'+key+'$'));
  }
  await dialog.locator('.demo-close').click();await expect(dialog).toBeHidden();
  await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');

@@ -4,7 +4,7 @@ test('dashboard dialog cycles through all nine previews and supports manual cont
  const hero=page.locator('#dashboard-dialog .hero-dashboard');
  await expect(hero.locator('.paneltop strong')).toHaveText('Business performance');await expect(hero.locator('.preview-count')).toHaveText('01 / 09');
  for(const key of ['customers','reliability','profit','product','funnel','efficiency','plan','billing','sales']){
-  await hero.locator('.preview-next').click();await expect(hero.locator('a.link')).toHaveAttribute('href',new RegExp('demo='+key+'$'));
+  await hero.locator('.preview-next').click();await expect(hero.locator('a.link')).toHaveAttribute('href',new RegExp('demo='+key+'#demo-'+key+'$'));
  }
  await hero.locator('.preview-prev').click();await expect(hero.locator('.preview-count')).toHaveText('09 / 09');
  await expect(hero.locator('.preview-pause')).toHaveAttribute('aria-pressed','true');await hero.locator('.preview-pause').click();await expect(hero.locator('.preview-pause')).toHaveAttribute('aria-pressed','false');
@@ -50,3 +50,17 @@ test('homepage service cards respond to hover without changing the layout',async
  for(const card of await cards.all()){await card.hover();await expect(card.locator('h3')).toBeVisible();await expect(card.locator('p')).toBeVisible();await expect(card).toHaveCSS('border-top-color','rgb(8, 127, 120)');await page.mouse.move(0,0);}
 });
 
+
+
+test('homepage outcomes and data links select the requested dashboard even without query parameters',async({page})=>{
+ for(const [index,key] of ['efficiency','profit','plan'].entries()){
+  await page.goto('./');
+  await page.locator('.pd-outcomes a').nth(index).click();
+  await expect(page.locator('[data-lab] [data-demo="'+key+'"]')).toHaveAttribute('aria-pressed','true');
+  await page.goto('pages/analytics/work.html#demo-'+key);
+  await expect(page.locator('[data-lab] [data-demo="'+key+'"]')).toHaveAttribute('aria-pressed','true');
+ }
+ await page.goto('./');
+ await expect(page.locator('.pd-service .service-art')).toHaveCount(4);
+ await expect(page.locator('.signal-legend')).toHaveCount(0);
+});

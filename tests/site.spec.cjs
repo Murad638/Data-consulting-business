@@ -32,7 +32,7 @@ test('mobile dashboard spacing at narrow widths',async({page},info)=>{if(info.pr
 
 // Responsive marketing and integration layout: protect approved copy, layout and readable labels.
 test('homepage integration layout and focused content',async({page},info)=>{
- await open(page,'index.html');await expect(page.locator('main h1')).toHaveText(/Your data team.*No extra hires/s);
+ await open(page,'index.html');await expect(page.locator('main h1')).toHaveText(/Dedicated data team,.*without the cost of hiring one\./s);
  await expect(page.locator('main [data-lab]')).toHaveCount(0);await expect(page.locator('.arch-view')).toHaveCount(4);
  await expect(page.locator('.source-pair span')).toHaveCount(6);await expect(page.locator('#integrations')).not.toContainText(/Pipedrive|HubSpot|Salesforce|Odoo|Shopify/);
  const widths=info.project.name==='desktop'?[1101,1280,1440,1920]:info.project.name==='tablet'?[820,1100]:[320,375,390,430];
@@ -83,7 +83,7 @@ test('homepage lead generation and focused demo stories',async({page})=>{
  await open(page,'index.html');const cta=page.locator('.pd-hero .actions').getByRole('link',{name:/Book a consultation/});
  await expect(cta).toHaveAttribute('href','pages/company/contact.html#inquiry');await expect(page.locator('.pd-tool-list:not([aria-hidden]) li')).toHaveCount(13);
  await expect(page.locator('#demo-stories .pd-explore-card')).toHaveCount(3);await page.locator('.demo-open').click();
- await expect(page.locator('#dashboard-dialog')).toContainText('synthetic, not client results');await expect(page.locator('#dashboard-dialog .hero-dashboard a.link')).toHaveAttribute('href',/demo=sales$/);
+ await expect(page.locator('#dashboard-dialog')).toContainText('synthetic, not client results');await expect(page.locator('#dashboard-dialog .hero-dashboard a.link')).toHaveAttribute('href',/demo=sales#demo-sales$/);
  await page.locator('.demo-close').click();await noOverflow(page);
  await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await noOverflow(page);await cta.click();await expect(page.locator('main')).toContainText('free 20-minute conversation');
 });

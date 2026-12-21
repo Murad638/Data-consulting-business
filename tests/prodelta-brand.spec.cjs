@@ -115,7 +115,7 @@ test('default light even with dark system preference; dark calculator and data s
 
 test('approved original styling and ProDelta brand voice',async({page})=>{
   await page.goto('/Data-consulting-business/index.html');
-  await expect(page.locator('.pd-hero h1')).toHaveText(/Your data team.*No extra hires/s);
+  await expect(page.locator('.pd-hero h1')).toHaveText(/Dedicated data team,.*without the cost of hiring one\./s);
   await expect(page.locator('.pd-hero .pd-kicker')).toHaveText('DATA ENGINEERING · ANALYTICS · BUSINESS INTELLIGENCE');
   await expect(page.locator('#services .pd-service')).toHaveCount(4);
   await expect(page.locator('#demo-stories .pd-explore-card')).toHaveCount(3);

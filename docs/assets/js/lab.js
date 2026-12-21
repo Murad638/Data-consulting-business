@@ -93,8 +93,15 @@ function labVisuals(key,d,a,groups,months,rows){
  }
 }
 
+// Fragment-based fallback survives clean-URL redirects that can discard query parameters.
+function requestedLabDemo(){
+ const hash=location.hash.match(/^#demo-([a-z]+)$/)?.[1];
+ const query=new URLSearchParams(location.search).get('demo');
+ const preview=new URLSearchParams(window.previewQuery||'').get('demo');
+ return [hash,query,preview].find(value=>Object.hasOwn(labConfig,value))||'sales';
+}
 function initLabs(){document.querySelectorAll('[data-lab]').forEach(root=>{
- let q=new URLSearchParams(window.previewQuery||location.search);let key=Object.hasOwn(labConfig,q.get('demo'))?q.get('demo'):'sales',period='6',segment='all',month='all';
+ let key=requestedLabDemo(),period='6',segment='all',month='all';
  root.innerHTML=`<aside class="labnav"><div class="labnavhead"><span class="labnum">PRODELTA / LAB</span><strong>Analytics demos</strong></div>${['Sales','Product','Data pipelines','More analytics'].map(g=>`<div class="labgroup"><small>${g}</small>${Object.entries(labConfig).filter(([k,d])=>d.group===g).map(([k,d])=>`<button type="button" data-demo="${k}" aria-pressed="false">${d.name}<span aria-hidden="true">↗</span></button>`).join('')}</div>`).join('')}</aside><div class="labbody"><div class="labtop"><span><i></i> SYNTHETIC DEMO DATA</span><span class="lab-live">INTERACTIVE REPORT</span></div><div class="labheading"><div><h3 data-question></h3><p data-description></p></div></div><div class="labfilters"><label>Period<select data-period><option value="6">Jan–Jun 2026</option><option value="first">Jan–Mar 2026</option><option value="last">Apr–Jun 2026</option></select></label><label><span data-dimension>Segment</span><select data-segment></select></label><label>Month<select data-month-filter><option value="all">All months</option></select></label><button class="filter-reset" type="button" data-labreset>Reset filters ↻</button></div><div class="active-filter" data-active-filter hidden></div><div data-results aria-live="polite"></div><div class="chart-tooltip" role="tooltip" hidden></div><p class="labfoot">Synthetic monthly aggregates · No live connection · Illustrative analysis only. Profit excludes costs not included in the model.</p></div>`;
  const get=s=>root.querySelector(s),tip=get('.chart-tooltip');let selectedRows=[],activeTip=null,pinnedTip=null,focusTip=false;
  function render(){hideTip();const d=labConfig[key];root.querySelectorAll('[data-demo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.demo===key)));get('[data-question]').textContent=d.question;get('[data-description]').textContent=d.description;get('[data-dimension]').textContent=d.dimension;get('[data-segment]').innerHTML='<option value="all">All '+d.dimension.toLowerCase()+'s</option>'+d.segments.map(s=>`<option>${s}</option>`).join('');get('[data-segment]').value=segment;get('[data-period]').value=period;
@@ -132,4 +139,7 @@ function initLabs(){document.querySelectorAll('[data-lab]').forEach(root=>{
  get('[data-segment]').onchange=e=>{segment=e.target.value;render()};
  get('[data-month-filter]').onchange=e=>{month=e.target.value;render()};
  get('[data-labreset]').onclick=()=>{period='6';segment='all';month='all';render()};
- render();});}
+ window.addEventListener('hashchange',()=>{if(!/^#demo-[a-z]+$/.test(location.hash))return;key=requestedLabDemo();period='6';segment='all';month='all';render();root.scrollIntoView({block:'start'});});
+ render();
+ if(/^#demo-[a-z]+$/.test(location.hash))requestAnimationFrame(()=>root.scrollIntoView({block:'start'}));
+ });}
