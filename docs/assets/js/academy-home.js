@@ -10,7 +10,7 @@
   function show() {
     let key = location.hash.slice(1);
     if (['paths','study','progress-tracker'].includes(key)) key = 'workspace';
-    if (key === 'projects') key = 'office';
+    
     if (key === 'sample2') key = 'tests';
     if (key === 'tests') { location.replace('assessment.html'); return; }
     if(key.startsWith('desk/')){window.officeRole=key.slice(5);key='desk'}
@@ -20,6 +20,9 @@
     if (key === 'monthly') key = 'lab';
     if (key === 'lab') { location.replace('sql-lab.html'); return; }
     const current = pages.find(page => page.dataset.page === key) || pages[0];
+    const group={desk:'office',week:'office',plan:'workspace',game:'workspace',scorecard:'workspace'}[current.dataset.page]||current.dataset.page;
+    root.querySelectorAll('.ac-app-nav [data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===group?'page':'false'));
+    const select=root.querySelector('.ac-mobile-nav select');if(select&&[...select.options].some(o=>o.value===group))select.value=group;
     for (const page of pages) page.hidden = page !== current;
     if (current.dataset.page === 'workspace') window.renderPracticeWorkspace();
     const back=current.querySelector('[data-back]');
@@ -40,7 +43,7 @@
   }
 
   const fallback={desk:'office',scorecard:'workspace',game:'workspace',plan:'workspace',sample0:'tests',sample1:'tests'};
-  const names={home:'Academy home',tests:'Assessments',office:'All roles',workspace:'My workspace',interviews:'Interviews',plan:'Study plan'};
+  const names={home:'Academy home',tests:'Assessments',office:'All roles',projects:'Business Projects',round:'Competitions',workspace:'My workspace',interviews:'Interviews',plan:'Study plan'};
   function go(key,replace=false,lesson='') {
     if (key==='tests'||key==='lab'){
       const source=pages.find(page=>!page.hidden)?.dataset.page;
@@ -105,6 +108,7 @@
     event.preventDefault();
     go('workspace');
   });
+  root.querySelector('.ac-mobile-nav select')?.addEventListener('change',e=>go(e.target.value));
   window.addEventListener('popstate', show);
   window.addEventListener('hashchange', () => { if(location.hash === '#library') show(); });
   show();

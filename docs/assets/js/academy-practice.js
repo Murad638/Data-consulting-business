@@ -2,9 +2,9 @@
 (() => {
   const $ = id => document.getElementById(id);
   const progress = window.academyProgress;
-  const bank = window.prodeltaQuestionBank.concat(window.academyCatalog.extra);
+  const bank = window.prodeltaQuestionBank.concat(window.academyCatalog.extra,window.academySubjects.bank);
   const tasks = window.prodeltaCodingTasks.filter(t => t.language === 'sql');
-  const topics = {sql:'SQL', engineering:'Data engineering'};
+  const topics = {sql:'SQL', engineering:'Data engineering',analytics:'Data analytics',dbt:'dbt'};
   const node = (tag, text) => {
     const element = document.createElement(tag);
     element.textContent = text;
@@ -17,7 +17,7 @@
   $('daily').href = 'sql-lab.html?task=' + daily.id;
   $('daily-title').textContent = daily.title + (progress.read().solved.includes(daily.id) ? ' · Solved ✓' : ' →');
 
-  const {courses} = window.academyCatalog;
+  const courses=[...window.academyCatalog.courses,...window.academySubjects.courses];window.academySubjects.migrateLegacy();
   function achievements(data){
     const assignments=Object.values(data.offices||{}).reduce((sum,r)=>sum+r.completed,0);
     const xp=assignments*5+2*(data.mastered||[]).length+data.solved.length*10+data.week.length*5;
@@ -60,7 +60,7 @@
       total += possible;
       if (i < 10) {
         const name = courses.find(c=>c.id===course)?.title || (Object.keys(scores).length > 1 ? 'Mixed' : topics[Object.keys(scores)[0]]);
-        const row = node('div',new Date(date).toLocaleDateString('en-GB') + ' · ' + name + (scores.analytics ? ' (previous version)' : '') + (mode === 'exam' ? ' exam' : ' practice'));
+        const row = node('div',new Date(date).toLocaleDateString('en-GB') + ' · ' + name + (scores.analytics && !course ? ' (previous version)' : '') + (mode === 'exam' ? ' exam' : ' practice'));
         row.className = 'line';
         row.append(node('b',earned + '/' + possible));
         $('history').append(row);

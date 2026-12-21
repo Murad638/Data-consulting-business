@@ -104,7 +104,7 @@ function plan(){
  const days=[
   ['Set a baseline','Take Mock 1 and review the explanations.','form-0',0],
   [first.title,'Work through 10 questions. Explain your mistakes in your own words.','drill-'+first.index],
-  ['Trace a model','Use the build lab to change a model, inspect compiled SQL and break a test.','lab'],
+  ['Trace a model','Practise model dependencies, compilation and testing questions.','topic-0'],
   ['Check progress','Take Mock 2 and compare your topic scores with the first attempt.','form-1',1],
   [second.title,'Practise 10 questions, then revisit the items you missed.','drill-'+second.index],
   ['Final rehearsal','Take Mock 3 in one sitting. Review the SQL, YAML and Jinja examples.','form-2',2],
@@ -137,16 +137,16 @@ function home(){
  paint(`<div class="hero"><div class="wrap"><div class="split">
  <div><div class="eyebrow">Certification practice / dbt</div>
  <h1>dbt Analytics<br><em>Engineering</em></h1>
- <p>305 practice questions and three dedicated mock exams. Read SQL, YAML and Jinja, then test your skills in the build lab.</p>
+ <p>305 practice questions and three dedicated mock exams. Read SQL, YAML and Jinja, and review the explanations.</p>
  <div class="actions">${button('daily',data.practice?'Resume practice →':'Start 10 questions →')}${button('exam',data.mock?'Resume mock':'Mixed mock','outline')}</div></div>
  <section class="studio" aria-label="Interactive selector example"></section></div>
- <dl class="stats"><div><dt>Attempted</dt><dd>${n} / ${all.length}</dd></div><div><dt>Latest accuracy</dt><dd>${n?Math.round(correct(all,data.answers)*100/n)+'%':'—'}</dd></div><div><dt>To revisit</dt><dd>${m}</dd></div><div><dt>Lab steps</dt><dd>${data.steps.length} / 7</dd></div></dl></div></div>
+ <dl class="stats"><div><dt>Attempted</dt><dd>${n} / ${all.length}</dd></div><div><dt>Latest accuracy</dt><dd>${n?Math.round(correct(all,data.answers)*100/n)+'%':'—'}</dd></div><div><dt>To revisit</dt><dd>${m}</dd></div></dl></div></div>
  <div class="wrap section">
  <div class="row prep-links">${button('readiness','Exam readiness →','secondary')}${button('plan','Seven-day plan →','secondary')}</div>
  <div class="row"><h2>Three timed mocks</h2><small>${Object.keys(data.forms).length} / 3 complete</small></div>
  <p class="muted">Each exam has its own 65 questions, separate from the practice bank.</p>
  ${formCards()}
- <div class="row"><h2>Study by topic</h2>${button('lab','Open the build lab ↗','text')}</div>
+ <div class="row"><h2>Study by topic</h2><a href="assessment.html?subject=dbt">Unified assessments ↗</a></div>
  <p class="muted">Pick a topic for a full set with explanations after each answer. Missed questions come first, followed by new ones.</p>
  ${data.result?button('results','Review last mock · '+correct(all,data.result.answers)+'/65 →','text'):''}
  <div class="panel list">${topics.map(([title],i)=>{
@@ -266,7 +266,7 @@ function results(s){
  const right=correct(s.ids,s.answers),missed=s.ids.filter(i=>!rightAnswer(i,s.answers[i]));
  paint(`<div class="wrap study"><section class="panel"><div class="eyebrow">${s.name} · Results</div><h1>${right} / ${s.ids.length} correct · ${Math.round(right*100/s.ids.length)}%</h1>
  ${topics.map(([t],i)=>{const ids=s.ids.filter(id=>questions[id].topic===i);return ids.length?'<p class="row">'+t+'<b>'+correct(ids,s.answers)+' / '+ids.length+'</b></p>':''}).join('')}
- <div class="actions">${missed.length?button('retry','Retry missed · '+missed.length):button('lab','Try the build lab')}${button('readiness','Exam readiness','secondary')}${button('home','Overview','secondary')}</div></section>
+ <div class="actions">${missed.length?button('retry','Retry missed · '+missed.length):button('home','Continue topic practice')}${button('readiness','Exam readiness','secondary')}${button('home','Overview','secondary')}</div></section>
  <section class="panel"><h2>Answer review</h2>${reviewRows(s.ids,s.answers)}</section></div>`,'results');
  const retry=app.querySelector('[data-act=retry]');
  if(retry)retry.onclick=()=>start(missed,'Retry');
@@ -276,23 +276,6 @@ function review(){
  paint(`<div class="wrap study"><section class="panel"><h1>Review mistakes</h1><p>${ids.length?'Correct a missed question to remove it from this list.':'No outstanding mistakes. Try a short session to find your next topic.'}</p>
  ${ids.length?button('mistakes','Retry '+ids.length+' →'):button('daily','Open practice →')}
  ${reviewRows(ids,data.answers)}</section></div>`,'review');
-}
-const tasks=[
- ['Build the shop','Extract the project, open a terminal in delta_shop and use a clean Python 3.11 virtual environment. Install the packages, then build. Which objects are persisted?', 'python -m pip install "dbt-core>=1.11,<1.12" dbt-duckdb\ndbt debug --profiles-dir .\ndbt build --profiles-dir .','The orders seed is a table, stg_orders is a view, and paid_sales overrides the project default to create a table.'],
- ['Rebuild paid_sales.sql','Rewrite the mart from scratch. Use ref, filter paid orders and return one row per paying customer. Verify the total, then change order 2 to paid in the CSV and rebuild. Restore it afterwards.', 'dbt build --profiles-dir .\ndbt show --inline "select sum(revenue) from {{ ref(\'paid_sales\') }}" --profiles-dir .','Start at €249. Changing order 2 adds €30. Grouping by order instead of customer would leave two rows for customer 101.'],
- ['Debug a broken ref','Change stg_orders to stg_order in the mart reference. Predict the error, run compile, repair the typo and inspect the compiled SQL.', 'dbt compile --profiles-dir .','A missing node blocks compilation. After the fix, target/compiled contains a resolved relation name.'],
- ['Read the graph','List the parents of paid_sales, then move the plus to the other side. Which nodes disappear?', 'dbt ls --select +paid_sales --resource-type model --profiles-dir .','The first command lists both models. The seed is excluded by the type filter. A trailing plus here lists only paid_sales.'],
- ['Break a quality check','Duplicate order 1 in the CSV. Predict the first failing test and what happens to paid_sales. Remove the duplicate and build again.', 'dbt build --profiles-dir .','The unique test on stg_orders.order_id fails. The downstream mart is skipped. Its previously built table may still exist.'],
- ['Document the interface','Add a revenue column description to paid_sales in schema.yml. Explain what you would change if a vendor supplied orders directly.', 'dbt docs generate --profiles-dir .','Describe revenue as paid euros per customer. Declare an external orders table in sources and use source instead of referencing a seed.'],
- ['Build only what changed','Copy target/manifest.json into a new baseline folder. Edit stg_orders to trim status before lower. Predict the affected models.', 'dbt ls --select state:modified+ --state baseline --resource-type model --profiles-dir .','The SQL edit selects stg_orders and the trailing plus includes paid_sales. A data-only change would not have the same effect.']
-];
-function lab(){
- const next=tasks.findIndex((_,i)=>!data.steps.includes(i));
- paint(`<div class="wrap study"><section class="panel"><div class="eyebrow">Delta Shop / Local dbt project</div><h1>Why is paid revenue €249?</h1>
- <p>Five orders. Two models. One sales number. Download the starter project and run it locally with dbt Core and DuckDB. Mark the steps yourself as you verify them.</p>
- <a download="Delta-Shop.zip" href="data:application/zip;base64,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" class="secondary">Download project ↓</a>
- <p>${data.steps.length} of 7 complete</p>
- ${tasks.map(([name,brief,cmd,check],i)=>`<details ${i===next?'open':''}><summary>${data.steps.includes(i)?'✓':i+1+' ·'} ${name}</summary><p>${brief}</p><pre>${safe(cmd)}</pre><details><summary>Check your reasoning</summary><p>${check}</p></details>${button('step-'+i,data.steps.includes(i)?'Mark incomplete':'Mark complete','text')}</details>`).join('')}</section></div>`,'lab');
 }
 function record(s,id,value){
  s.answers[id]=value;
@@ -339,8 +322,6 @@ document.addEventListener('click',event=>{
  case 'home':home();break;
  case 'graph':graph(n);app.querySelector('[data-act="graph-'+n+'"]').focus({preventScroll:true});break;
  case 'daily':daily();break;
- case 'lab':lab();break;
- case 'step':data.steps=data.steps.includes(n)?data.steps.filter(i=>i!==n):[...data.steps,n];save();lab();break;
  case 'review':review();break;
  case 'mistakes':start(mistakes(),'Mistakes');break;
  case 'exam':exam();break;

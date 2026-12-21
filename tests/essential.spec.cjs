@@ -99,18 +99,18 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('#reading')).toBeHidden();
  await page.click('#reading-toggle');
  await expect(page.locator('#reading')).toBeVisible();
- await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(15);
+ await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(28);
  await expect(page).toHaveURL(/academy\/assessment\.html$/);
  await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
  expect(counts.total).toBeGreaterThanOrEqual(110);
- expect(await page.evaluate(()=>window.prodeltaQuestionBank.every(q=>['sql','engineering'].includes(q.topic)))).toBe(true);
+ expect(await page.evaluate(()=>window.prodeltaQuestionBank.every(q=>['sql','engineering','analytics','dbt'].includes(q.topic)))).toBe(true);
  await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
  await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText(counts.beginner<20?'fewer than 20 questions':'20 randomly selected questions per session');
  await page.locator('#difficulty-select').selectOption('all');
  await expect(page.locator('#question-limit')).toHaveCount(0);
  await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
- await expect(page.locator('.coverage-topic')).toHaveCount(6);
+ await expect(page.locator('.coverage-topic')).toHaveCount(8);
  const coverageHeight=await page.locator('#topic-library').evaluate(el=>el.clientHeight);
  expect(await page.locator('#topic-library').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
  await page.locator('#topic-select').selectOption('engineering');await page.locator('#difficulty-select').selectOption('advanced');
@@ -120,7 +120,7 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('#topic-library')).toContainText('Watermarks and streaming semantics');
  await expect(page.locator('#recommended-learning')).toContainText('Working with CDC and streaming data');
  await expect(page.locator('#recommended-learning')).not.toContainText('Revenue is not profit');
- await expect(page.locator('#topic-select option[value=analytics], #test-topic option[value=analytics], a[href$="#sample2"]')).toHaveCount(0);
+ await expect(page.locator('#topic-select option[value=analytics], #test-topic option[value=analytics], a[href$="#sample2"]')).toHaveCount(2);
  await page.locator('#topic-select').selectOption('sql');await page.locator('#difficulty-select').selectOption('beginner');
  await expect(page.locator('#recommended-learning')).toContainText('SQL Lab');
  await expect(page.locator('#recommended-learning')).not.toContainText('Revenue is not profit');
@@ -203,14 +203,14 @@ test('essential: Academy workspace, technical projects and coaching inquiries', 
   const home = 'pages/academy/academy.html';
   await open(page,home);
   await expect(page.locator('#challenge')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d{3}/);
-  await expect(page.locator('[data-go=paths], [data-go=study], [data-go=projects], #my-path')).toHaveCount(0);
+  await expect(page.locator('[data-go=paths], [data-go=study], #my-path')).toHaveCount(0);
   await open(page,home+'?path=analytics#study');
   await expect(page.locator('[data-page=workspace]')).toBeVisible();
   await expect(page.locator('#skills')).not.toContainText('Business analytics');
   await open(page,home+'#office');
-  await expect(page.locator('a[href*="learners.html?project="]')).toHaveCount(2);
+  await expect(page.locator('[data-page=office] a[href*="learners.html?project="]')).toHaveCount(2);
   for(const [i,topic] of ['sql','engineering'].entries()){
-    await page.click('a[href$="project='+topic+'"]');
+    await page.click('[data-page=office] a[href$="project='+topic+'"]');
     await expect(page.locator('[data-project]')).toHaveCount(2);
     await expect(page.locator('[data-project]').nth(i)).toHaveAttribute('aria-pressed','true');
     await page.fill('#answer','0');
@@ -290,7 +290,7 @@ test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
   const result=page.waitForEvent('download');
   await page.click('#export-week');
   expect((await result).suggestedFilename()).toBe('North-Market-practice.txt');
-  await page.click('[data-go=home]:visible');
+  await page.click('[data-page=week] [data-go=home]:visible');
   await page.click('.tile[data-go=tests]');
   await page.fill('#search-tests','SQL');
   await page.selectOption('#test-mode','exam');
@@ -329,7 +329,7 @@ test('Academy notebook retains wrong answers until a successful retry',async({pa
 test('Academy catalogue launches real sets, records scores and counts unique achievements',async({page})=>{
   const url='pages/academy/assessment.html';
   await open(page,url);
-  await expect(page.locator('#courses a')).toHaveCount(15);
+  await expect(page.locator('#courses a')).toHaveCount(28);
   await page.click('#filter-toggle');
   await page.selectOption('#test-access','pro');
   await page.selectOption('#test-time','60');
@@ -567,10 +567,9 @@ test('Role exit, team reporting and assessment shortcuts have predictable return
   await expect(page.locator('#courses')).toBeVisible();
 });
 
-test('essential: dbt practice, recovery, lab and timed review',async({page})=>{
+test('essential: legacy dbt practice, recovery and timed review',async({page})=>{
   await page.setViewportSize({width:375,height:812});
-  await open(page,'pages/academy/academy.html');
-  await page.locator('a[href="dbt.html"]').click();
+  await open(page,'pages/academy/dbt.html');
   await expect(page.locator('h1')).toContainText('Engineering');
   const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
   await fits();
@@ -597,12 +596,7 @@ test('essential: dbt practice, recovery, lab and timed review',async({page})=>{
   await answer(true);
   await page.click('[data-act=finish]');
   await expect(page.locator('#misses')).toHaveText('0');
-  await page.click('[data-view=lab]');
-  const file=page.waitForEvent('download');
-  await page.click('[download]');
-  expect((await file).suggestedFilename()).toBe('Delta-Shop.zip');
-  await page.click('[data-act=step-0]');
-  await expect(page.locator('main')).toContainText('1 of 7 complete');
+  await expect(page.locator('[data-view=lab]')).toHaveCount(0);
   await fits();
   await page.click('[data-view=home]');
   await page.click('[data-act=exam]');
@@ -823,4 +817,32 @@ for(const width of [1440,390])test('waterfalls reconcile with KPIs and preserve 
  await cash.locator('[data-chart]').focus();await page.keyboard.press('End');
  await check(cash,cash.locator('[data-ending]'));await noOverflow();
  await cash.locator('[data-wf-view="comparison"]').click();await expect(cash.locator('[data-cash-bars]')).toBeVisible();
+});
+
+test('Academy unified subjects, certification and related reading',async({page})=>{
+  await open(page,'pages/academy/assessment.html?subject=dbt');
+  await expect(page.locator('[data-ac-subject=dbt]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#courses a')).toHaveCount(11);
+  const counts=await page.evaluate(()=>({practice:window.academySubjects.bank.filter(q=>q.topic==='dbt'&&q.form==null).length,forms:[0,1,2].map(n=>window.academySubjects.bank.filter(q=>q.form===n).length)}));
+  expect(counts).toEqual({practice:305,forms:[65,65,65]});
+  await page.click('[data-kind=certification]');
+  await expect(page.locator('#courses a')).toHaveCount(3);
+  await page.click('#courses a[href*="course=dbt-mock-0"]');
+  await expect(page.locator('#navigator button')).toHaveCount(65);
+  const session=await page.evaluate(()=>JSON.parse(localStorage.getItem('prodelta-assessment-v1')));
+  expect(session.mode).toBe('exam');
+  expect(session.deadline-Date.now()).toBeGreaterThan(119*60000);
+  expect(session.ids.every(id=>Number(id.slice(4))>=305&&Number(id.slice(4))<370)).toBe(true);
+  await page.evaluate(()=>localStorage.removeItem('prodelta-assessment-v1'));
+  await open(page,'pages/academy/assessment.html?course=analytics-reporting');
+  const q=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));const id='analytics-v3-2';return {index:s.ids.indexOf(id),answer:window.prodeltaQuestionBank.find(q=>q.id===id).key[0]}});
+  await page.locator('#navigator button').nth(q.index).click();
+  await page.locator('#question input[data-choice="'+q.answer+'"]').check();
+  await page.click('#check-answer');
+  await expect(page.locator('#feedback .academy-feedback-resource a')).toHaveAttribute('href',/data-grain-before-joining/);
+  await page.setViewportSize({width:390,height:850});
+  await open(page,'pages/academy/academy.html');
+  await page.selectOption('.ac-mobile-nav select','projects');
+  await expect(page.locator('[data-page=projects] h1')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(392);
 });
