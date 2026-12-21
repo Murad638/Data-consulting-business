@@ -191,7 +191,7 @@ function initMarketingMotion(){
  if(!heading||!kpis||!chart||!link)return;
  const original={heading:heading.textContent,kpis:kpis.innerHTML,chart:chart.innerHTML,chartLabel:chart.getAttribute('aria-label'),href:link.getAttribute('href')};
  // All additional previews use the same deterministic synthetic models as Analytics Lab.
- const slides=[{name:'Sales',title:original.heading,kpis:original.kpis,chart:original.chart,chartLabel:original.chartLabel,href:original.href+'?demo=sales'}];
+ const slides=[{name:'Sales',title:original.heading,kpis:original.kpis,chart:original.chart,chartLabel:original.chartLabel,href:original.href+'?demo=sales#demo-sales'}];
  const specs=[
   ['customers','Customers','Customer analytics',['active','repeatshare','new'],'donut'],
   ['reliability','Operations','Pipeline reliability',['runs','successrate','failed'],'line'],
@@ -241,7 +241,7 @@ function initMarketingMotion(){
    const d=labConfig[key];if(!d)return;
    const rows=labData(d),a=labAggregate(d,rows);
    const metrics=metricKeys.map(k=>{const m=d.metrics.find(m=>m.key===k);return [shortNames[k]||m.name,m.fmt(a[k])];});
-   slides.push({name,title,metrics,chartLabel:'Illustrative '+d.name+' chart, January to June 2026. '+metrics.map(m=>m.join(': ')).join('; '),href:original.href+'?demo='+key,svg:previewChart(key,type,d,a,rows)});
+   slides.push({name,title,metrics,chartLabel:'Illustrative '+d.name+' chart, January to June 2026. '+metrics.map(m=>m.join(': ')).join('; '),href:original.href+'?demo='+key+'#demo-'+key,svg:previewChart(key,type,d,a,rows)});
   });
  }
  let current=0,visible=true,timer=0,paused=false;
