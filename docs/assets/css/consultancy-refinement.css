@@ -255,3 +255,75 @@ body.insights-page .insights-intro h1{color:var(--pd-site-heading)}
 @media(max-width:760px){.shared-faq{padding:30px 0}.shared-faq .pd-section-head{margin-bottom:19px}.shared-faq .faq>details>summary{font-size:14px;padding:13px}.shared-faq .faq>details>p{padding:0 13px 13px}}
 .contact-page .section.shared-faq{padding:45px 0}
 @media(max-width:760px){.contact-page .section.shared-faq{padding:30px 0}}
+
+/* Approved site-wide reading scale. Keep CTA treatments, chart labels,
+   code, tables, assessment controls and workspace layouts independent. */
+:root{--pd-reading:#435760;--pd-reading-size:16px;--pd-reading-line:1.6}
+html[data-theme=dark]{--pd-reading:#c6d1d6}
+.shared-faq .pd-section-head h2{font-size:clamp(32px,3vw,42px)}
+.shared-faq .faq>details>summary{font-size:17px;font-weight:650;line-height:1.45}
+.shared-faq .faq>details>p{font-size:16px;line-height:1.65;color:var(--pd-reading);max-width:100ch}
+
+/* Descriptions, explanations and headings on the consultancy pages. */
+.services-page #guide .offer-detail .offer-lead,
+.services-page #guide .offer-body dd,
+.services-page #guide .sector-examples p,
+.services-page #guide .service-detail :is(p,li),
+:is(.services-page,.about-page) .engagement-section :is(.headrow p,.home-why-item p,.engagement-note p),
+#main.about-page .home-about-copy p,
+.about-page :is(.career article p,.credentialcard p,.credentialcard li,.servicecard p),
+.contact-page .contact-centered :is(.prose p,.prose .checklist,.sidebox p,.inquiry-note),
+.analytics-page :is(#pricing-calculator,#calculator,#cash-flow) .headrow p,
+.analytics-page :is(#pricing-calculator,#cash-flow)>.wrap>p,
+.analytics-page .lab .labinsight p,
+main:not([class])>.section .prose :is(p,li){
+  font-size:var(--pd-reading-size);line-height:var(--pd-reading-line);color:var(--pd-reading)
+}
+#main.about-page .home-about-copy .home-about-lead{font-size:19px;line-height:1.55}
+:is(.services-page,.about-page) .home-why-item h3{font-size:20px;line-height:1.25}
+.services-page #guide .offer-body :is(h3,dt){line-height:1.4}
+.services-page #guide .offer-body dt{font-size:15px}
+.services-page #guide .offer-links a{font-size:14px;line-height:1.45}
+.contact-page .contact-centered .form>label{font-size:16px;line-height:1.45}
+.contact-page .contact-centered .form .note,
+.contact-page .contact-centered .required-note{font-size:13px;line-height:1.55;color:var(--pd-reading)}
+.analytics-page .dp-demo-tile strong{font-size:16px;line-height:1.35}
+.analytics-page .dp-demo-tile>span:last-child{font-size:13px;line-height:1.4}
+.analytics-page .calculator-note{font-size:14px;line-height:1.55}
+
+/* Insights: retain the existing editorial layout and reading sizes. */
+body.insights-page .insights-list .insight-copy p,
+body.insights-page .insights-index aside .practice-note p,
+body.insights-page .editorial-body .learn-note p{font-size:16px;line-height:1.65;color:var(--pd-reading)}
+body.insights-page .insight-copy small,
+body.insights-page .editorial-meta{font-size:13px;line-height:1.5}
+body.insights-page .insight-copy .link{font-size:14px;line-height:1.45}
+
+/* Academy: make instructions easier to read without changing exercise controls. */
+#academy-home :is(.tile p,.box p,.course>span,.detailhead p,.office-note,.points li,#scenario p),
+.campus .academy-intro p,
+.campus .case-grid>div>p,
+.academy-page-content :is(.learn-list article p,.learn-steps p,.learn-note p),
+#exam-start :is(.start-here p,.catalog-head p),
+#reading :is(.coverage-skills p,.setup-practical p),
+.sql-main .project>.note,
+.sql-main #sql-solution-panel p,
+#app .study :is(.line small,.muted){
+  font-size:16px;line-height:1.6
+}
+#academy-home :is(.tile p,.box p,.course>span,.office-note),
+.academy-page-content :is(.learn-list article p,.learn-steps p,.learn-note p){color:var(--pd-reading)}
+#academy-home .tile h3{font-size:20px;line-height:1.25}
+@media(max-width:760px){
+  .shared-faq .pd-section-head h2{font-size:30px}
+  .shared-faq .faq>details>summary{font-size:16px;line-height:1.45}
+  .shared-faq .faq>details>p{font-size:16px;line-height:1.6}
+  :root{--pd-reading-size:15px}
+  .contact-page .contact-centered .form>label{font-size:15px}
+  .analytics-page .dp-demo-tile strong{font-size:14px}
+  .analytics-page .dp-demo-tile>span:last-child{font-size:12px}
+  .analytics-page .lab-section-nav .link{font-size:13px}
+  #academy-home .tile h3{font-size:17px}
+  #academy-home .tile p,#academy-home .box p{font-size:15px;line-height:1.5}
+}
+body.insights-page .editorial-body :is(h2,h3){font-family:var(--pd-site-font)}

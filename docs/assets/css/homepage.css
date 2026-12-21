@@ -692,3 +692,62 @@ html[data-theme=dark] .homepage .pd-explore .article-art{background:#293847}
  .pd-work-steps:before{top:20px;bottom:25px;left:22px;right:auto;height:auto;width:1px;background:repeating-linear-gradient(180deg,#8496a5 0 5px,transparent 5px 10px)}
 }
 
+
+
+/* Approved homepage typography. Preserve the layout, illustration and CTA treatments. */
+.homepage{--pd-copy:#435760}
+html[data-theme=dark] .homepage{--pd-copy:#c6d1d6}
+.homepage h2,.homepage .shared-faq .pd-section-head h2{font-size:clamp(32px,3vw,42px);line-height:1.13}
+.homepage .section-description{font-size:16px;line-height:1.6}
+.homepage .pd-service h3{font-size:19px;line-height:1.25}
+.homepage .pd-service p,.homepage .explore-copy p,.homepage .pd-work-step p,.homepage .pd-contact-card p{font-size:16px;line-height:1.6}
+.homepage .explore-copy h3,.homepage .pd-work-step h3{font-size:20px;line-height:1.25}
+.homepage .link,.homepage .service-cta{font-size:14px;line-height:1.4}
+.homepage .pd-outcomes a{font-size:15px;line-height:1.45}
+.homepage .pd-outcomes strong{font-size:16px}
+.homepage .pd-trust{font-size:13px;line-height:1.5}
+.homepage .pd-work-details-heading{font-size:18px}
+.homepage .pd-disclosures>details>summary,.homepage .shared-faq .faq>details>summary{font-size:17px;font-weight:650;line-height:1.45}
+.homepage .shared-faq .faq>details>p,.homepage .disclosure-body p,.homepage .disclosure-body dd{font-size:16px;line-height:1.65}
+.homepage .shared-faq .faq>details>p{max-width:100ch}
+.homepage .disclosure-body dt{font-size:15px;line-height:1.4}
+.homepage .disclosure-body h3,.homepage .tech-options h3{font-size:19px}
+.homepage .tech-options>p{font-size:16px}
+.homepage .tech-options .pd-tools-note,.homepage .arch-caption{font-size:13px;line-height:1.55}
+.homepage .arch-view h3{font-size:16px}
+.homepage .arch-view p{font-size:12px;line-height:1.45}
+.homepage .source-pair span{font-size:12px}
+.homepage .engine-functions{font-size:12px}
+.homepage .pd-tools .pd-tool-name{font-size:14px}
+.homepage .pd-contact-card p{color:#d1e6e2}
+.homepage .service-cta span{font-size:17px}
+@media(max-width:1000px){
+  .homepage .arch-view h3{font-size:14px}
+  .homepage .source-pair span{font-size:11px}
+  .homepage .engine-functions{font-size:11px}
+}
+@media(max-width:760px){
+  .homepage h2,.homepage .shared-faq .pd-section-head h2,.homepage .pd-services .pd-section-head h2{font-size:30px}
+  .homepage .section-description{font-size:15px}
+  .homepage .pd-service h3,.homepage .explore-copy h3,.homepage .pd-work-step h3{font-size:17px;line-height:1.25}
+  .homepage .pd-service p,.homepage .explore-copy p,.homepage .pd-work-step p{font-size:15px;line-height:1.5}
+  .homepage .pd-services-grid .pd-service,.homepage .pd-services-grid .pd-service:nth-child(4){grid-template-columns:68px minmax(0,1fr) 15px;gap:10px;padding:12px 10px}
+  .homepage .service-cta{font-size:0}.homepage .service-cta span{font-size:16px}
+  .homepage .pd-outcomes a,.homepage .pd-outcomes strong{font-size:14px;line-height:1.45}
+  .homepage .pd-section-head .link{font-size:13px;white-space:normal;flex:none;max-width:110px;text-align:right}
+  .homepage .link{font-size:14px}
+  .homepage .pd-trust{font-size:12px}
+  .homepage .shared-faq .faq>details>summary,.homepage .pd-disclosures>details>summary{font-size:16px;line-height:1.45}
+  .homepage .shared-faq .faq>details>p,.homepage .disclosure-body p,.homepage .disclosure-body dd{font-size:16px;line-height:1.6}
+  .homepage .arch-view h3{font-size:13px}
+  .homepage .arch-view p{font-size:11px;line-height:1.45}
+  .homepage .source-pair span{font-size:10px}
+  .homepage .engine-functions{font-size:10px}
+  .homepage .tech-options>p{font-size:15px}
+  .homepage .pd-contact-card p{font-size:15px;line-height:1.6}
+  .homepage .pd-contact-card h2{font-size:26px}
+}
+@media(max-width:360px){
+  .homepage .pd-services-grid .pd-service,.homepage .pd-services-grid .pd-service:nth-child(4){grid-template-columns:61px minmax(0,1fr) 14px;gap:8px}
+  .homepage .pd-section-head .link{max-width:90px}
+}
