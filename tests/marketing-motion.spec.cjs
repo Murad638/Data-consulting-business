@@ -70,8 +70,8 @@ test('refined services and Lab retain functional navigation in both themes',asyn
  await page.goto('./');
  const art=page.locator('.pd-service .service-art');
  await expect(art).toHaveCount(4);
- await expect(art.nth(0)).toHaveCSS('color','rgb(83, 127, 168)');
- await expect(art.nth(1)).toHaveCSS('color','rgb(115, 117, 181)');
+ await expect(art.nth(0)).toHaveCSS('color','rgb(132, 150, 165)');
+ await expect(art.nth(1)).toHaveCSS('color','rgb(132, 150, 165)');
  for(const theme of ['light','dark']){
   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
   await page.goto('pages/services/services.html#data-integration');
@@ -84,4 +84,19 @@ test('refined services and Lab retain functional navigation in both themes',asyn
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   if(theme==='light')await page.locator('.theme-switch').click();
  }
+});
+
+
+test('Geist typography and cohesive process visuals respect mobile and motion settings',async({page})=>{
+ await page.goto('./');
+ expect(await page.evaluate(async()=>{await document.fonts.load('600 16px Geist');return [...document.fonts].some(f=>f.family==='Geist'&&f.status==='loaded')})).toBe(true);
+ expect(await page.locator('html').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('Geist');
+ const process=page.locator('#process');await expect(process.locator('.process-icon')).toHaveCount(3);
+ await expect(page.locator('.pd-explore')).toHaveCSS('background-color','rgb(32, 43, 51)');
+ await page.emulateMedia({reducedMotion:'reduce'});expect(await process.evaluate(el=>getComputedStyle(el,'::after').animationName)).toBe('none');
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+ await page.goto('pages/company/about.html');await expect(page.locator('.career')).toBeVisible();
+ await page.goto('pages/company/contact.html');await expect(page.locator('#inquiry')).toBeVisible();
+ await expect(page.locator('#inquiry')).toHaveAttribute('action','https://formspree.io/f/mqpqoolj');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
 });
