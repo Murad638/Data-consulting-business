@@ -190,6 +190,7 @@ html[data-theme=dark] .sv-work{--pd-surface:#101616;--pd-soft:#1b2227;--pd-borde
 .sv-partner-row{font-size:15px}
 .sv-partner-row small,.sv-status,.sv-partner-note{font-size:13px}
 .sv-detail-header{display:grid;grid-template-columns:minmax(120px,.65fr) repeat(3,minmax(0,1fr));gap:13px;padding:14px 0;background:var(--sv-soft);border-radius:4px;color:var(--sv-ink);font-size:15px;font-weight:650}
+.sv-detail-header span:not(:first-child){color:var(--sv-teal)}
 .sv-detail-row h4{font-size:17px}
 .sv-detail-row strong{font-size:15px}
 .sv-detail-row p{font-size:16px;line-height:1.6}
