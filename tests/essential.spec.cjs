@@ -796,3 +796,31 @@ test('essential: redesigned homepage content and interactive previews',async({pa
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
  expect(errors).toEqual([]);
 });
+
+for(const width of [1440,390])test('waterfalls reconcile with KPIs and preserve original chart views at '+width+'px',async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.goto('pages/analytics/work.html#demo-profit');
+ const lab=page.locator('[data-lab]'),choose=async(key)=>{
+  const mobile=lab.locator('.al-mobile-report select');
+  if(await mobile.isVisible())await mobile.selectOption(key);else await lab.locator('[data-demo="'+key+'"]').click();
+ };
+ const show=async(root)=>{await root.locator('[data-wf-view="waterfall"]').click();await expect(root.locator('.wf-chart')).toBeVisible()};
+ const check=async(root,metric)=>{const actual=Number(await root.locator('.wf-chart').getAttribute('data-wf-final'));const expected=Number((await metric.textContent()).replace(/[^\d.-]/g,''));expect(actual).toBeCloseTo(expected,0);};
+ const noOverflow=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+ await show(lab);await check(lab,lab.locator('.labmetric strong').nth(2));
+ await lab.locator('[data-month-filter]').selectOption('Jan');await check(lab,lab.locator('.labmetric strong').nth(2));await noOverflow();
+ await choose('plan');await show(lab);await check(lab,lab.locator('.labmetric strong').nth(1));await noOverflow();
+ await lab.locator('[data-wf-view="comparison"]').click();await expect(lab.locator('.trend-svg')).toBeVisible();
+ await page.locator('[data-mode="calculators"]').click();
+ const quote=page.locator('#pricing-calculator');await show(quote);await check(quote,quote.locator('[data-profit]'));
+ await quote.locator('input[name="discount"]').fill('40');await check(quote,quote.locator('[data-profit]'));await noOverflow();
+ await page.locator('[data-tool="calculator"]').click();
+ const profit=page.locator('#calculator');await show(profit);await check(profit,profit.locator('#profit'));
+ await profit.locator('[data-profit-preset="growth"]').click();await check(profit,profit.locator('#profit'));await noOverflow();
+ await profit.locator('[data-wf-view="comparison"]').click();await expect(profit.locator('#costbars')).toBeVisible();
+ await page.locator('[data-tool="cash-flow"]').click();const cash=page.locator('#cash-flow');await show(cash);
+ await expect(cash.locator('.wf-chart')).toContainText('Closing cash');
+ await cash.locator('[data-chart]').focus();await page.keyboard.press('End');
+ await check(cash,cash.locator('[data-ending]'));await noOverflow();
+ await cash.locator('[data-wf-view="comparison"]').click();await expect(cash.locator('[data-cash-bars]')).toBeVisible();
+});
