@@ -145,3 +145,90 @@ html[data-theme=dark] .analytics-page .lab :is(.subchart,.labtable,.labinsight){
  .analytics-page .labnav{padding:10px;gap:8px}
  .analytics-page .lab .labgroup{gap:3px}
 }
+
+
+/* Self-hosted Geist variable font. SIL OFL license is stored with the font. */
+@font-face{font-family:Geist;src:url("../fonts/Geist-Variable.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+:root{font-family:Geist,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+/* Keep the original brand mark separate from the page typography, including Greek delta. */
+.prodelta-wordmark,.pipeline-emblem{font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",Arial,sans-serif}
+
+/* One cohesive brand language for service illustrations; category colour remains on real data charts. */
+.service-art:is(.art-analytics,.art-calculator,.art-integration,.art-partnership,.art-training){color:#8496a5}
+.service-art.art-analytics .service-chart-bars i{background:#8496a5}
+.service-art.art-analytics .service-chart-bars i:last-child{background:var(--pd-green)}
+.service-art.art-calculator .service-sliders i:after{background:var(--pd-green)}
+.service-art.art-calculator .scenario-bars i:last-child{background:var(--pd-green)}
+.service-art.art-integration :is(.service-sources,.service-db){color:#8496a5}
+.service-art.art-partnership .service-status{border-color:var(--pd-green);border-right-color:var(--pd-border)}
+.service-art.art-partnership .service-status span{color:var(--pd-green)}
+html[data-theme=dark] .service-art:is(.art-analytics,.art-calculator,.art-integration,.art-partnership,.art-training),
+html[data-theme=dark] .service-art.art-integration :is(.service-sources,.service-db){color:#a7b5bf}
+html[data-theme=dark] .service-art.art-analytics .service-chart-bars i:not(:last-child){background:#a7b5bf}
+
+/* About and Contact: same design family, less repetition and a shorter path to inquiry. */
+.about-page,.contact-page{--ref-surface:#fff;--ref-muted:#f5f7f9;--ref-line:#dfe5e8;--ref-heading:#202b33;--ref-teal:#087f78}
+html[data-theme=dark] :is(.about-page,.contact-page){--ref-surface:#1b2328;--ref-muted:#20292f;--ref-line:#39464f;--ref-heading:#f1f5f7;--ref-teal:#70dbb8}
+:is(.about-page,.contact-page) .pagehero{background:var(--ref-muted);border-bottom:1px solid var(--ref-line);padding:36px 0 42px}
+html[data-theme=dark] :is(.about-page,.contact-page) .pagehero{background:var(--ref-muted)}
+:is(.about-page,.contact-page) .pagehero h1{font-size:clamp(38px,4.7vw,64px);line-height:1.04;letter-spacing:-.05em;color:var(--ref-heading)}
+:is(.about-page,.contact-page) .section{padding:42px 0}
+:is(.about-page,.contact-page) .section.tinted{background:var(--ref-muted)}
+:is(.about-page,.contact-page) .headrow{margin-bottom:20px;align-items:end}
+:is(.about-page,.contact-page) .headrow h2,.contact-page .faqgrid h2{font-size:clamp(28px,3vw,42px);line-height:1.12;letter-spacing:-.045em;color:var(--ref-heading)}
+.about-page #main .home-about-copy,.about-page .home-about-copy{gap:12px}
+#main.about-page .page-about>.home-about-grid{gap:20px clamp(28px,4vw,70px)}
+#main.about-page .home-about-copy p{font-size:15px;line-height:1.6}
+#main.about-page .home-about-copy .home-about-lead{font-size:19px;line-height:1.55}
+.about-page .profilegrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.about-page .career{border:1px solid var(--ref-line);border-radius:8px;padding:24px;background:var(--ref-surface)}
+.about-page .career>p:first-child{margin-bottom:20px;color:var(--ref-heading)}
+.about-page .career article{margin-left:8px;padding-left:22px;border-left:1px solid var(--ref-line);position:relative}
+.about-page .career article:before{content:"";position:absolute;left:-4px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--ref-teal)}
+.about-page .career article h3{font-size:21px;color:var(--ref-heading)}
+.about-page .credentialcard{border:1px solid var(--ref-line);border-radius:8px;background:var(--ref-muted);box-shadow:none;padding:24px}
+html[data-theme=dark] .about-page .credentialcard{background:var(--ref-muted);border-color:var(--ref-line)}
+.about-page .credentialcard h3{font-size:19px}
+.about-page .servicegrid{gap:11px}
+.about-page .servicegrid .servicecard{min-height:0;border:1px solid var(--ref-line);background:var(--ref-surface);border-radius:8px;padding:22px;box-shadow:none}
+html[data-theme=dark] .about-page .servicegrid .servicecard{background:var(--ref-surface);border-color:var(--ref-line)}
+.about-page .servicecard .labnum{color:var(--ref-teal)}
+.about-page .servicecard h3{font-size:21px}
+.about-page .servicecard .techchips span{background:var(--ref-muted);border:1px solid var(--ref-line);color:var(--muted)}
+.about-page .engagement-section{padding:36px 0}
+.about-page .engagement-section .home-why-item{border-color:var(--ref-line);background:var(--ref-surface);border-radius:8px}
+.contact-page .pagehero .lead{max-width:760px;font-size:17px;margin-top:12px}
+.contact-page .contactgrid.contact-centered{max-width:none;display:grid;grid-template-columns:minmax(245px,.8fr) minmax(0,1.3fr);grid-template-areas:"intro inquiry" "direct inquiry";grid-template-rows:auto 1fr;align-items:start;gap:14px 34px}
+.contact-page .contact-centered .prose{grid-area:intro;margin:0;text-align:left;max-width:none;align-self:start;padding:18px 0}
+.contact-page .contact-centered .prose h2{font-size:clamp(25px,2.4vw,36px);color:var(--ref-heading)}
+.contact-page .contact-centered .prose p{font-size:16px;line-height:1.6}
+.contact-page .contact-centered .prose .checklist{display:block;font-size:14px}
+.contact-page .contact-centered .form{grid-area:inquiry;width:100%;margin:0;max-width:none;padding:26px;border:1px solid var(--ref-line);border-radius:10px;background:var(--ref-surface);box-shadow:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 15px}
+html[data-theme=dark] .contact-page .contact-centered .form{background:var(--ref-surface);border-color:var(--ref-line)}
+.contact-page .contact-centered .form>*{grid-column:1/-1;min-width:0;margin:0}
+.contact-page .contact-centered .form>label:has(input[name="name"]),.contact-page .contact-centered .form>label:has(input[name="email"]),.contact-page .contact-centered .form>label:has(input[name="business"]),.contact-page .contact-centered .form>label:has(select[name="topic"]){grid-column:auto}
+.contact-page .contact-centered .form :is(input,textarea,select){border-color:var(--ref-line);border-radius:6px;background:var(--ref-muted);width:100%;min-width:0}
+html[data-theme=dark] .contact-page .contact-centered .form :is(input,textarea,select){background:var(--ref-muted);border-color:var(--ref-line)}
+.contact-page .contact-centered .form textarea{min-height:115px}
+.contact-page .contact-centered .form .note{font-size:12px}
+.contact-page .contact-centered .required-note{font-size:12px}
+.contact-page .contact-centered .sidebox{grid-area:direct;background:var(--ref-muted);border-radius:8px;border-color:var(--ref-line);padding:20px;box-shadow:none;width:100%;max-width:none;margin:0;align-self:start}
+html[data-theme=dark] .contact-page .contact-centered .sidebox{background:var(--ref-muted);border-color:var(--ref-line)}
+.contact-page .contact-centered .sidebox h3{font-size:19px;margin-bottom:8px}
+.contact-page .contact-centered .sidebox p{font-size:14px}
+.contact-page .faqgrid{gap:25px;align-items:start}
+.contact-page .faq details{border-radius:7px;background:var(--ref-surface);border-color:var(--ref-line)}
+@media(max-width:850px){
+ .about-page .profilegrid{grid-template-columns:minmax(0,1fr)}
+ .contact-page .contactgrid.contact-centered{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "inquiry" "direct";grid-template-rows:auto auto auto;gap:14px}
+ .contact-page .contact-centered .prose{padding:0 0 4px}
+}
+@media(max-width:680px){
+ :is(.about-page,.contact-page) .pagehero{padding:24px 0 28px}
+ :is(.about-page,.contact-page) .pagehero h1{font-size:36px}
+ :is(.about-page,.contact-page) .section{padding:26px 0}
+ .about-page .career,.about-page .credentialcard,.about-page .servicegrid .servicecard{padding:16px}
+ .contact-page .contact-centered .form{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
+ .contact-page .contact-centered .form>label{grid-column:1/-1!important}
+ .contact-page .contact-centered .sidebox{padding:16px}
+}
