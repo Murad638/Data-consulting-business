@@ -8,9 +8,9 @@ topics=[...topics,...window.academySubjects.topics];window.academySubjects.migra
 for(const course of courses) labels[course.id]=course.title;
 bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra,window.academySubjects.bank);
   let kind='quiz';
-  const fields = ['search-tests','test-topic','test-level'];
+  const fields = ['search-tests','test-topic','test-level','test-access'];
   function filter(){
-    const [search,subject,level] = fields.map(id=>$(id).value);
+    const [search,subject,level,access] = fields.map(id=>$(id).value);
     const results=window.academyProgress.read().results || {};
     let active;
     try {
@@ -22,7 +22,7 @@ bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra,window.
     for(const c of courses){
       const format=c.kind==='certification'?'certification':c.id==='diagnostic'?'diagnostic':['engineer','senior','sql-interview','analyst','applied'].includes(c.id)?'mock':'quiz';
       if(kind!=='all' && format!==kind)continue;
-      if(subject && c.topic!==subject || level && c.difficulty!==level) continue;
+      if(subject && c.topic!==subject || level && c.difficulty!==level || access && (c.pro?'pro':'free')!==access) continue;
       if(![c.title,c.description,labels[c.topic]].join(' ').toLowerCase().includes(search.trim().toLowerCase()))continue;
       const link=node('a','');
       link.href='assessment.html?course='+c.id;
@@ -30,6 +30,7 @@ bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra,window.
       const info=node('div','');
       info.className='course-info';
       info.append(node('small',labels[c.topic]+' · '+({quiz:'Topic',mock:'Role',certification:'Certification mock',diagnostic:'Diagnostic'})[format]));
+      info.append(node('span',c.pro?'Premium · Free now':'Free',c.pro?'premium':'free'));
       // Keep prior scores in history, off cards whose question sets have changed.
       const prior=results[c.id];
       const total=standard(c)?SESSION_SIZE:c.questions.length;
@@ -53,7 +54,7 @@ bank=window.prodeltaQuestionBank=bank.concat(window.academyCatalog.extra,window.
   }
 
   function setKind(value,resetSubject=false){
-    if(resetSubject){$('test-topic').value=value==='certification'?'dbt':'';$('test-level').value='';$('search-tests').value='';}
+    if(resetSubject){$('test-topic').value=value==='certification'?'dbt':'';$('test-level').value='';$('search-tests').value='';$('test-access').value='';}
     kind=value;
     for(const button of document.querySelectorAll('[data-kind]'))button.setAttribute('aria-pressed',String(button.dataset.kind===kind));
     filter();

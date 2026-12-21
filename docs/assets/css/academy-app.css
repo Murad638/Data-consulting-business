@@ -160,3 +160,71 @@ body.workspace-page.pd-academy-page .sql-workspace .sql-task-list button{border-
 @media(max-width:1250px){body.workspace-page.pd-academy-page .sql-workspace .sql-layout{grid-template-columns:minmax(175px,.8fr) minmax(0,2fr);grid-template-areas:"tasks editor" "explorer results"}}
 @media(max-width:850px){body.workspace-page.pd-academy-page .sql-workspace .sql-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"tasks" "editor" "results" "explorer"}}
 @media(max-width:580px){body.pd-academy-page #exam-start #extra-filters{grid-template-columns:1fr 1fr}body.pd-academy-page #exam-start #clear-tests{grid-column:1/-1;justify-self:start}}
+
+/* Academy: focused technical panels, with a bright neutral workspace around them. */
+.pd-academy-page{
+  --ac-tech-ink:#142737;--ac-tech-mint:#aee6d7;--ac-tech-text:#dbe7eb;
+  --ac-tech-surface:radial-gradient(ellipse at 94% 18%,#265653 0%,transparent 55%),linear-gradient(115deg,#142334 0%,#1b303a 68%,#183c3b 100%);
+  --ac-tech-grid:radial-gradient(circle,#b2e7dc24 1px,transparent 1px);
+}
+.pd-academy-page #academy-home .pd-ac-hero,
+html[data-theme=dark] .pd-academy-page #academy-home .pd-ac-hero{
+  background-image:var(--ac-tech-grid),var(--ac-tech-surface);background-size:22px 22px,100% 100%;
+  border-color:#335354;border-radius:12px;padding:clamp(22px,3vw,42px);color:white;
+}
+.pd-academy-page #academy-home .pd-ac-hero h1{color:#fff;font-size:clamp(34px,4vw,56px);max-width:640px}
+.pd-academy-page #academy-home .pd-ac-hero p{color:var(--ac-tech-text);max-width:610px}
+.pd-academy-page #academy-home .pd-ac-hero .ac-intro-aside{
+  background:#172e39;border:1px solid #456463;border-radius:9px;padding:22px;
+}
+.pd-academy-page #academy-home .pd-ac-hero .ac-intro-aside strong{color:var(--ac-tech-mint);font-size:18px}
+.pd-academy-page #academy-home .pd-ac-hero .ac-intro-aside p{color:var(--ac-tech-text)}
+.pd-academy-page #academy-home .pd-ac-hero .btn{background:var(--ac-tech-mint);border-color:var(--ac-tech-mint);color:#142f30}
+.pd-academy-page #academy-home .pd-ac-hero .pd-ac-secondary{background:transparent;border-color:#789797;color:#f0fbf9}
+.pd-academy-page #academy-home .pd-ac-hero .pd-ac-secondary:hover{background:#284c50;border-color:var(--ac-tech-mint);color:white}
+.pd-academy-page #academy-home .pd-ac-hero .btn:hover{background:#d0f7ec}
+.pd-academy-page #academy-home .ac-destinations{gap:15px}
+.pd-academy-page #academy-home .ac-destinations .tile:nth-child(n){
+  border-radius:10px;padding:20px;gap:14px;min-height:196px;transition:border-color .18s,box-shadow .18s,transform .18s;
+}
+.pd-academy-page #academy-home .ac-destinations .tile:hover{box-shadow:0 6px 20px #173a3e12;transform:translateY(-2px)}
+.pd-ac-card-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:8px;background:#e5efee;color:#176760}
+.pd-ac-art{background:radial-gradient(circle,#47798d26 1px,transparent 1px),#f0f5f7;background-size:8px 8px;border-color:#cddde1;color:#245b69;width:120px;height:52px}
+.pd-ac-art code{font-size:11px}
+html[data-theme=dark] .pd-ac-card-icon{background:#214743;color:#a6e2d4}
+html[data-theme=dark] .pd-ac-art{background:radial-gradient(circle,#92b9c433 1px,transparent 1px),#21333e;background-size:8px 8px;border-color:#3c5664;color:#b9e8e2}
+.pd-academy-page #academy-home .pd-ac-page-title,
+body.pd-academy-page #exam-start .catalog-head,
+body.pd-academy-page .pd-ac-lab-title{
+  padding:22px 26px;margin:0 0 22px;border-radius:9px;border:1px solid #335354;
+  color:#fff;background-image:var(--ac-tech-grid),var(--ac-tech-surface);background-size:22px 22px,100% 100%;
+}
+.pd-academy-page #academy-home .pd-ac-page-title h1,
+body.pd-academy-page #exam-start .catalog-head h1,
+body.pd-academy-page .pd-ac-lab-title h1{color:#fff;margin-top:0}
+.pd-academy-page #academy-home .pd-ac-page-title p,
+body.pd-academy-page #exam-start .catalog-head p,
+body.pd-academy-page .pd-ac-lab-title p{color:var(--ac-tech-text);margin-bottom:0}
+body.pd-academy-page #exam-start .catalog-head .detailhead{margin:0;padding:0;border:0;background:transparent}
+body.pd-academy-page #exam-start #extra-filters{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+body.pd-academy-page #exam-start #courses .course{border-radius:9px;padding:20px;gap:11px;transition:border-color .18s,box-shadow .18s}
+body.pd-academy-page #exam-start #courses .course:hover{border-color:var(--ac-accent);box-shadow:0 5px 16px #173a3e12}
+body.pd-academy-page #exam-start #courses .course-info span{font-size:12px;line-height:1.35;border-radius:4px;padding:5px 8px;white-space:nowrap}
+body.pd-academy-page #exam-start #courses .course-info .premium{background:#f4e8d0;color:#764b11}
+body.pd-academy-page #exam-start #courses .course-info .free{background:#e5efee;color:#215b54}
+body.pd-academy-page .sql-workspace .sql-explorer{border-top:3px solid var(--ac-blue)}
+body.pd-academy-page .sql-workspace .sql-editor-area{border-top:3px solid var(--ac-accent)}
+body.pd-academy-page .sql-workspace .sql-results{border-top:3px solid var(--ac-blue)}
+body.workspace-page.pd-academy-page #sql-editor{background:#142334;color:#e5f4f4;border-color:#35505b}
+body.pd-academy-page #sql-status:empty,body.pd-academy-page #sql-next:empty{display:none}
+@media(max-width:580px){
+ .pd-academy-page #academy-home .pd-ac-hero{padding:22px 16px}
+ .pd-academy-page #academy-home .pd-ac-hero .ac-intro-aside{padding:16px}
+ .pd-academy-page #academy-home .ac-destinations{gap:9px}
+ .pd-academy-page #academy-home .ac-destinations .tile:nth-child(n){padding:12px;min-height:170px;gap:9px}
+ .pd-ac-card-icon{width:32px;height:32px}.pd-ac-art{width:69px;height:36px}.pd-ac-art code{font-size:8px}
+ .pd-academy-page #academy-home .pd-ac-page-title,body.pd-academy-page #exam-start .catalog-head,body.pd-academy-page .pd-ac-lab-title{padding:18px 16px}
+ body.pd-academy-page #exam-start #extra-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ body.pd-academy-page #exam-start #clear-tests{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){.pd-academy-page #academy-home .ac-destinations .tile:nth-child(n){transition:none;transform:none}}
