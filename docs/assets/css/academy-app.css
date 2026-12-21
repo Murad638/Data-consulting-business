@@ -137,3 +137,26 @@ body.pd-academy-page .pd-ac-assessment-actions>.ws-btn{margin:0;min-height:44px}
 @media(max-width:850px){
   .pd-academy-page #academy-home .ac-destinations{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Assessment catalogue: one visible filter row, neutral cards and restrained accent. */
+body.pd-academy-page #exam-start #extra-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:center;margin:10px 0}
+body.pd-academy-page #exam-start #extra-filters select{width:100%;min-width:0;min-height:44px}
+body.pd-academy-page #exam-start #courses .course{border-radius:5px;padding:18px;gap:9px}
+body.pd-academy-page #exam-start #courses .course h3{font-size:20px;letter-spacing:-.025em}
+body.pd-academy-page #exam-start #courses .course strong{color:var(--ac-accent)}
+body.pd-academy-page #exam-start .pd-ac-assessment-tabs{gap:4px}
+body.pd-academy-page #exam-start .pd-ac-assessment-tabs button[aria-pressed=true]{border:0;border-bottom:2px solid var(--ac-accent);background:transparent;border-radius:0;color:var(--ac-accent)}
+body.workspace-page.pd-academy-page .sql-workspace .sql-layout{display:grid;grid-template-columns:minmax(178px,.8fr) minmax(0,2fr) minmax(215px,1fr);grid-template-areas:"tasks editor explorer" "tasks results explorer";align-items:start;gap:14px}
+body.pd-academy-page .sql-workspace .sql-tasks{grid-area:tasks}
+body.pd-academy-page .sql-workspace .sql-editor-area{grid-area:editor;min-height:0}
+body.pd-academy-page .sql-workspace .sql-results{grid-area:results}
+body.pd-academy-page .sql-workspace .sql-explorer{grid-area:explorer;min-width:0;background:var(--ac-surface);border:1px solid var(--ac-border);border-radius:6px;padding:16px;display:grid;gap:12px}
+body.workspace-page.pd-academy-page .sql-workspace .sql-tasks,body.workspace-page.pd-academy-page .sql-workspace .sql-editor-area,body.workspace-page.pd-academy-page .sql-workspace .sql-results{border-radius:6px;padding:16px}
+body.pd-academy-page .sql-workspace .sql-explorer h2{font-size:19px;margin:0}
+body.pd-academy-page .sql-workspace .sql-explorer details{border-top:1px solid var(--ac-border);padding-top:10px}
+body.pd-academy-page .sql-workspace .sql-explorer .schema-list p{overflow-wrap:anywhere;font-size:14px;line-height:1.55}
+body.workspace-page.pd-academy-page #sql-editor{background:#172624;color:#eef6f4;border-color:#344943;font:15px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:275px;resize:vertical}
+body.workspace-page.pd-academy-page .sql-workspace .sql-task-list button{border-radius:4px}
+@media(max-width:1250px){body.workspace-page.pd-academy-page .sql-workspace .sql-layout{grid-template-columns:minmax(175px,.8fr) minmax(0,2fr);grid-template-areas:"tasks editor" "explorer results"}}
+@media(max-width:850px){body.workspace-page.pd-academy-page .sql-workspace .sql-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"tasks" "editor" "results" "explorer"}}
+@media(max-width:580px){body.pd-academy-page #exam-start #extra-filters{grid-template-columns:1fr 1fr}body.pd-academy-page #exam-start #clear-tests{grid-column:1/-1;justify-self:start}}

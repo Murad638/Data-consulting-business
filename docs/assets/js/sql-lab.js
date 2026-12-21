@@ -24,7 +24,7 @@ function attempts(submission){
 function renderTasks(){const level=$('sql-level').value,list=$('sql-task-list');list.replaceChildren();tasks.forEach((t,i)=>{if(level!=='all'&&level!==t.level)return;const b=document.createElement('button');b.type='button';b.dataset.sqlTask=String(i);b.setAttribute('aria-pressed',String(i===task));const title=document.createElement('strong');title.textContent=t.title;const meta=document.createElement('small');meta.textContent=t.level.charAt(0).toUpperCase()+t.level.slice(1)+(solved.has(t.id)?' · ✓ Solved':'');b.append(title,meta);b.onclick=()=>{drafts.set(tasks[task].id,editor.value);cancel();showTask(i);editor.value=drafts.get(t.id)||''};list.append(b)})}
 function showTask(i){
   task=i;
-  const tables=[...document.querySelectorAll('.schema-list p')].filter(p=>{
+  const tables=[...document.querySelectorAll('#sql-database-schema p')].filter(p=>{
     const name=p.querySelector('strong').textContent;
     return tasks[i].reference.toLowerCase().split(/[^a-z_]+/).includes(name);
   });

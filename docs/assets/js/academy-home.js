@@ -12,6 +12,7 @@
     if (['paths','study','progress-tracker'].includes(key)) key = 'workspace';
     
     if (key === 'sample2') key = 'tests';
+    if (key === 'scorecard') {history.replaceState(history.state,'','#interviews');key='interviews';}
     if (key === 'tests') { location.replace('assessment.html'); return; }
     if(key.startsWith('desk/')){window.officeRole=key.slice(5);key='desk'}
     if(key==='library'){location.replace('sql-lab.html');return;}
@@ -21,7 +22,7 @@
     if (key === 'monthly') key = 'lab';
     if (key === 'lab') { location.replace('sql-lab.html'); return; }
     const current = pages.find(page => page.dataset.page === key) || pages[0];
-    const group={desk:'office',week:'office',plan:'workspace',game:'workspace',scorecard:'interviews'}[current.dataset.page]||current.dataset.page;
+    const group={desk:'office',week:'office',plan:'workspace',game:'workspace'}[current.dataset.page]||current.dataset.page;
     document.querySelectorAll('.pd-ac-nav [data-ac-go]').forEach(a=>a.setAttribute('aria-current',a.dataset.acGo===group?'page':'false'));
     const select=document.querySelector('.ac-mobile-nav select');if(select&&[...select.options].some(o=>o.value===group))select.value=group;
     for (const page of pages) page.hidden = page !== current;
@@ -39,7 +40,7 @@
     window.scrollTo(0, 0);
   }
 
-  const fallback={desk:'office',scorecard:'interviews',game:'workspace',plan:'workspace',sample0:'tests',sample1:'tests'};
+  const fallback={desk:'office',game:'workspace',plan:'workspace',sample0:'tests',sample1:'tests'};
   const names={home:'Academy home',tests:'Assessments',office:'All roles',projects:'Business Projects',round:'Competitions',workspace:'My workspace',interviews:'Interviews',plan:'Study plan'};
   function go(key,replace=false,lesson='') {
     if (key==='tests'||key==='lab'){
