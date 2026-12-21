@@ -147,7 +147,7 @@ test('essential: navigation',async({page})=>{
  await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText((Math.min(counts.total,20)-1)+' unanswered');
  await page.getByRole('button',{name:'Correct (0)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(0);
  await page.getByRole('button',{name:'Incorrect (1)',exact:true}).click();await expect(page.locator('.review-item:visible')).toHaveCount(1);
- await page.locator('.workspace-exit').click();
+ await chooseAcademy(page,'home');
  await page.waitForURL('**/academy.html*',{waitUntil:'load'});
  await page.click('.tile[data-go=lab]');
  await expect(page.locator('#sql-task-list button')).toHaveCount(26);
@@ -209,9 +209,9 @@ test('essential: Academy workspace, technical projects and coaching inquiries', 
   await expect(page.locator('[data-page=workspace]')).toBeVisible();
   await expect(page.locator('#skills')).not.toContainText('Business analytics');
   await open(page,'pages/academy/sql-lab.html');
-  await expect(page.locator('.pd-ac-practical a[href*="learners.html?project="]')).toHaveCount(2);
+  await expect(page.locator('.pd-ac-practical, #today-task, .pd-ac-lab-tabs')).toHaveCount(0);
   for(const [i,topic] of ['sql','engineering'].entries()){
-    await page.click('.pd-ac-practical a[href$="project='+topic+'"]');
+    await open(page,'pages/academy/learners.html?project='+topic);
     await expect(page.locator('[data-project]')).toHaveCount(2);
     await expect(page.locator('[data-project]').nth(i)).toHaveAttribute('aria-pressed','true');
     await page.fill('#answer','0');
@@ -267,19 +267,19 @@ test('Academy sample feedback, history and workspace example', async ({page})=>{
     await page.click('[data-back]:visible');
     await expect(page.locator('#courses')).toBeVisible();
   }
-  await page.click('.workspace-exit');
-  await page.click('.tile[data-go=workspace]');
-  await page.click('[data-go=scorecard]:visible');
+  await chooseAcademy(page,'home');
+  await chooseAcademy(page,'interviews');
+  await page.locator('.pd-ac-interview-links [data-go=scorecard]').click();
   await expect(page.locator('[data-page=scorecard]')).toBeVisible();
   await page.click('[data-back]:visible');
-  await expect(page.locator('[data-page=workspace]')).toBeVisible();
+  await expect(page.locator('[data-page=interviews]')).toBeVisible();
   await expect(page.locator('[data-go=board]')).toHaveCount(0);
 });
 
 test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
   const home='pages/academy/academy.html';
   await open(page,home);
-  await expect(page.locator('#daily')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d+/);
+  await expect(page.locator('#daily, .ac-quick')).toHaveCount(0);
   await page.click('.tile[data-go=office]');
   await page.click('[data-go=week]:visible');
   await expect(page.locator('#advance')).toBeHidden();
@@ -293,7 +293,7 @@ test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
   const result=page.waitForEvent('download');
   await page.click('#export-week');
   expect((await result).suggestedFilename()).toBe('North-Market-practice.txt');
-  await page.click('[data-page=week] [data-go=home]:visible');
+  await chooseAcademy(page,'home');
   await page.click('.tile[data-go=tests]');
   await page.fill('#search-tests','SQL');
   await page.selectOption('#test-mode','exam');
@@ -472,8 +472,7 @@ test('Diagnostic answers, saved plan, SQL Lab redirect and glossary',async({page
   await expect(page.locator('.plan-row')).toHaveCount(7);
   await expect(page.locator('[data-go=library]')).toHaveCount(0);
   await page.goto('pages/academy/academy.html#library');
-  await expect(page.locator('#pd-ac-reference')).toBeVisible();
-  await page.locator('[data-lab-tab=challenges]').click();
+  await expect(page.locator('#sql-editor')).toBeVisible();
   await expect(page).toHaveURL(/sql-lab\.html$/);
   await expect(page.locator('#sql-editor')).toBeVisible();
   await page.goto('pages/academy/academy.html#game');
@@ -862,6 +861,17 @@ test('Academy shared site navigation, sidebar, direct interfaces and reference',
   }
   await open(page,'pages/academy/academy.html');
   await expect(page.locator('.ac-destinations .tile')).toHaveCount(6);
+  await expect(page.locator('.ac-quick, #daily')).toHaveCount(0);
+  for(const width of [1440,1000,390]){
+    await page.setViewportSize({width,height:900});
+    const boxes=await page.locator('.ac-destinations .tile').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,start:getComputedStyle(n).gridColumnStart,end:getComputedStyle(n).gridColumnEnd})));
+    expect(boxes.every(b=>Math.abs(b.width-boxes[0].width)<2&&b.start==='auto'&&b.end==='auto')).toBe(true);
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await chooseAcademy(page,'workspace');
+  await expect(page.locator('[data-page=workspace] .study-links, [data-page=workspace] [data-go=game], [data-page=workspace] a[href*="flashcards"]')).toHaveCount(0);
+  await expect(page.locator('[data-page=workspace] [data-go=plan]')).toBeVisible();
+  await chooseAcademy(page,'home');
   await chooseAcademy(page,'office');
   await expect(page.locator('#roles button')).toHaveCount(4);
   await expect(page.locator('#request')).not.toBeEmpty();
@@ -875,6 +885,14 @@ test('Academy shared site navigation, sidebar, direct interfaces and reference',
   await expect(page.locator('[data-page=projects] a[href*="learners.html"]')).toHaveCount(0);
   await chooseAcademy(page,'tests');
   await expect(page.locator('.pd-ac-assessment-tabs button')).toHaveCount(4);
+  await expect(page.locator('#workspace-fullscreen')).toHaveCount(0);
+  await expect(page.locator('.workspace-exit')).toBeHidden();
+  const actionIds=await page.locator('.pd-ac-assessment-actions button').evaluateAll(nodes=>nodes.map(n=>n.id));
+  expect(actionIds).toEqual(['resume-session','open-flashcards','reading-toggle']);
+  const tabs=await page.locator('.pd-ac-assessment-tabs').boundingBox(), actions=await page.locator('.pd-ac-assessment-actions').boundingBox();
+  expect(actions.y).toBeGreaterThanOrEqual(tabs.y+tabs.height-1);
+  const flash=await page.locator('#open-flashcards').boundingBox(),coverage=await page.locator('#reading-toggle').boundingBox();
+  expect(Math.abs(flash.y-coverage.y)).toBeLessThan(2);
   await page.locator('[data-kind=mock]').click();
   await expect(page.locator('#courses a')).toHaveCount(5);
   await page.locator('[data-kind=certification]').click();
@@ -885,8 +903,10 @@ test('Academy shared site navigation, sidebar, direct interfaces and reference',
   await expect(page.locator('#courses')).toBeVisible();
   await chooseAcademy(page,'lab');
   await expect(page.locator('#sql-editor')).toBeVisible();
-  await page.locator('[data-lab-tab=reference]').click();
-  await expect(page.locator('#pd-ac-reference')).toBeVisible();
-  await page.locator('[data-lab-tab=challenges]').click();
+  await expect(page.locator('.pd-ac-lab-tabs, #pd-ac-reference, #today-task, .pd-ac-practical')).toHaveCount(0);
+  await expect(page.locator('#workspace-fullscreen')).toHaveCount(0);
+  await expect(page.locator('.workspace-exit')).toBeHidden();
+  await page.goto('pages/academy/sql-lab.html#reference');
   await expect(page.locator('#sql-editor')).toBeVisible();
+  await expect(page).toHaveURL(/sql-lab\.html$/);
 });

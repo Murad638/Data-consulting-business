@@ -11,11 +11,6 @@
     return element;
   };
   const percent = (right,total) => Math.round(right * 100 / total) + '%';
-  const date = new Date();
-  const day = Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()) / 86400000;
-  const daily = tasks[day % tasks.length];
-  $('daily').href = 'sql-lab.html?task=' + daily.id;
-  $('daily-title').textContent = daily.title + (progress.read().solved.includes(daily.id) ? ' · Solved ✓' : ' →');
 
   const courses=[...window.academyCatalog.courses,...window.academySubjects.courses];window.academySubjects.migrateLegacy();
   function achievements(data){
