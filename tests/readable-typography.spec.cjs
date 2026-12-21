@@ -15,6 +15,7 @@ test('approved reading scale and green homepage CTA in both themes',async({page}
       await expect(page.locator('.pd-service p').first()).toHaveCSS('font-size',width>760?'16px':'15px');
       await expect(page.locator('.pd-contact-card')).toHaveCSS('background-color','rgb(18, 61, 58)');
       await expect(page.locator('.pd-contact-card p')).toHaveCSS('font-size',width>760?'16px':'15px');
+      await expect(page.locator('.pd-contact-card h2')).toHaveCSS('font-size',width>760?'32px':'25px');
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBeTruthy();
       await faq.locator('summary').click();
     }

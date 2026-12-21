@@ -9,8 +9,8 @@ category: "Data Engineering"
 difficulty: "Intermediate"
 draft: false
 illustrative: true
-cover: "/assets/images/insights/delivery-cities.webp"
-cover_alt: "A parcel van travels between the towers of Tallinn and the riverside in Tartu."
+cover: "/assets/images/insights/normalization-vs-denormalization-cover.webp"
+cover_alt: "Separate connected data tables flowing into a unified table."
 ---
 
 ## One move, two correct answers

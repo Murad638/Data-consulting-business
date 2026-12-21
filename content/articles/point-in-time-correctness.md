@@ -9,8 +9,8 @@ category: "Data Engineering"
 difficulty: "Advanced"
 draft: false
 illustrative: true
-cover: ""
-cover_alt: ""
+cover: "/assets/images/insights/point-in-time-correctness-cover.webp"
+cover_alt: "Customer snapshots on a timeline illustrate distinct historical states."
 legacy_order: 0
 ---
 
