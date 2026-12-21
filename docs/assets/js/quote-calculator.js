@@ -36,6 +36,14 @@ function updateQuote() {
         (units - quantity.valueAsNumber).toLocaleString('en-IE') + ' extra) to match the full-price order’s gross profit.';
     }
   }
+  const comparison = quoteForm.querySelector('[data-quote-comparison]');
+  comparison.hidden = !valid;
+  if (valid) {
+    const listProfit = fullPrice - cost.valueAsNumber * quantity.valueAsNumber;
+    const values = [['Full price', listProfit], ['Quoted price', profit]];
+    const max = Math.max(1, ...values.map(([,v]) => Math.abs(v)));
+    comparison.querySelector('[data-quote-bars]').innerHTML = values.map(([label,value]) => '<div class="al-comparison-row"><span>'+label+'</span><strong>'+money.format(value)+'</strong><div class="al-comparison-track"><i class="'+(value<0?'al-negative':label==='Full price'?'al-neutral':'')+'" style="width:'+Math.abs(value)/max*100+'%"></i></div></div>').join('');
+  }
   quoteForm.querySelector('[data-floor]').textContent = floor;
   quoteForm.querySelector('[data-volume]').textContent = volume;
   quoteForm.querySelector('[data-message]').textContent = message;

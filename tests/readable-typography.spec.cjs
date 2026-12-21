@@ -26,7 +26,7 @@ test('common reading scale across consultancy, Academy and Insights pages',async
   await page.setViewportSize({width:1440,height:900});
   for(const [route,selector,size] of [
     ['pages/services/services.html','.offer-detail:not([hidden]) .offer-lead','16px'],
-    ['pages/analytics/work.html','.dp-demo-tile strong','16px'],
+    ['pages/analytics/work.html','.labheading p','16px'],
     ['pages/company/about.html','.career article p','16px'],
     ['pages/company/contact.html','.shared-faq details summary','17px'],
     ['pages/company/privacy.html','.prose p','16px'],
