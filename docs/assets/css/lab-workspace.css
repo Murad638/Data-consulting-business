@@ -159,3 +159,9 @@ html[data-theme=dark] .wf-negative{--wf-color:#e48a80}
  .wf-step:not(:last-child) .wf-track:after{content:"";position:absolute;left:86%;right:-21%;bottom:var(--wf-end);border-top:1px dashed #87979d}
 }
 @media(max-width:680px){.wf-switch button{min-height:42px}}
+
+/* The profitability result's hero-size strong rule must not leak into chart labels. */
+.analytics-page .wf-step .wf-value{font-size:13px;font-weight:650;line-height:1.3;letter-spacing:normal;color:var(--al-title);margin:0}
+@container (min-width:500px){
+ .analytics-page .wf-step .wf-value{font-size:12px;line-height:1.2}
+}
