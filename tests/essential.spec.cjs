@@ -79,8 +79,8 @@ test('essential: pages and local links',async({page})=>{
 test('essential: navigation',async({page})=>{
  await open(page,'pages/academy/academy.html');await expect(page.locator('#journey, [data-page=paths], [data-page=study]')).toHaveCount(0);
  await open(page,'index.html');
- await expect(page.locator('.integration-next a[href$="#data-integration"]')).toHaveText('Explore data integration');
- await expect(page.locator('main a[href$="#ongoing-data-partnership"]').filter({hasText:'Explore ongoing partnership'})).toHaveCount(2);
+ await expect(page.locator('#integrations .pd-section-head a')).toHaveAttribute('href','pages/services/services.html#data-integration');
+ await expect(page.locator('#services a[href$="#ongoing-data-partnership"]')).toBeVisible();
  const toggle=page.locator('.navtoggle');
  if(await toggle.isVisible()){await toggle.click();await expect(toggle).toHaveAttribute("aria-expanded","true");}
  const services=page.locator('.drop').filter({has:page.locator('summary').getByText('Services',{exact:true})});
@@ -769,4 +769,29 @@ test('Academy keeps previous scores separate from the new diagnostic',async({pag
   const diagnostic=page.locator('#courses a[href*="course=diagnostic"]');
   await expect(diagnostic).toContainText('10 questions');
   await expect(diagnostic).not.toContainText('12/15');
+});
+
+test('essential: redesigned homepage content and interactive previews',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await open(page,'index.html');
+ await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+ await expect(page.locator('#wavefield')).toBeVisible();
+ await expect(page.locator('#services .pd-service')).toHaveCount(4);
+ await expect(page.locator('#demo-stories .pd-explore-card h3')).toHaveText(['Analytics Lab','Academy','Insights']);
+ await expect(page.locator('#integrations .arch-view')).toHaveCount(4);
+ await expect(page.locator('#integrations .pd-tool-list:not([aria-hidden]) .pd-tool')).toHaveCount(13);
+ await expect(page.locator('#faq details')).toHaveCount(6);
+ const question=page.locator('#faq details').first();
+ await expect(question).not.toHaveAttribute('open','');
+ await question.locator('summary').click();await expect(question.locator('p')).toBeVisible();
+ await page.locator('.demo-open').click();const dialog=page.locator('#dashboard-dialog');
+ await expect(dialog).toBeVisible();
+ await expect(dialog.locator('.preview-count')).toHaveText('01 / 09');
+ for(const key of ['customers','reliability','profit','product','funnel','efficiency','plan','billing','sales']){
+   await dialog.locator('.preview-next').click();await expect(dialog.locator('.hero-dashboard a.link')).toHaveAttribute('href',new RegExp('demo='+key+'$'));
+ }
+ await dialog.locator('.demo-close').click();await expect(dialog).toBeHidden();
+ await page.locator('.theme-switch').click();await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
+ expect(errors).toEqual([]);
 });

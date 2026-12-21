@@ -1,42 +1,18 @@
 const {test,expect}=require('@playwright/test');
-test('ProDelta dark branding, homepage story and responsive layout', async ({page},info)=>{
+test('ProDelta dark branding, redesigned homepage and responsive layout', async ({page},info)=>{
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   await expect(page.locator('body')).toHaveCSS('background-color','rgb(250, 251, 254)');
-  const card=page.locator('.prodelta-story-card');
-  async function checkBrandCard(dark){
-    await expect(card).toHaveCSS('background-color',dark?'rgb(24, 33, 31)':'rgb(255, 255, 255)');
-    await expect(card.locator('.prodelta-wordmark-large')).toHaveCSS('font-weight','400');
-    await expect(card.locator('.prodelta-wordmark-large em')).toHaveCSS('color',dark?'rgb(83, 199, 186)':'rgb(8, 127, 120)');
-    for(const [i,label] of ['PRO','Δ'].entries()){
-      const row=card.locator('.prodelta-story-row').nth(i),symbol=row.locator('.prodelta-story-symbol');
-      await expect(symbol).toHaveText(label);await expect(symbol).toBeVisible();
-      await expect(symbol).toHaveCSS('color',dark?'rgb(57, 201, 112)':'rgb(19, 124, 70)');
-      const layout=await row.evaluate(el=>{const a=el.firstElementChild.getBoundingClientRect(),b=el.lastElementChild.getBoundingClientRect();return {left:a.right<=b.left,overflow:el.scrollWidth>el.clientWidth+2}});
-      expect(layout.left).toBeTruthy();expect(layout.overflow).toBeFalsy();
-    }
-    await expect(card.locator('.prodelta-story-row h3').first()).toHaveCSS('color',dark?'rgb(243, 246, 245)':'rgb(16, 36, 58)');
-    const geometry=await card.evaluate(el=>{const a=el.querySelector('.prodelta-story-top').getBoundingClientRect(),b=el.querySelector('.prodelta-story-values').getBoundingClientRect(),c=el.getBoundingClientRect();return {desktop:innerWidth>760,sideBySide:a.right<=b.left,stacked:a.bottom<=b.top,width:c.width,height:c.height}});
-    expect(geometry.desktop?geometry.sideBySide:geometry.stacked).toBeTruthy();
-    if(geometry.desktop&&geometry.width>=1000)expect(geometry.height).toBeLessThan(350);
-  }
-  await checkBrandCard(false);
-  await card.screenshot({path:info.outputPath('prodelta-light-brand-card.png')});
+  const hero=page.locator('.pd-hero'),pipeline=page.locator('.pipeline-engine');
+  await expect(hero).toBeVisible();await expect(pipeline).toContainText('PROΔELTA');
   await page.screenshot({path:info.outputPath('prodelta-light-homepage.png'),fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Switch to dark theme'}).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-  await checkBrandCard(true);
   await expect(page.locator('.site-header .brand')).toHaveAccessibleName('ProDelta home');
   await expect(page.locator('.site-header .brand')).toContainText('PROΔELTA');
   await expect(page.locator('body')).toHaveCSS('background-color','rgb(16, 20, 19)');
-  await expect(page.locator('.hero-dashboard')).toHaveCSS('background-color','rgb(255, 255, 255)');
-  await expect(page.locator('.prodelta-story')).toContainText('Professionalism for us.');
-  await expect(page.locator('.prodelta-story')).toContainText('Profit for you.');
-  await expect(page.locator('.prodelta-story h2')).toHaveText('Together, we make a positive difference.');
-  await page.locator('.prodelta-story').scrollIntoViewIfNeeded();
+  await page.locator('.demo-open').click();await expect(page.locator('.hero-dashboard')).toHaveCSS('background-color','rgb(16, 35, 31)');await page.locator('.demo-close').click();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
-  await page.locator('.prodelta-story').screenshot({path:info.outputPath('prodelta-story.png')});
-  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
   await page.screenshot({path:info.outputPath('prodelta-homepage.png'),fullPage:true,animations:'disabled'});
   await page.goto('pages/company/contact.html');
   await expect(page.locator('.site-header .brand')).toHaveAccessibleName('ProDelta home');
@@ -81,11 +57,11 @@ test('dark theme all pages, local links and analytics tooltip interaction',async
 
 test('integration and all nine Analytics Lab panels follow selected theme',async({page},info)=>{
  await page.goto('./');
- const diagram=page.locator('.integration-diagram');
- await expect(diagram).toHaveCSS('background-color','rgb(255, 255, 255)');
+ const diagram=page.locator('.architecture-flow');
+ await expect(diagram.locator('.source-pair span').first()).toHaveCSS('background-color','rgb(241, 247, 245)');
  await page.getByRole('button',{name:'Switch to dark theme'}).click();
- await expect(diagram).toHaveCSS('background-color','rgb(24, 33, 31)');
- await expect(diagram.locator('.integration-source').first()).toHaveCSS('background-color','rgb(27, 54, 48)');
+ await expect(diagram.locator('.source-pair span').first()).toHaveCSS('background-color','rgb(21, 32, 30)');
+ await expect(diagram.locator('.pipeline-engine')).toContainText('PROΔELTA');
  await diagram.screenshot({path:info.outputPath('prodelta-dark-integration.png'),animations:'disabled'});
  await page.goto('pages/analytics/work.html');
  const lab=page.locator('[data-lab]');
@@ -106,19 +82,16 @@ test('integration and all nine Analytics Lab panels follow selected theme',async
  await page.getByRole('button',{name:'Switch to light theme'}).click();
  await expect(lab).toHaveCSS('background-color','rgb(255, 255, 255)');
  await page.goto('./');
- await expect(diagram).toHaveCSS('background-color','rgb(255, 255, 255)');
+ await expect(diagram.locator('.source-pair span').first()).toHaveCSS('background-color','rgb(241, 247, 245)');
 });
 
-test('default light even with dark system preference; dark calculator and animated filenames',async({page},info)=>{
+test('default light even with dark system preference; dark calculator and data streams',async({page},info)=>{
  await page.emulateMedia({colorScheme:'dark'});
  await page.goto('./');
  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
  await page.getByRole('button',{name:'Switch to dark theme'}).click();
- const files=page.locator('.dp-file-list span');
- await files.first().scrollIntoViewIfNeeded();
- await expect(files).toHaveCount(4);
- await expect(files.first()).toHaveCSS('color','rgb(241, 232, 230)');
- await expect.poll(()=>files.first().evaluate(el=>{const s=getComputedStyle(el);return ['rgb(38, 31, 30)','rgb(66, 43, 40)'].includes(s.backgroundColor)||s.animationName==='pd-dark-old-file'})).toBeTruthy();
+ await expect(page.locator('#wavefield')).toBeVisible();
+ await expect(page.locator('.pd-hero')).toHaveCSS('background-color','rgb(7, 27, 22)');
  await page.goto('pages/analytics/work.html');
  const calc=page.locator('#calculator');
  await expect(calc.locator('.simulator')).toHaveCSS('background-color','rgb(24, 33, 31)');
@@ -142,11 +115,10 @@ test('default light even with dark system preference; dark calculator and animat
 
 test('approved original styling and ProDelta brand voice',async({page})=>{
   await page.goto('/Data-consulting-business/index.html');
-  await expect(page.locator('.hero h1')).toHaveText('Dedicated data team, without the cost of hiring one.');
-  await expect(page.locator('.hero .eyebrow')).toHaveText('Data & Analytics Consulting · Estonia');
-  await expect(page.locator('.hero .button').first()).toHaveCSS('border-radius','999px');
-  await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
-  await expect(page.locator('.hero-dashboard')).toHaveCSS('border-radius','16px');
+  await expect(page.locator('.pd-hero h1')).toHaveText(/Your data team.*No extra hires/s);
+  await expect(page.locator('.pd-hero .pd-kicker')).toHaveText('DATA ENGINEERING · ANALYTICS · BUSINESS INTELLIGENCE');
+  await expect(page.locator('#services .pd-service')).toHaveCount(4);
+  await expect(page.locator('#demo-stories .pd-explore-card')).toHaveCount(3);
   expect(await page.locator('html').evaluate(el=>getComputedStyle(el).fontFamily)).toContain('system-ui');
   await expect(page.locator('main')).not.toContainText('not claimed production experience');
   await expect(page.locator('main')).not.toContainText(/\b(?:I|my|me|mine|myself)\b/i);
@@ -171,18 +143,17 @@ test('consistent circular theme toggle, green service links and LinkedIn across 
   await page.goto('./');
   await page.evaluate(()=>document.fonts.ready);
   const root=page.locator('html'), toggle=page.locator('.theme-switch');
-  const links=page.locator('.home-services .offer-card .link');
-  const benefit=page.locator('.dp-benefit .link').first();
-  const geometry=async()=>await page.locator('.hero,.home-services,.strip').evaluateAll(nodes=>nodes.map(el=>({width:Math.round(el.getBoundingClientRect().width),height:Math.round(el.getBoundingClientRect().height)})));
+  const links=page.locator('#services .pd-service .pd-arrow');
+  const benefit=page.locator('.pd-outcomes .pd-arrow').first();
+  const geometry=async()=>await page.locator('.pd-hero,.pd-services,.pd-explore').evaluateAll(nodes=>nodes.map(el=>({width:Math.round(el.getBoundingClientRect().width),height:Math.round(el.getBoundingClientRect().height)})));
   const light=await geometry();
   for(const theme of ['light','dark']){
     await expect(root).toHaveAttribute('data-theme',theme);
     await expect(toggle).toHaveCSS('border-radius','50%');
     const size=await toggle.boundingBox();expect(Math.abs(size.width-size.height)).toBeLessThanOrEqual(1);
-    await expect(page.locator('.strip')).toHaveCSS('background-color','rgb(36, 75, 75)');
     await expect(page.locator('footer')).toHaveCSS('background-color',theme==='light'?'rgb(36, 75, 75)':'rgb(21, 45, 45)');
     await expect(page.locator('footer .footerlinks a').first()).toHaveCSS('color','rgb(208, 227, 223)');
-    const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
+    const color=theme==='light'?'rgb(8, 127, 120)':'rgb(112, 219, 184)';
     await expect(benefit).toHaveCSS('color',color);
     await expect(links).toHaveCount(4);
     for(const link of await links.all())await expect(link).toHaveCSS('color',color);
@@ -211,62 +182,27 @@ test('personal LinkedIn is on the About profile and company LinkedIn remains in 
  await expect(page.locator('a[href="https://www.linkedin.com/in/murad-khalilov-641016187/"]')).toHaveCount(0);
 });
 
-test('service cards link to four examples each and the pricing calculator updates', async ({page}) => {
- await page.goto('./');
- const cards = page.locator('.offer-card');
- await expect(cards.locator('h3')).toHaveText(['Dashboards & Analysis','Calculators & Simulators','Data Integration & Automation','Ongoing Data Partnership']);
- const total = cards.locator('output');
- await expect(total).toHaveText('€4,500.00');
- await cards.getByLabel('Discount (%)').fill('20');
- await expect(total).toHaveText('€4,000.00');
- await cards.getByLabel('Quantity').fill('0');
- await expect(total).toHaveText('—');
- await cards.getByLabel('Quantity').fill('10');
- await cards.getByRole('button',{name:'Calculate'}).click();
- await expect(total).toHaveText('€800.00');
- const examples = [];
- for(const card of await cards.all()){
-  await expect(card.locator(':scope > ul > li')).toHaveCount(4);
-  examples.push(await card.locator(':scope > ul > li').allTextContents());
+test('homepage service cards link to the four approved service areas', async ({page}) => {
+ await page.goto('./');const cards=page.locator('#services .pd-service');
+ await expect(cards.locator('h3')).toHaveText(['Dashboards & analysis','Calculators & simulators','Data integration & automation','Ongoing data partnership']);
+ await expect(page.locator('.offer-calc')).toHaveCount(0);
+ for(const slug of ['dashboards-analysis','calculators-simulators','data-integration','ongoing-data-partnership']){
+  const card=page.locator('#services .pd-service[href$="#'+slug+'"]');
+  await card.click();await expect(page).toHaveURL(new RegExp('services\\.html#'+slug+'$'));await page.goBack();
  }
- for(let i=0;i<examples.length;i++){
-  await cards.nth(i).getByRole('link').click();
-  await expect(page.locator('.offer-detail:target dt')).toHaveText(examples[i]);
-  await page.goBack();
- }
- await cards.last().getByRole('link').click();
- await page.getByRole('link',{name:/Discuss monthly support/}).click();
- await expect(page.locator('[name=topic]')).toHaveValue('Ongoing Data Partnership');
+ await cards.last().click();await page.getByRole('link',{name:/Discuss monthly support/}).click();await expect(page.locator('[name=topic]')).toHaveValue('Ongoing Data Partnership');
 });
 
-test('homepage delivery process and reasons to choose ProDelta remain readable in both themes',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});
- await page.goto('./');
- const process=page.locator('.home-process'),why=page.locator('.home-why');
- await expect(process.getByRole('heading',{name:'From business questions to reliable solutions.'})).toBeVisible();
- await expect(process.locator('li h4')).toHaveText(["Understand your business","Explore a free sample","Agree scope and pricing","Build or improve your solution","Review and hand over","Maintain and develop"]);
- await expect(process.locator('.home-process-number')).toHaveText(['1','2','3','4','5','6']);
- await expect(why.getByRole('heading',{name:'Why ProDelta?',exact:true})).toBeVisible();
- await expect(why.locator('article h4')).toHaveText(["Business first","Reliable data foundation","Technology independence","Cost-conscious solutions","Practical over complex","Long-term partnership"]);
- await expect(process.getByRole('link',{name:'Request a free sample'})).toHaveAttribute('href','pages/company/contact.html?sample=1#inquiry');
- await expect(process.getByRole('link',{name:'Explore ongoing partnership'})).toHaveAttribute('href','pages/services/services.html#ongoing-data-partnership');
- const measure=async()=>await page.locator('.home-process,.home-why').evaluateAll(nodes=>nodes.map(el=>Math.round(el.getBoundingClientRect().height)));
- await page.evaluate(()=>document.fonts.ready);
- const light=await measure();
+test('homepage process, engagement options, security and direct FAQ remain readable in both themes',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('./');
+ const process=page.locator('#process'),engagement=page.locator('#engagement'),faq=page.locator('#faq');
+ await expect(process.locator('h3')).toHaveText(['Discover','Build','Deliver']);
+ await engagement.locator('summary').click();await expect(engagement.locator('article h3')).toHaveText(['Fixed-scope project','Ongoing partnership','Targeted improvements']);
+ await expect(engagement.locator('a')).toHaveAttribute('href','pages/services/services.html#ongoing-data-partnership');
+ await expect(page.locator('#data-control summary')).toBeVisible();await expect(faq.locator('details')).toHaveCount(6);
+ for(const question of await faq.locator('details').all()){await question.locator('summary').click();await expect(question.locator('p')).toBeVisible();await question.locator('summary').click();}
  for(const theme of ['light','dark']){
   await expect(page.locator('html')).toHaveAttribute('data-theme',theme);
-  await expect(process.locator('.home-process-number').first()).toHaveCSS('border-radius','50%');
-  const color=theme==='light'?'rgb(8, 127, 120)':'rgb(92, 201, 184)';
-  for(const icon of await why.locator('.home-why-icon').all())await expect(icon).toHaveCSS('color',color);
-  const width=await page.evaluate(()=>innerWidth);
-  const columns=await why.locator('.home-why-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(columns).toBe(width<=600?1:2);
-  const approachColumns=await process.locator('.home-approach-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
-  expect(approachColumns).toBe(width<=900?1:2);
-  await expect(process.locator('.home-why')).toHaveCount(1);
-  await expect(page.locator('section.home-why')).toHaveCount(0);
-  const current=await measure();
-  for(let i=0;i<light.length;i++)expect(Math.abs(light[i]-current[i])).toBeLessThanOrEqual(2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBeLessThanOrEqual(2);
   if(theme==='light')await page.locator('.theme-switch').click();
  }
