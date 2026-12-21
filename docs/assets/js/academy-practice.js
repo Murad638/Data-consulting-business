@@ -45,7 +45,6 @@
     const data = progress.read();
     achievements(data);
     $('my-sql').textContent = data.solved.length + ' of ' + tasks.length + ' SQL challenges solved';
-    $('my-week').textContent = 'North Market warm-up · ' + data.week.length + ' of 5';
     const totals = {};
     let right = 0, total = 0;
     $('history').replaceChildren();

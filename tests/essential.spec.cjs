@@ -94,54 +94,43 @@ test('essential: navigation',async({page})=>{
  await expect(page).toHaveURL(/academy\/academy\.html$/);
  await expect(page.getByRole('heading',{name:'Build skills that matter at work.',exact:true})).toBeVisible();
  await page.click('.tile[data-go=tests]');
- await expect(page.locator('#extra-filters')).toBeHidden();
- await page.click('#custom-toggle');
- await expect(page.locator('#academy-home')).toBeHidden();
+ await expect(page.locator('#extra-filters')).toBeVisible();
+ await expect(page.locator('#custom-toggle,#test-time,#test-mode,#test-access,#filter-toggle,.ac-subject-tabs')).toHaveCount(0);
  await expect(page.locator('#reading')).toBeHidden();
  await page.click('#reading-toggle');
  await expect(page.locator('#reading')).toBeVisible();
- await expect(page.locator('.practice-nav')).toHaveCount(0);await expect(page.locator('#courses a')).toHaveCount(19);
- await expect(page).toHaveURL(/academy\/assessment\.html$/);
- await expect(page.locator('#start-session')).toBeEnabled();await expect(page.locator('#setup-progress')).toHaveCount(0);
+ await expect(page.locator('#courses a')).toHaveCount(19);
  const counts=await page.evaluate(()=>({total:window.prodeltaQuestionBank.length,beginner:window.prodeltaQuestionBank.filter(q=>q.difficulty==='beginner').length}));
  expect(counts.total).toBeGreaterThanOrEqual(110);
- expect(await page.evaluate(()=>window.prodeltaQuestionBank.every(q=>['sql','engineering','analytics','dbt'].includes(q.topic)))).toBe(true);
- await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
- await page.locator('#difficulty-select').selectOption('beginner');await expect(page.locator('#catalog-count')).toContainText(counts.beginner<20?'fewer than 20 questions':'20 randomly selected questions per session');
- await page.locator('#difficulty-select').selectOption('all');
- await expect(page.locator('#question-limit')).toHaveCount(0);
- await expect(page.locator('#catalog-count')).toContainText('20 randomly selected questions per session');
  await expect(page.locator('.coverage-topic')).toHaveCount(8);
  const coverageHeight=await page.locator('#topic-library').evaluate(el=>el.clientHeight);
  expect(await page.locator('#topic-library').evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(true);
- await page.locator('#topic-select').selectOption('engineering');await page.locator('#difficulty-select').selectOption('advanced');
- await expect(page.locator('.coverage-topic')).toHaveCount(1);await expect(page.locator('.coverage-level')).toHaveCount(1);
+ await page.selectOption('#test-topic','engineering');await page.selectOption('#test-level','advanced');
+ await expect(page.locator('.coverage-topic')).toHaveCount(1);
  expect(await page.locator('#topic-library').evaluate(el=>el.clientHeight)).toBeLessThanOrEqual(coverageHeight);
- await expect(page.locator('.coverage-skills p').first()).not.toBeEmpty();
  await expect(page.locator('#topic-library')).toContainText('Watermarks and streaming semantics');
  await expect(page.locator('#recommended-learning')).toContainText('Working with CDC and streaming data');
  await expect(page.locator('#recommended-learning')).not.toContainText('Revenue is not profit');
- await expect(page.locator('#topic-select option[value=analytics], #test-topic option[value=analytics], a[href$="#sample2"]')).toHaveCount(2);
- await page.locator('#topic-select').selectOption('sql');await page.locator('#difficulty-select').selectOption('beginner');
+ await page.selectOption('#test-topic','sql');await page.selectOption('#test-level','beginner');
  await expect(page.locator('#recommended-learning')).toContainText('SQL Lab');
  await expect(page.locator('#recommended-learning')).not.toContainText('Revenue is not profit');
- await page.locator('#topic-select').selectOption('all');await page.locator('#difficulty-select').selectOption('all');
- await page.locator('#start-session').click();
+ await page.click('#courses a[href*="course=basics"]');
+ const session=await page.evaluate(()=>JSON.parse(localStorage.getItem('prodelta-assessment-v1')));
+ expect(session.mode).toBe('exam');
+ expect(new Set(session.ids).size).toBe(20);
+ expect(session.deadline-Date.now()).toBeGreaterThan(19*60000);
+ await expect(page.locator('#timer')).toContainText(/19:|20:/);
  await expect(page.locator('#navigator button')).toHaveCount(Math.min(counts.total,20));
  const target=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));const index=s.ids.findIndex(id=>window.prodeltaQuestionBank.find(q=>q.id===id).type==='single');const q=window.prodeltaQuestionBank.find(q=>q.id===s.ids[index]);return {index,wrong:q.options.findIndex((_,i)=>!q.key.includes(i))};});
  await page.locator('#navigator button').nth(target.index).click();
  await page.locator('#question input[data-choice="'+target.wrong+'"]').check();
- await page.locator('.guidance-hint summary').click();await expect(page.locator('.guidance-hint p')).toBeVisible();
- await expect(page.locator('#question [data-outcome]')).toHaveCount(0);
- await page.locator('#check-answer').click();
- const wrongAnswer=page.locator('#question [data-outcome="wrong"]'),rightAnswer=page.locator('#question [data-outcome="correct"]');
- await expect(wrongAnswer).toHaveCSS('background-color','rgb(252, 235, 237)');
- await expect(rightAnswer).toHaveCSS('background-color','rgb(232, 245, 237)');
+ await expect(page.locator('.guidance-hint, #question [data-outcome]')).toHaveCount(0);
+ await expect(page.locator('#check-answer')).toBeHidden();
  await page.locator('.theme-switch').click();
- await expect(wrongAnswer).toHaveCSS('background-color','rgb(67, 40, 46)');
- await expect(rightAnswer).toHaveCSS('background-color','rgb(32, 61, 48)');
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
  await page.locator('.theme-switch').click();
  await page.locator('#flag').click();await expect(page.locator('#flag')).toHaveAttribute('aria-pressed','true');
+ page.once('dialog',d=>d.accept());
  await page.locator('#back-to-setup').click();await expect(page.locator('#exam-start')).toBeVisible();await page.locator('#resume-session').click();await page.reload();await page.locator('#resume-session').click();await expect(page.locator('#flag')).toHaveAttribute('aria-pressed','true');
  await page.locator('#finish').click();await page.locator('#confirm-submit').click();
  await expect(page.locator('.learn-review li')).toHaveCount(1);await expect(page.locator('#result')).toContainText((Math.min(counts.total,20)-1)+' unanswered');
@@ -269,9 +258,8 @@ test('Academy sample feedback, history and workspace example', async ({page})=>{
   }
   await chooseAcademy(page,'home');
   await chooseAcademy(page,'interviews');
-  await page.locator('.pd-ac-interview-links [data-go=scorecard]').click();
-  await expect(page.locator('[data-page=scorecard]')).toBeVisible();
-  await page.click('[data-back]:visible');
+  await expect(page.locator('[data-go=scorecard], [data-page=scorecard]')).toHaveCount(0);
+  await page.goto('pages/academy/academy.html#scorecard');
   await expect(page.locator('[data-page=interviews]')).toBeVisible();
   await expect(page.locator('[data-go=board]')).toHaveCount(0);
 });
@@ -281,7 +269,8 @@ test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
   await open(page,home);
   await expect(page.locator('#daily, .ac-quick')).toHaveCount(0);
   await page.click('.tile[data-go=office]');
-  await page.click('[data-go=week]:visible');
+  await expect(page.locator('[data-go=week]')).toHaveCount(0);
+  await page.goto(home+'#week');
   await expect(page.locator('#advance')).toBeHidden();
   for(const [i,pick] of [1,0,2,1,2].entries()){
     await page.locator('#decisions button').nth(pick).click();
@@ -296,8 +285,7 @@ test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
   await chooseAcademy(page,'home');
   await page.click('.tile[data-go=tests]');
   await page.fill('#search-tests','SQL');
-  await page.selectOption('#test-mode','exam');
-  await page.click('#filter-toggle');
+  await expect(page.locator('#extra-filters')).toBeVisible();
   await page.selectOption('#test-level','beginner');
   await page.click('#courses a[href*="course=basics"]');
   await expect(page.locator("#session-title")).toHaveText("SQL Fundamentals");
@@ -306,7 +294,7 @@ test('Academy practice catalogue, daily SQL and virtual week', async ({page})=>{
 
 test('Academy notebook retains wrong answers until a successful retry',async({page})=>{
   await open(page,'pages/academy/assessment.html?topic=sql&difficulty=beginner');
-  await page.click('#start-session');
+  await page.click('#courses a[href*="course=basics"]');
   const target=await page.evaluate(()=>{
     const ids=JSON.parse(localStorage.getItem('prodelta-assessment-v1')).ids;
     const questions=ids.map(id=>window.prodeltaQuestionBank.find(q=>q.id===id));
@@ -334,16 +322,14 @@ test('Academy catalogue launches real sets, records scores and counts unique ach
   await open(page,url);
   await expect(page.locator('#courses a')).toHaveCount(19);
   await page.click('[data-kind=mock]');
-  await page.click('#filter-toggle');
-  await page.selectOption('#test-access','pro');
-  await page.selectOption('#test-time','60');
-  await expect(page.locator('#courses a')).toHaveCount(1);
-  await page.click('#courses a');
-  await expect(page.locator('#navigator button')).toHaveCount(50);
+  await expect(page.locator('#courses a')).toHaveCount(5);
+  await page.click('#courses a[href*="course=analyst"]');
+  await expect(page.locator('#navigator button')).toHaveCount(20);
   page.once('dialog',dialog=>dialog.accept());
-  await page.click('#back-to-setup');await page.click('#clear-tests');
+  await page.click('#back-to-setup');await page.click('[data-kind=quiz]');await page.click('#clear-tests');
+  page.once('dialog',dialog=>dialog.accept());
   await page.click('#courses a[href*="course=joins"]');
-  await expect(page.locator('#navigator button')).toHaveCount(10);
+  await expect(page.locator('#navigator button')).toHaveCount(20);
   const choice=await page.evaluate(()=>{
     const state=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));
     const all=window.prodeltaQuestionBank;
@@ -363,7 +349,7 @@ test('Academy catalogue launches real sets, records scores and counts unique ach
   await expect(page.locator('#round-status')).toBeVisible();
   await chooseAcademy(page,'workspace');
   await page.click('[data-page=workspace] [data-go=tests]');
-  await expect(page.locator('#courses a[href*="course=joins"]')).toContainText('Last score 1/10');
+  await expect(page.locator('#courses a[href*="course=joins"]')).toContainText('Last score 1/20');
 });
 
 test('Academy validates every assessment, XP, badges and streak',async({page})=>{
@@ -380,6 +366,7 @@ test('Academy validates every assessment, XP, badges and streak',async({page})=>
       }
       sizes[c.id]=c.questions.length;
     }
+    for(const c of [...courses,...window.academySubjects.courses])if(window.academySessionPools.standard(c)){const ids=window.academySessionPools.pool(c);if(ids.length<=20||ids.some(id=>!bank.concat(window.academySubjects.bank).some(q=>q.id===id)))throw Error('Invalid pool '+c.id)}
     const p=window.academyProgress;
     const c=courses.find(c=>c.id==='optimise');
     const qs=c.questions.map(id=>bank.find(q=>q.id===id));
@@ -457,8 +444,7 @@ test('Diagnostic answers, saved plan, SQL Lab redirect and glossary',async({page
     await page.locator('#navigator button').nth(ids.indexOf(id)).click();
     if(value)await page.fill('#question .typed-answer',value);
     else for(const [i,opt] of ['2','0','1'].entries())await page.locator('#question .match-row select').nth(i).selectOption(opt);
-    await page.click('#check-answer');
-    await expect(page.locator('#feedback')).toContainText('Correct');
+    await expect(page.locator('#check-answer')).toBeHidden();
   }
   await page.click('#finish');await page.click('#confirm-submit');
   await page.click('#result a[href="academy.html#plan"]');
@@ -828,7 +814,7 @@ for(const width of [1440,390])test('waterfalls reconcile with KPIs and preserve 
 
 test('Academy unified subjects, certification and related reading',async({page})=>{
   await open(page,'pages/academy/assessment.html?subject=dbt');
-  await expect(page.locator('[data-ac-subject=dbt]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#test-topic')).toHaveValue('dbt');
   await expect(page.locator('#courses a')).toHaveCount(8);
   const counts=await page.evaluate(()=>({practice:window.academySubjects.bank.filter(q=>q.topic==='dbt'&&q.form==null).length,forms:[0,1,2].map(n=>window.academySubjects.bank.filter(q=>q.form===n).length)}));
   expect(counts).toEqual({practice:305,forms:[65,65,65]});
@@ -842,11 +828,13 @@ test('Academy unified subjects, certification and related reading',async({page})
   expect(session.ids.every(id=>Number(id.slice(4))>=305&&Number(id.slice(4))<370)).toBe(true);
   await page.evaluate(()=>localStorage.removeItem('prodelta-assessment-v1'));
   await open(page,'pages/academy/assessment.html?course=analytics-reporting');
-  const q=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));const id='analytics-v3-2';return {index:s.ids.indexOf(id),answer:window.prodeltaQuestionBank.find(q=>q.id===id).key[0]}});
+  const q=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));const index=s.ids.findIndex(id=>window.prodeltaQuestionBank.find(q=>q.id===id).article==='data-grain-before-joining');return {index,answer:window.prodeltaQuestionBank.find(q=>q.id===s.ids[index]).key[0]}});
   await page.locator('#navigator button').nth(q.index).click();
   await page.locator('#question input[data-choice="'+q.answer+'"]').check();
-  await page.click('#check-answer');
-  await expect(page.locator('#feedback .academy-feedback-resource a')).toHaveAttribute('href',/data-grain-before-joining/);
+  await expect(page.locator('#check-answer')).toBeHidden();
+  await page.click('#finish');await page.click('#confirm-submit');
+  await page.locator('.review-details summary').click();
+  await expect(page.locator('.review-details .academy-feedback-resource a')).toHaveAttribute('href',/data-grain-before-joining/);
   await page.setViewportSize({width:390,height:850});
   await open(page,'pages/academy/academy.html');
   await page.selectOption('.ac-mobile-nav select','projects');
@@ -887,7 +875,7 @@ test('Academy shared site navigation, sidebar, direct interfaces and reference',
   await expect(page.locator('[data-page=projects] .pd-ac-project')).toHaveCount(2);
   await expect(page.locator('[data-page=projects] a[href*="learners.html"]')).toHaveCount(0);
   await chooseAcademy(page,'tests');
-  await expect(page.locator('.pd-ac-assessment-tabs button')).toHaveCount(4);
+  await expect(page.locator('.pd-ac-assessment-tabs button')).toHaveCount(3);
   await expect(page.locator('#workspace-fullscreen')).toHaveCount(0);
   await expect(page.locator('.workspace-exit')).toBeHidden();
   const actionIds=await page.locator('.pd-ac-assessment-actions button').evaluateAll(nodes=>nodes.map(n=>n.id));
@@ -900,12 +888,13 @@ test('Academy shared site navigation, sidebar, direct interfaces and reference',
   await expect(page.locator('#courses a')).toHaveCount(5);
   await page.locator('[data-kind=certification]').click();
   await expect(page.locator('#courses a')).toHaveCount(3);
-  await page.locator('#custom-toggle').click();
-  await expect(page.locator('#custom')).toBeVisible();
+  await expect(page.locator('#custom-toggle,#custom')).toHaveCount(0);
   await page.locator('[data-kind=quiz]').click();
   await expect(page.locator('#courses')).toBeVisible();
   await chooseAcademy(page,'lab');
   await expect(page.locator('#sql-editor')).toBeVisible();
+  await expect(page.locator('.sql-explorer')).toBeVisible();
+  await expect(page.locator('#sql-database-schema')).toBeAttached();
   await expect(page.locator('.pd-ac-lab-tabs, #pd-ac-reference, #today-task, .pd-ac-practical')).toHaveCount(0);
   await expect(page.locator('#workspace-fullscreen')).toHaveCount(0);
   await expect(page.locator('.workspace-exit')).toBeHidden();
