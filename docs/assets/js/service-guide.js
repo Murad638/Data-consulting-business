@@ -2,7 +2,7 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const slugs = ['dashboards-analysis','calculators-simulators','data-integration','ongoing-data-partnership','corporate-training'];
+const slugs = ['dashboards-analysis','calculators-simulators','data-integration','ongoing-data-partnership'];
 const panels = slugs.map($);
 const services = panels.map(panel => [panel.querySelector("h2").textContent]);
 let active=0,stage=0;
@@ -27,11 +27,10 @@ services.forEach((s,i)=>{const b=document.createElement('button');
 
 function show(i){
   active=i;
-  const train=i===4;
   $('mobile').value=i;
   [...$('choices').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   panels.forEach((panel,index) => { panel.hidden = index !== i; });
-$('process').textContent=train?'How training works':'How we work';
+$('process').textContent='How we work';
   $('steps').replaceChildren();
   processes[i].map(row=>row[0]).forEach((x,j)=>{const b=document.createElement('button');
   b.innerHTML='<span>0'+(j+1)+'</span>'+x;
@@ -71,13 +70,6 @@ const processes=[
 ['Onboarding','We set up access, a request channel and a regular check-in.','Introduce the team and confirm who approves work.','A shared task list, meeting schedule and clear responsibilities.'],
 ['Monthly delivery','We update agreed reports and investigate changes in performance.','Share business context and flag new questions before the review.','Updated reports, findings and actions for the next meeting.'],
 ['Continuous improvement','We review which analyses led to decisions and retire unused reports.','Tell us what helped and what has changed in the business.','A revised plan for the next month with priorities and owners.']
-],[
-['Learning goals','We agree on one task participants should be able to complete independently.','Describe a recurring task where the team needs support.','A practical learning objective for the selected workshop.'],
-['Skill assessment','We check current knowledge and tools to set the right difficulty.','Tell us about roles, prior experience and available software.','A starting level and short preparation checklist.'],
-['Training plan','We tailor the exercise, agenda and delivery format to your team.','Confirm group size, dates and whether you prefer online or on-site training.','A workshop agenda, exercise outline and quote.'],
-['Workshop','We demonstrate the task and coach participants through a realistic exercise.','Bring the agreed tools and a question from your daily work.','A completed exercise with feedback from the trainer.'],
-['Resources','We document the solution and the checks that make it reliable.','Identify the parts your team wants to repeat on its own.','A worked solution and a reusable checklist.'],
-['Follow-up','In an optional follow-up, we review how the team applied the exercise at work.','Bring an example of what worked and where the team got stuck.','Answers to outstanding questions and recommended next exercises.']
 ]];
 function step(j){
  stage=j;

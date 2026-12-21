@@ -61,7 +61,6 @@ function initPage(){
   'data-integration':'Data Integration & Automation',
   consulting:'Dashboards & Analysis',
   intelligence:'Dashboards & Analysis',
-  training:'Corporate training',
   practice:'Interview practice (30 min)',
   simulation:'Full interview simulation (60 min)',
   engineering:'Data Integration & Automation',
@@ -88,7 +87,7 @@ function initPage(){
   for (const {node,copy,original} of coachingCopy) {
    if (node) node.textContent = coaching ? copy : original;
   }
-  for (const element of document.querySelectorAll('.contactgrid .checklist, .faqgrid, #inquiry [name="business"]')) {
+  for (const element of document.querySelectorAll('.contactgrid .checklist, .faqgrid, .shared-faq, #inquiry [name="business"]')) {
    const block = element.closest('label, .section.tinted') || element;
    block.style.display = coaching ? 'none' : '';
   }
