@@ -2,9 +2,9 @@
 // Stable IDs adapt the existing dbt banks to the shared assessment engine.
 // Dedicated form items remain separate from topic/custom/mixed practice.
 window.academySubjects=(()=>{
- const convert=(q,i,form)=>({id:'dbt-'+i,topic:'dbt',difficulty:'mixed',type:(q.correct||[0]).length>1?'multi':'single',prompt:q.prompt,options:q.choices,key:q.correct||[0],explanation:q.why,hint:'Consider dbt resource dependencies and command behaviour.',domain:dbtTopics[q.topic][0],code:q.code,form});
+ const convert=(q,i,form)=>({id:'dbt-'+i,topic:'dbt',difficulty:'mixed',type:(q.correct||[0]).length>1?'multi':'single',prompt:q.prompt,options:q.choices,key:q.correct||[0],explanation:q.why,hint:'Consider dbt resource dependencies and command behaviour.',domain:dbtTopics[q.topic][0],code:q.code,lang:q.lang,form});
  const practice=dbtBank.map((q,i)=>convert(q,i,null));let index=practice.length;
- const forms=dbtExams.map((cases,form)=>cases.flatMap(c=>c.items.map(q=>convert({...q,code:c.code},index++,form))));
+ const forms=dbtExams.map((cases,form)=>cases.flatMap(c=>c.items.map(q=>convert({...q,code:c.code,lang:c.lang},index++,form))));
  const dbtCourses=dbtTopics.map(([name],i)=>{const questions=practice.filter(q=>q.domain===name).map(q=>q.id);return {id:'dbt-topic-'+i,title:'dbt · '+name,topic:'dbt',difficulty:'mixed',minutes:Math.max(15,Math.ceil(questions.length*1.5)),pro:false,description:'Practice from the original dbt question bank.',questions,kind:'quiz'}});
  const certification=forms.map((questions,i)=>({id:'dbt-mock-'+i,title:'dbt Analytics Engineering · Mock '+(i+1),topic:'dbt',difficulty:'mixed',minutes:120,pro:false,description:'Dedicated 65-question certification preparation exam.',questions:questions.map(q=>q.id),kind:'certification'}));
  // New compact analytics starter sets; questions are original and linked to existing articles.
@@ -34,3 +34,4 @@ window.academySubjects=(()=>{
  }
  return {bank,courses,topics:[{id:'analytics',label:'Data Analytics'},{id:'dbt',label:'dbt'}],migrateLegacy};
 })();
+
