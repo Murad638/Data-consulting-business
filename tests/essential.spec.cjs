@@ -321,6 +321,25 @@ test('Academy catalogue launches real sets, records scores and counts unique ach
   const url='pages/academy/assessment.html';
   await open(page,url);
   await expect(page.locator('#courses a')).toHaveCount(19);
+  const originalViewport=page.viewportSize();
+  const originalTheme=await page.locator('html').getAttribute('data-theme');
+  const startLabel=page.locator('#courses .course strong').first();
+  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+    await page.setViewportSize(viewport);
+    for(const theme of ['light','dark']){
+      await page.locator('html').evaluate((el,value)=>el.setAttribute('data-theme',value),theme);
+      await expect(startLabel).toBeVisible();
+      await expect(startLabel).toHaveText('Start assessment →');
+      await expect(startLabel).toHaveCSS('color','rgb(255, 255, 255)');
+      await startLabel.hover();
+      await expect(startLabel).toHaveCSS('color','rgb(255, 255, 255)');
+      await expect(startLabel).toHaveCSS('background-color','rgb(6, 94, 89)');
+      await page.mouse.move(0,0);
+      await expect(startLabel).toHaveCSS('background-color','rgb(8, 127, 120)');
+    }
+  }
+  await page.locator('html').evaluate((el,value)=>el.setAttribute('data-theme',value),originalTheme||'light');
+  if(originalViewport)await page.setViewportSize(originalViewport);
   await page.click('[data-kind=mock]');
   await expect(page.locator('#courses a')).toHaveCount(5);
   await expect(page.locator('#test-access')).toBeVisible();
