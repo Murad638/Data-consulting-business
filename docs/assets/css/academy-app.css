@@ -143,7 +143,6 @@ body.pd-academy-page #exam-start #extra-filters{display:grid;grid-template-colum
 body.pd-academy-page #exam-start #extra-filters select{width:100%;min-width:0;min-height:44px}
 body.pd-academy-page #exam-start #courses .course{border-radius:5px;padding:18px;gap:9px}
 body.pd-academy-page #exam-start #courses .course h3{font-size:20px;letter-spacing:-.025em}
-body.pd-academy-page #exam-start #courses .course strong{color:var(--ac-accent)}
 body.pd-academy-page #exam-start .pd-ac-assessment-tabs{gap:4px}
 body.pd-academy-page #exam-start .pd-ac-assessment-tabs button[aria-pressed=true]{border:0;border-bottom:2px solid var(--ac-accent);background:transparent;border-radius:0;color:var(--ac-accent)}
 body.workspace-page.pd-academy-page .sql-workspace .sql-layout{display:grid;grid-template-columns:minmax(178px,.8fr) minmax(0,2fr) minmax(215px,1fr);grid-template-areas:"tasks editor explorer" "tasks results explorer";align-items:start;gap:14px}
@@ -238,8 +237,8 @@ body.pd-academy-page #sql-status:empty,body.pd-academy-page #sql-next:empty{disp
 .pd-ac-layout.is-sidebar-closed{grid-template-columns:minmax(0,1fr)}
 .pd-ac-layout.is-sidebar-closed .pd-ac-content{max-width:var(--site-content-width,1440px)}
 .pd-ac-backdrop{display:none}
-.pd-academy-page #exam-start #courses .course strong{background:#087f78;color:#fff}
-.pd-academy-page #exam-start #courses .course:hover strong,.pd-academy-page #exam-start #courses .course:focus-visible strong{background:#065e59;color:white}
+body.pd-academy-page #exam-start #courses .course strong{background:#087f78;color:#fff}
+body.pd-academy-page #exam-start #courses .course:hover strong,body.pd-academy-page #exam-start #courses .course:focus-visible strong{background:#065e59;color:#fff}
 .pd-academy-page .exam-code{position:relative;background:#142f29;color:#e7f4ef;border-color:#365b50;white-space:pre;overflow-x:auto;max-width:100%;min-width:0;tab-size:4;line-height:1.7}
 .pd-academy-page .exam-code code{font:inherit;color:inherit;white-space:inherit;background:transparent;padding:0}
 .pd-academy-page .exam-code-label{display:block;color:var(--muted);font:650 13px/1.4 Geist,system-ui,sans-serif;margin:0 0 5px}
