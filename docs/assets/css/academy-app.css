@@ -265,7 +265,6 @@ body.pd-academy-page #sql-status:empty,body.pd-academy-page #sql-next:empty{disp
  body.pd-academy-page #exam-start #courses .course-info{flex-wrap:wrap}
  body.pd-academy-page #exam-start #courses .course-info span{white-space:normal}
  body.pd-academy-page #exam-start #courses .course{padding:14px}
- .pd-academy-page .pd-ac-content{padding-inline:12px}
 }
 
 .pd-academy-page .pd-ac-content textarea:is(#sql-editor,#query){font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:15px;line-height:1.6;tab-size:4}
