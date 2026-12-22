@@ -10,12 +10,12 @@ const groups={
  analytics:['essential: dashboard','waterfalls reconcile with KPIs and preserve original chart views at 1440px','waterfalls reconcile with KPIs and preserve original chart views at 390px'],
  insights:['essential: browse Insights by topic and search'],
  reading:['Academy unified subjects, certification and related reading'],
- assessments:['essential: navigation','Academy sample feedback, history and workspace example','Academy notebook retains wrong answers until a successful retry','Academy catalogue launches real sets, records scores and counts unique achievements','Academy validates every assessment, XP, badges and streak','Diagnostic answers, saved plan, SQL Lab redirect and glossary','Academy keeps previous scores separate from the new diagnostic','Academy unified subjects, certification and related reading'],
+ assessments:['essential: navigation','Academy sample feedback, history and workspace example','Academy notebook retains wrong answers until a successful retry','Academy catalogue launches real sets, records scores and counts unique achievements','Academy validates every assessment, XP, badges and streak','Diagnostic answers, saved plan, SQL Lab redirect and glossary','Academy keeps previous scores separate from the new diagnostic','Academy unified subjects, certification and related reading','Academy formatted code preserves text and hides deferred feedback'],
  sql:['essential: navigation','essential: Academy workspace, technical projects and coaching inquiries','Academy practice catalogue, daily SQL and virtual week','SQL lessons return to Academy and reveal answers after three failed submissions per task'],
  workplace:['Academy practice catalogue, daily SQL and virtual week','Virtual Workplace validates queries and exports a briefing for every employer','Role exit, team reporting and assessment shortcuts have predictable return paths'],
- dbt:['essential: legacy dbt practice, recovery and timed review','dbt topic practice saves partial choices and grades the exact set','dbt mixed mock gives no partial credit and restores checked boxes','dbt dedicated forms stay separate and preserve scores after review','Academy unified subjects, certification and related reading'],
+ dbt:['Academy retired dbt route redirects without discarding previous progress','Academy formatted code preserves text and hides deferred feedback','Academy unified subjects, certification and related reading'],
  competition:['Weekly mock interview and public opt-in board'],
- academyShell:['essential: Academy workspace, technical projects and coaching inquiries','Academy shared site navigation, sidebar, direct interfaces and reference']
+ academyShell:['essential: Academy workspace, technical projects and coaching inquiries','Academy shared site navigation, sidebar, direct interfaces and reference','Academy sidebar expands content and keeps mobile navigation accessible']
 };
 const academyGroups=['assessments','sql','workplace','dbt','competition','academyShell'];
 function plan(files){

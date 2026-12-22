@@ -1,4 +1,4 @@
-async function chooseAcademy(page,key){const menu=page.locator('.ac-mobile-nav select');if(await menu.isVisible())await menu.selectOption(key);else await page.locator('.pd-ac-nav [data-ac-go="'+key+'"]').click()}
+async function chooseAcademy(page,key){const nav=page.locator('.pd-ac-nav [data-ac-go="'+key+'"]');if(!await nav.isVisible())await page.locator('.pd-ac-sidebar-toggle').click();await nav.click()}
 async function chooseDashboard(page,key){const mobile=page.locator('.al-mobile-report select');if(await mobile.isVisible())await mobile.selectOption(key);else await page.locator('[data-demo="'+key+'"]').click()}
 const {test,expect}=require('@playwright/test');
 test.use({reducedMotion:'reduce'});
@@ -560,191 +560,62 @@ test('Role exit, team reporting and assessment shortcuts have predictable return
     await expect(page.locator('#courses')).toBeVisible();
   }
   await page.click('#open-flashcards');
-  await page.locator('#flashcards button').first().click();
+  await expect(page.locator('#flashcards button').filter({hasText:'Assessments'})).toHaveCount(0);
+  await page.locator('#back-to-setup').click();
   await expect(page.locator('#courses')).toBeVisible();
 });
 
-test('essential: legacy dbt practice, recovery and timed review',async({page})=>{
-  await page.setViewportSize({width:375,height:812});
-  await open(page,'pages/academy/dbt.html');
-  await expect(page.locator('h1')).toContainText('Engineering');
-  const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
-  await fits();
-  await page.click('[data-act=graph-2]');
-  await expect(page.locator('.console')).toContainText('stg_orders+');
-  await page.click('[data-act=daily]');
-  const answer=async correct=>{
-    if(await page.locator('.options input[type=checkbox]').count()){
-      await page.check('[data-act=answer-0]');
-      await page.check(correct?'[data-act=answer-1]':'[data-act=answer-2]');
-      const check=page.locator('[data-act=check]');
-      if(await check.count())await check.click();
-    }else await page.click(correct?'[data-act=answer-0]':'[data-act=answer-1]');
-  };
-  await answer(false);
-  await expect(page.locator('.feedback')).toBeVisible();
-  await fits();
-  await page.reload();
-  await page.click('[data-act=daily]');
-  await expect(page.locator('.feedback')).toBeVisible();
-  await page.click('[data-view=review]');
-  page.once('dialog',d=>d.accept());
-  await page.click('[data-act=mistakes]');
-  await answer(true);
-  await page.click('[data-act=finish]');
-  await expect(page.locator('#misses')).toHaveText('0');
-  await expect(page.locator('[data-view=lab]')).toHaveCount(0);
-  await fits();
-  await page.click('[data-view=home]');
-  await page.click('[data-act=exam]');
-  await page.click('[data-act=begin]');
-  await answer(true);
-  await expect(page.locator('.feedback')).toHaveCount(0);
-  await page.click('[data-act=flag]');
-  await page.reload();
-  await page.click('[data-act=exam]');
-  await expect(page.locator('#clock')).toBeVisible();
-  await expect(page.locator('[data-act=flag]')).toHaveText('Unflag');
-  page.once('dialog',d=>d.accept());
-  await page.click('[data-act=finish]');
-  await expect(page.locator('h1')).toContainText('1 / 65');
-  await expect(page.locator('#misses')).toHaveText('64');
+test('Academy retired dbt route redirects without discarding previous progress',async({page})=>{
+  const saved={answers:{0:1},history:[{name:'Previous mock',score:42,at:1}]};
+  await page.addInitScript(saved=>localStorage.setItem('prodelta-dbt-v1',JSON.stringify(saved)),saved);
+  await page.goto('pages/academy/dbt.html');
+  await expect(page).toHaveURL(/assessment\.html\?kind=certification/);
+  await expect(page.locator('#courses a')).toHaveCount(3);
+  await expect(page.locator('#test-topic')).toHaveValue('dbt');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('prodelta-dbt-v1')))).toEqual(saved);
+  await open(page,'pages/academy/academy.html#workspace');
+  await expect(page.locator('#legacy-dbt-history')).toContainText('42 / 65');
+  await expect(page.locator('#legacy-dbt-export')).toBeVisible();
 });
 
-test('dbt topic practice saves partial choices and grades the exact set',async({page})=>{
-  await page.setViewportSize({width:375,height:812});
-  await open(page,'pages/academy/dbt.html');
-  const bank=await page.evaluate(()=>dbtBank);
-  expect(bank.length).toBeGreaterThanOrEqual(300);
-  expect(new Set(bank.map(q=>q.prompt)).size).toBe(bank.length);
-  for(const q of bank){
-    expect(new Set(q.choices).size).toBeGreaterThanOrEqual(4);
-    expect(q.why.length).toBeGreaterThan(30);
-  }
-  await expect(page.locator('.line')).toHaveCount(8);
-  const id=bank.findIndex(q=>q.topic===7&&q.correct);
-  await page.evaluate(id=>localStorage.setItem('prodelta-dbt-v1',JSON.stringify({answers:{[id]:-1}})),id);
+test('Academy sidebar expands content and keeps mobile navigation accessible',async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await open(page,'pages/academy/assessment.html');
+  const sidebar=page.locator('.pd-ac-sidebar'),toggle=page.locator('.pd-ac-sidebar-toggle');
+  await expect(sidebar).toBeVisible();
+  const before=await page.locator('.pd-ac-content').boundingBox();
+  await toggle.click();
+  await expect(sidebar).toBeHidden();
+  const after=await page.locator('.pd-ac-content').boundingBox();
+  expect(after.width).toBeGreaterThan(before.width);
   await page.reload();
-  await page.click('[data-act=topic-7]');
-  await expect(page.getByRole('checkbox')).toHaveCount(4);
-  await page.check('[data-act=answer-1]');
-  await expect(page.locator('[data-act=check]')).toBeDisabled();
-  await page.reload();
-  await page.click('[data-act=daily]');
-  await expect(page.locator('[data-act=answer-1]')).toBeChecked();
-  await page.check('[data-act=answer-2]');
-  await page.click('[data-act=check]');
-  await expect(page.locator('.feedback')).toContainText('Incorrect');
-  await expect(page.locator('.feedback')).toContainText(bank[id].why);
-  await page.click('[data-view=review]');
-  page.once('dialog',d=>d.accept());
-  await page.click('[data-act=mistakes]');
-  await page.check('[data-act=answer-1]');
-  await page.check('[data-act=answer-0]');
-  await page.click('[data-act=check]');
-  await expect(page.locator('.feedback.good')).toBeVisible();
-  await page.click('[data-act=finish]');
-  await expect(page.locator('h1')).toContainText('1 / 1');
-  await expect(page.locator('#misses')).toHaveText('0');
+  await expect(sidebar).toBeHidden();
+  await toggle.click();
+  await expect(sidebar).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect(sidebar).toBeHidden();
+  await toggle.click();
+  await expect(sidebar).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sidebar).toBeHidden();
+  await chooseAcademy(page,'lab');
+  await expect(page.locator('#sql-editor')).toBeVisible();
+  await expect(sidebar).toBeHidden();
 });
 
-test('dbt mixed mock gives no partial credit and restores checked boxes',async({page})=>{
-  await open(page,'pages/academy/dbt.html');
-  await page.click('[data-act=exam]');
-  await page.click('[data-act=begin]');
-  const picks=await page.evaluate(()=>{
-    const ids=JSON.parse(localStorage.getItem('prodelta-dbt-v1')).mock.ids;
-    return {size:new Set(ids).size,topics:new Set(ids.map(i=>dbtBank[i].topic)).size,
-      multi:ids.flatMap((id,index)=>dbtBank[id].correct?[index]:[])};
+test('Academy formatted code preserves text and hides deferred feedback',async({page})=>{
+  await open(page,'pages/academy/assessment.html?course=dbt-mock-0');
+  await expect(page.locator('#feedback')).toBeHidden();
+  const code=page.locator('#question .exam-code');
+  await expect(code).toBeVisible();
+  const original=await page.evaluate(()=>{
+    const session=JSON.parse(localStorage.getItem('prodelta-assessment-v1'));
+    return window.prodeltaQuestionBank.find(q=>q.id===session.ids[0]).code;
   });
-  expect(picks.size).toBe(65);
-  expect(picks.topics).toBe(8);
-  expect(picks.multi.length).toBeGreaterThanOrEqual(8);
-  const jump=async i=>{
-    const navigator=page.locator('#app details').filter({has:page.locator('.jump')});
-    await expect(navigator).toHaveCount(1);
-    if(!(await navigator.evaluate(el=>el.open)))await navigator.locator('summary').click();
-    await page.click('[data-act=jump-'+i+']');
-  };
-  await jump(picks.multi[0]);
-  await page.check('[data-act=answer-0]');
-  await expect(page.locator('#app details').filter({has:page.locator('.jump')}).locator('summary')).toContainText('0 answered');
-  await page.reload();
-  await page.click('[data-act=exam]');
-  await expect(page.locator('[data-act=answer-0]')).toBeChecked();
-  await jump(picks.multi[1]);
-  await page.check('[data-act=answer-1]');
-  await page.check('[data-act=answer-0]');
-  await expect(page.locator('.feedback')).toHaveCount(0);
-  await expect(page.locator('#app details').filter({has:page.locator('.jump')}).locator('summary')).toContainText('1 answered');
-  page.once('dialog',d=>d.accept());
-  await page.click('[data-act=finish]');
-  await expect(page.locator('h1')).toContainText('1 / 65');
-  await expect(page.locator('#misses')).toHaveText('64');
-});
-
-test('dbt dedicated forms stay separate and preserve scores after review',async({page})=>{
+  expect(await code.textContent()).toBe(original);
+  await expect(code.locator('.syntax-keyword,.syntax-comment,.syntax-property')).not.toHaveCount(0);
   await page.setViewportSize({width:375,height:812});
-  await open(page,'pages/academy/dbt.html');
-  const bank=await page.evaluate(()=>[dbtBank,...dbtExams.map(set=>set.flatMap(c=>c.items))]);
-  expect(bank.map(a=>a.length)).toEqual([305,65,65,65]);
-  expect(new Set(bank.flat().map(q=>q.prompt)).size).toBe(500);
-  for(const form of bank.slice(1)){
-    expect(new Set(form.map(q=>q.topic)).size).toBe(8);
-    expect(form.some(q=>q.correct)).toBeTruthy();
-    for(const q of form){
-      expect(new Set(q.choices).size).toBe(4);
-      expect(q.why.length).toBeGreaterThan(20);
-    }
-  }
-  const act=name=>page.click('[data-act="'+name+'"]');
-  const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(2);
-  await act('form-0');
-  await act('launch-0');
-  await expect(page.locator('.case')).toContainText('refunds');
-  await fits();
-  await act('answer-0');
-  await act('next');
-  await page.reload();
-  await act('form-0');
-  await expect(page.locator('main')).toContainText('2 / 65');
-  await expect(page.locator('.feedback')).toHaveCount(0);
-  page.once('dialog',d=>d.accept());
-  await act('finish');
-  await expect(page.locator('h1')).toContainText('1 / 65');
-  await act('readiness');
-  await expect(page.locator('.skill')).toHaveCount(8);
-  await expect(page.locator('h1')).toContainText('Below 65%');
-  await fits();
-  await act('plan');
-  await expect(page.locator('.plan-day')).toHaveCount(7);
-  await expect(page.locator('main')).toContainText('1 / 7 complete');
-  await act('day-1');
-  await page.reload();
-  await act('plan');
-  await expect(page.locator('main')).toContainText('2 / 7 complete');
-  await act('past-0');
-  await act('retry');
-  await act('answer-0');
-  await page.click('[data-view=home]');
-  await act('past-0');
-  await expect(page.locator('h1')).toContainText('1 / 65');
-  await page.click('[data-view=home]');
-  await act('form-1');
-  await act('launch-1');
-  await expect(page.locator('.case')).toContainText('payments');
-  await page.evaluate(()=>{
-    const key='prodelta-dbt-v1',state=JSON.parse(localStorage.getItem(key));
-    state.mock.end=Date.now()-1;
-    localStorage.setItem(key,JSON.stringify(state));
-  });
-  await page.reload();
-  await act('past-1');
-  await expect(page.locator('h1')).toContainText('0 / 65');
-  await page.click('[data-view=home]');
-  await act('form-2');
-  await act('launch-2');
-  await expect(page.locator('.case')).toContainText('Ledger');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(377);
 });
 
 test('Academy keeps previous scores separate from the new diagnostic',async({page})=>{
@@ -844,7 +715,7 @@ test('Academy unified subjects, certification and related reading',async({page})
   await expect(page.locator('.review-details .academy-feedback-resource a')).toHaveAttribute('href',/data-grain-before-joining/);
   await page.setViewportSize({width:390,height:850});
   await open(page,'pages/academy/academy.html');
-  await page.selectOption('.ac-mobile-nav select','projects');
+  await chooseAcademy(page,'projects');
   await expect(page.locator('[data-page=projects] h1')).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(392);
 });
@@ -909,3 +780,4 @@ test('Academy shared site navigation, sidebar, direct interfaces and reference',
   await expect(page.locator('#sql-editor')).toBeVisible();
   await expect(page).toHaveURL(/sql-lab\.html$/);
 });
+

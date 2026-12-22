@@ -29,7 +29,7 @@ test('selector matches literal test names, including parentheses, and excludes u
  const regex=new RegExp(selection.at(-1));
  assert.ok(regex.test('essential.spec.cjs essential: contact form (mocked)'));
  assert.ok(regex.test('essential: pages and local links'));
- assert.ok(!regex.test('dbt mixed mock gives no partial credit and restores checked boxes'));
+ assert.ok(!regex.test('Academy formatted code preserves text and hides deferred feedback'));
  assert.deepEqual(args({level:'essential',groups:[]}).includes('--grep'),false);
  assert.deepEqual(args({level:'full',groups:[]}).includes('--project=desktop'),false);
 });
@@ -38,5 +38,5 @@ test('CI-only changes still execute site-wide smoke; Academy destinations cover 
  const academy=plan(['docs/pages/academy/academy.html']);
  for(const g of ['assessments','sql','workplace','dbt','competition','academyShell'])assert.ok(academy.groups.includes(g));
  const union=new Set(Object.values(groups).flat());
- assert.equal(union.size,29);
+ assert.equal(union.size,28);
 });
