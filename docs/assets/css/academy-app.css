@@ -232,7 +232,7 @@ body.pd-academy-page #sql-status:empty,body.pd-academy-page #sql-next:empty{disp
 /* Phase 1: a shared collapsible sidebar and readable technical examples. */
 .pd-ac-sidebar-toggle,.pd-ac-sidebar-close{font:650 14px/1.4 Geist,system-ui,sans-serif;min-height:44px;padding:8px 13px;border:1px solid var(--ac-border);border-radius:7px;background:var(--ac-surface);color:var(--ink);cursor:pointer}
 .pd-ac-sidebar-toggle{margin:0 0 14px}
-.pd-ac-sidebar-close{margin:0 0 12px;width:100%;text-align:left}
+.pd-ac-sidebar-close{display:none;margin:0 0 12px;width:100%;text-align:left}
 .pd-ac-sidebar[hidden],.pd-ac-backdrop[hidden],body.pd-academy-page #feedback[hidden]{display:none!important}
 .pd-ac-layout.is-sidebar-closed{grid-template-columns:minmax(0,1fr)}
 .pd-ac-layout.is-sidebar-closed .pd-ac-content{max-width:var(--site-content-width,1440px)}
@@ -256,6 +256,8 @@ body.pd-academy-page #exam-start #courses .course:hover strong,body.pd-academy-p
  .pd-ac-sidebar .ac-mobile-nav{display:none}
  .pd-ac-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:1999;background:#102e3070;border:0}
  .pd-ac-sidebar-toggle{margin-bottom:10px}
+ .pd-ac-sidebar-close{display:block}
+ .pd-ac-layout:not(.is-sidebar-closed) .pd-ac-sidebar-toggle{visibility:hidden}
  .pd-academy-page .exam-code{font-size:calc(14px * var(--question-scale,1))!important;padding:12px}
  body.workspace-page.pd-academy-page .sql-workspace .sql-layout{grid-template-columns:minmax(0,1fr)}
 }
