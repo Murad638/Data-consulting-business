@@ -49,19 +49,6 @@
     e.preventDefault();navigate(a.dataset.acGo);
   });
   select?.addEventListener('change',()=>navigate(select.value));
-  const archive=document.getElementById('legacy-dbt-progress');
-  if(archive){try{
-    const raw=localStorage.getItem('prodelta-dbt-v1'),saved=raw&&JSON.parse(raw);
-    if(saved&&typeof saved==='object'){
-      archive.hidden=false;
-      for(const row of Array.isArray(saved.history)?saved.history:[]){
-        const entry=document.createElement('li');entry.textContent=String(row.name||'Mock')+' · '+String(row.score)+' / 65';document.getElementById('legacy-dbt-history').append(entry);
-      }
-      document.getElementById('legacy-dbt-export').onclick=()=>{
-        const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='prodelta-dbt-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      };
-    }
-  }catch{}}
   // The retired reference route now opens Coding Labs directly.
   function retireReference(){
     if(/\/sql-lab(?:\.html)?$/.test(location.pathname)&&location.hash==='#reference'){

@@ -597,8 +597,11 @@ test('Academy retired dbt route redirects without discarding previous progress',
   await expect(page.locator('#test-topic')).toHaveValue('dbt');
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('prodelta-dbt-v1')))).toEqual(saved);
   await open(page,'pages/academy/academy.html#workspace');
-  await expect(page.locator('#legacy-dbt-history')).toContainText('42 / 65');
-  await expect(page.locator('#legacy-dbt-export')).toBeVisible();
+  await expect(page.locator('#legacy-dbt-progress, #legacy-dbt-export')).toHaveCount(0);
+  await expect(page.locator('#history')).toContainText('dbt certification mock (previous version)');
+  await expect(page.locator('#history')).toContainText('42/65');
+  await expect(page.locator('#skills')).toContainText('dbt · 42/65 correct');
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('prodelta-dbt-v1')))).toEqual(saved);
 });
 
 test('Academy sidebar expands content and keeps mobile navigation accessible',async({page})=>{
@@ -635,6 +638,17 @@ test('Academy sidebar expands content and keeps mobile navigation accessible',as
 });
 
 test('Academy formatted code preserves text and hides deferred feedback',async({page})=>{
+  await page.setViewportSize({width:1920,height:1080});
+  await open(page,'pages/academy/assessment.html?course=basics');
+  await expect(page.locator('#question')).toBeVisible();
+  for(const viewport of [{width:1920,height:1080},{width:390,height:844}]){
+    await page.setViewportSize(viewport);
+    const gap=await page.evaluate(()=>document.querySelector('.question-controls').getBoundingClientRect().top-document.querySelector('#question').getBoundingClientRect().bottom);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(60);
+    await expect(page.locator('#next')).toBeVisible();
+  }
+  page.once('dialog',dialog=>dialog.accept());
   await open(page,'pages/academy/assessment.html?course=dbt-mock-0');
   await expect(page.locator('#feedback')).toBeHidden();
   const code=page.locator('#question .exam-code');
