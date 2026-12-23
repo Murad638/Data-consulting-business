@@ -1,0 +1,131 @@
+#academy-home .study-links,.kinds,.start-here,#academy-home .person{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#academy-home .study-links{margin:22px 0}
+#academy-home .study-links a.sub{color:var(--g);text-decoration:underline}
+.start-here,#academy-home .goal{margin:20px 0;padding:24px 28px;border-radius:16px;background:linear-gradient(112deg,#073b35,#106957);color:white}
+.start-here{justify-content:space-between}
+.start-here strong,#academy-home .goal strong{font-size:21px;display:block}
+#academy-home .goal small,.start-here p{color:#d8f4eb;margin:4px 0}
+.start-here a.button{background:#c9f5d6;color:#124334}
+#academy-home .kinds{gap:7px;margin:12px 0}
+#academy-home .kinds button{padding:9px 16px;border:1px solid var(--line);border-radius:24px;font-size:14px;font-weight:650;background:var(--white)}
+#academy-home .kinds button[aria-pressed=true]{background:#076c5b;color:white;border-color:#076c5b}
+#academy-home .course progress{width:100%;height:7px;accent-color:var(--g)}
+#academy-home .course-info small:before{content:'Σ';display:inline-grid;place-items:center;width:30px;height:30px;background:#ffeacf;color:#885215;border-radius:9px;margin-right:8px;font-size:16px}
+#academy-home [data-subject=sql] .course-info small:before{content:'>_';background:#dcf6ec;color:#106457}
+#academy-home [data-subject=engineering] .course-info small:before{content:'◇';background:#ede7fc;color:#644891}
+#academy-home [data-subject=mixed] .course-info small:before{content:'Δ';background:#deeeee;color:#084e48}
+#academy-home .course strong{border-radius:8px;background:#086b59;color:white;padding:10px 15px;align-self:start}
+#academy-home .course:hover strong{background:#054938}
+.typed-answer,.match-row select,.learning-field{font:inherit;width:100%;color:var(--ink);background:var(--white);border:1px solid var(--line);padding:12px;border-radius:9px;min-width:0}
+.match-row{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;margin:10px 0}
+#academy-home #guides details,.plan-row{padding:20px;border-bottom:1px solid var(--line)}
+#academy-home #guides summary{cursor:pointer;display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+#academy-home #guides summary:after{content:'＋';margin-left:auto}
+#academy-home #guides details[open] summary:after{content:'−'}
+#academy-home #guides summary small{min-width:156px}
+#academy-home #guides p,#academy-home #plan-details p{margin:16px 0}
+#academy-home #guides pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;border-radius:10px;background:#123835;color:white}
+#academy-home .plan-row{display:flex;align-items:center;gap:18px}
+#academy-home .plan-row input{width:19px;height:19px;accent-color:var(--g)}
+#academy-home .plan-row:has(:checked) a{text-decoration:line-through}
+#academy-home .study-game{margin:24px auto;max-width:680px}
+#academy-home .office-note{font-size:14px;margin-top:8px}
+#academy-home .mail-preview,#academy-home .past,#academy-home .deliverable{padding:16px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+#academy-home .mail-preview b,#academy-home .past b{font-size:14px;color:var(--g)}
+#academy-home .person{gap:10px;flex-wrap:nowrap;margin:5px 0 12px}
+#academy-home .person div span{display:block;color:var(--muted);font-size:13px}
+#academy-home .portrait{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#c9f5d6;color:#075244;font-weight:750;flex:none}
+#academy-home .person:nth-child(2) .portrait{background:#f9e3cb;color:#90431d}
+#sent{font-size:13px;margin-left:auto;color:var(--muted)}
+#academy-home #request{font-size:18px;color:var(--ink)}
+#thread:empty{display:none}
+#academy-home .past{margin:0 0 8px 10%;padding:12px 16px}
+#metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+#metrics div{background:#e2f5ee;color:#114c41;padding:14px;border-radius:10px;font-size:14px}
+#metrics strong{display:block;font-size:24px}
+#reply{white-space:pre-line;background:#d8f6ea;color:#143a33;border-radius:14px;padding:18px}
+@media(max-width:680px){
+ #academy-home #guides summary{display:grid;grid-template-columns:1fr auto;gap:4px}
+ #academy-home #guides summary small{grid-column:1/-1}
+ #academy-home .kinds button{padding:8px 12px}
+ #academy-home .person{flex-wrap:wrap}
+ #sent{margin:0}
+ #metrics div{padding:9px;font-size:12px}
+ #metrics strong{font-size:18px}
+ .start-here{padding:18px}
+ .match-row{grid-template-columns:1fr}
+}
+
+/* Assessment catalogue and custom builder share the same study guide. */
+.assessment-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;margin-top:22px}
+.assessment-layout [hidden]{display:none!important}
+.assessment-options,#reading{min-width:0}
+#reading .setup-dashboard,#custom .exam-start-grid{display:grid;grid-template-columns:minmax(0,1fr);margin:0;gap:16px}
+#reading .setup-panel{padding:18px}
+#reading h2{font-size:20px;margin:0}
+#reading #topic-library{height:240px;min-height:0}
+#reading #recommended-learning{height:auto;max-height:300px;overflow:auto}
+#reading .learning-resource{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#reading .learning-resource> :first-child{display:none}
+#reading .ws-muted,#reading .coverage-skills p{font-size:14px}
+.assessment-options #academy-home .kinds{margin-top:0}
+#academy-home #courses{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#academy-home .catalog-tools{display:flex;gap:10px;margin:14px 0}
+#academy-home #search-tests{min-width:0;flex:1}
+#academy-home #extra-filters select{flex:1 1 125px;width:auto}
+#filter-toggle[aria-expanded=true]{border-color:var(--ws-active)}
+@media(max-width:979px){
+ .assessment-layout{grid-template-columns:minmax(0,1fr);gap:16px}
+ #reading{grid-row:2}
+ #reading-toggle{justify-self:start}
+}
+@media(max-width:680px){
+ #academy-home #courses{grid-template-columns:minmax(0,1fr)}
+ #academy-home #extra-filters select{flex-basis:42%}
+}
+#exam-start .start-here[hidden]{display:none}
+#reading,.assessment-layout #custom,.assessment-layout #academy-home .catalog-tools:first-child{margin-top:0}
+#academy-home #extra-filters .kinds{flex-basis:100%;margin:0}
+#academy-home #filter-toggle{padding:9px 16px;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--white);font-weight:650}
+#academy-home #filter-toggle[aria-expanded=true]{background:#076c5b;color:white}
+@media(max-width:680px){
+ #exam-start .start-here{padding:14px 16px;gap:6px;margin:12px 0}
+ #exam-start .start-here strong{font-size:17px}
+ #exam-start .start-here p,#exam-start .catalog-head p{font-size:14px}
+ #exam-start .catalog-actions{gap:6px;margin-top:12px}
+ #exam-start .catalog-actions .ws-btn,#reading-toggle{font-size:13px;padding:8px;min-height:40px}
+ .assessment-layout{margin-top:12px;gap:12px}
+ #academy-home .mode-row{margin:12px 0;gap:8px}
+ #mode-note{order:3;flex-basis:100%;font-size:13px}
+}
+
+#reading{grid-row:2}
+#reading-toggle{justify-self:start}
+#reading .setup-dashboard{gap:20px}
+#reading #topic-library,#reading #recommended-learning{height:auto;max-height:360px;line-height:1.6}
+#reading .coverage-skills p,#reading .ws-muted{font-size:16px}
+#exam-start #courses{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+#exam-start #custom .exam-start-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+#exam-start .catalog-actions{align-items:center;margin-top:12px}
+.question-panel #feedback{margin:18px 0;padding:16px;line-height:1.6;height:auto;max-height:none;overflow:visible}
+.question-panel #feedback p{font-size:17px;max-width:76ch}
+#exam-start .assessment-layout{margin-top:12px}
+#academy-home #guides{margin:18px 0;min-width:0}
+#academy-home #guides .split>*{min-width:0}
+#academy-home #example-query{display:block;width:100%;margin:8px 0;padding:16px;border-radius:10px;background:#103d36;color:#fff;font:15px/1.6 monospace;resize:vertical}
+#academy-home #example-output{margin:20px 0}
+#academy-home #guides table{width:100%;border-collapse:collapse}
+#academy-home #guides :is(th,td){padding:8px;border-bottom:1px solid var(--line);text-align:left}
+#academy-home #work :is(#attachment,#tradeoff,#task-spec,#context){margin:12px 0;line-height:1.55}
+#academy-home #attachment{padding:16px;border-left:3px solid var(--g);background:var(--pale)}
+#academy-home #decision{max-width:100%;margin-top:8px}
+#academy-home #work #report{margin:12px 0}
+#academy-home #handover{font-size:14px;margin:12px 0}
+#academy-home #round-results ol{list-style:decimal inside;padding:0}
+#academy-home #round-results li{padding:10px 0;border-bottom:1px solid var(--line)}
+
+#academy-home #scenario{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px}
+#academy-home #scenario summary{cursor:pointer;font-weight:650}
+#academy-home #scenario :is(input,label,output){display:block;width:100%;margin:12px 0;accent-color:var(--g)}
+#academy-home #scenario p{font-size:14px}
+#academy-home #example-list{gap:16px;margin:18px 0;flex-wrap:wrap}

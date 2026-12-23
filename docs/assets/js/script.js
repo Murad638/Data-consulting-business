@@ -51,6 +51,7 @@ function initPage(){
  const amounts=[m.p,m.ad,fixed,m.tax,Math.max(0,m.net)],total=Math.max(1,...[amounts.reduce((a,b)=>a+b,0)]);
  get('costbars').innerHTML=amounts.map((n,i)=>'<span style="width:'+(n/total*100)+'%;background:'+colors[i]+'"></span>').join('');
  get('costlegend').innerHTML=labels.map((label,i)=>'<div><i style="background:'+colors[i]+'"></i><span>'+label+'</span><b>'+fmt(amounts[i])+'</b></div>').join('');
+ if(typeof ProDeltaWaterfall!=='undefined')ProDeltaWaterfall.update(root.querySelector('[data-profit-waterfall]'),[['Revenue',revenue,'total'],['Product costs',-m.p],['Advertising',-m.ad],['Fixed costs',-fixed],['Tax',-m.tax],['Net profit',m.net,'total']]);
  }ranges.forEach(r=>r.oninput=calc);root.querySelector('[data-reset]').onclick=()=>{ranges.forEach(r=>r.value=r.defaultValue);calc()};calc();
  });
  document.querySelectorAll('.static-help').forEach(button=>{const explanation=button.nextElementSibling;const set=open=>{explanation.hidden=!open;button.setAttribute('aria-expanded',String(open));};button.addEventListener('click',()=>set(explanation.hidden));button.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});document.addEventListener('pointerdown',e=>{if(!button.contains(e.target)&&!explanation.contains(e.target))set(false);});document.addEventListener('scroll',()=>{if(!explanation.hidden)set(false);},{capture:true,passive:true});});
@@ -61,7 +62,8 @@ function initPage(){
   'data-integration':'Data Integration & Automation',
   consulting:'Dashboards & Analysis',
   intelligence:'Dashboards & Analysis',
-  training:'Corporate training',
+  practice:'Interview practice (30 min)',
+  simulation:'Full interview simulation (60 min)',
   engineering:'Data Integration & Automation',
   automation:'Data Integration & Automation',
   modelling:'Data Integration & Automation',
@@ -69,6 +71,37 @@ function initPage(){
  };
  const params=new URLSearchParams(window.previewQuery||location.search);
  if(Object.hasOwn(map,params.get('topic')))form.elements.topic.value=map[params.get('topic')];
+ const coachingCopy = [
+  ['.pagehero h1','Practise your next interview.'],
+  ['.pagehero .lead','Choose a session with ProDelta’s founder and suggest a time that works for you.'],
+  ['.contactgrid .prose h2','Request a time'],
+  ['.contactgrid .prose p','Share your target role, availability and time zone. We will confirm the session by email. No payment is taken here.'],
+  ['.contactgrid .sidebox p','For questions about interview practice, contact ProDelta directly.']
+ ].map(([selector,copy]) => {
+  const node = document.querySelector(selector);
+  return {node,copy,original:node?.textContent};
+ });
+ const updateInterview = () => {
+  const coaching = [map.practice, map.simulation].includes(form.elements.topic.value);
+  const title = form.querySelector('h3');
+  if (!title) return;
+  for (const {node,copy,original} of coachingCopy) {
+   if (node) node.textContent = coaching ? copy : original;
+  }
+  for (const element of document.querySelectorAll('.contactgrid .checklist, .faqgrid, .shared-faq, #inquiry [name="business"]')) {
+   const block = element.closest('label, .section.tinted') || element;
+   block.style.display = coaching ? 'none' : '';
+  }
+  const session = form.elements.topic.value === map.practice ? '30 min' : '60 min';
+  title.textContent = coaching ? 'Request an interview session · ' + session : 'Describe your business needs';
+  form.elements.business.disabled = coaching;
+  form.elements.email.placeholder = coaching ? 'you@example.com' : 'you@business.com';
+  form.elements.question.closest('label').querySelector('span').firstChild.textContent = coaching ? 'Target role and availability ' : 'Your business question ';
+  form.elements.question.placeholder = coaching ? 'Include your time zone and what you want to practise. We will confirm availability by email.' : 'What is difficult today? What do you want to understand or automate?';
+ };
+ updateInterview();
+ form.elements.topic.addEventListener('change', updateInterview);
+ form.addEventListener('reset', () => setTimeout(updateInterview, 0));
  const status=form.querySelector('.formstatus'),button=form.querySelector('button[type="submit"]');
  form.addEventListener('submit',async event=>{
   event.preventDefault();
@@ -158,7 +191,7 @@ function initMarketingMotion(){
  if(!heading||!kpis||!chart||!link)return;
  const original={heading:heading.textContent,kpis:kpis.innerHTML,chart:chart.innerHTML,chartLabel:chart.getAttribute('aria-label'),href:link.getAttribute('href')};
  // All additional previews use the same deterministic synthetic models as Analytics Lab.
- const slides=[{name:'Sales',title:original.heading,kpis:original.kpis,chart:original.chart,chartLabel:original.chartLabel,href:original.href}];
+ const slides=[{name:'Sales',title:original.heading,kpis:original.kpis,chart:original.chart,chartLabel:original.chartLabel,href:original.href+'?demo=sales#demo-sales'}];
  const specs=[
   ['customers','Customers','Customer analytics',['active','repeatshare','new'],'donut'],
   ['reliability','Operations','Pipeline reliability',['runs','successrate','failed'],'line'],
@@ -208,10 +241,11 @@ function initMarketingMotion(){
    const d=labConfig[key];if(!d)return;
    const rows=labData(d),a=labAggregate(d,rows);
    const metrics=metricKeys.map(k=>{const m=d.metrics.find(m=>m.key===k);return [shortNames[k]||m.name,m.fmt(a[k])];});
-   slides.push({name,title,metrics,chartLabel:'Illustrative '+d.name+' chart, January to June 2026. '+metrics.map(m=>m.join(': ')).join('; '),href:original.href+'?demo='+key,svg:previewChart(key,type,d,a,rows)});
+   slides.push({name,title,metrics,chartLabel:'Illustrative '+d.name+' chart, January to June 2026. '+metrics.map(m=>m.join(': ')).join('; '),href:original.href+'?demo='+key+'#demo-'+key,svg:previewChart(key,type,d,a,rows)});
   });
  }
- let current=0,visible=true,timer=0;
+ let current=0,visible=true,timer=0,paused=false;
+ const prev=root.querySelector(".preview-prev"),next=root.querySelector(".preview-next"),pause=root.querySelector(".preview-pause"),count=root.querySelector(".preview-count");
  function render(i){
   current=i;const slide=slides[i];
   heading.textContent=slide.title;
@@ -219,17 +253,23 @@ function initMarketingMotion(){
   chart.classList.toggle('hero-chart-alternate',!!slide.svg);
   chart.innerHTML=slide.svg||slide.chart;chart.setAttribute('aria-label',slide.chartLabel);
   link.setAttribute('href',slide.href);
-  link.textContent=i===0?'Explore interactive dashboards ↗':'Explore this dashboard ↗';
+  link.textContent='Open dashboard ↗'; if(count)count.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
   
   if(!motion.matches&&typeof kpis.animate==='function'){
    const frames=[{opacity:.25,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}];
    [kpis,chart].forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.animate(frames,{duration:240,easing:'ease-out'});});
   }
  }
- function schedule(){clearTimeout(timer);if(!motion.matches&&visible&&!document.hidden){timer=setTimeout(()=>{render((current+1)%slides.length);schedule();},2000);}}
+ function schedule(){clearTimeout(timer);if(!paused&&!motion.matches&&visible&&!document.hidden){timer=setTimeout(()=>{render((current+1)%slides.length);schedule();},5500);}}
  document.addEventListener('visibilitychange',schedule);
  motion.addEventListener?.('change',schedule);
  if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;schedule();},{threshold:.1});observer.observe(root);}
+ function userPause(value){paused=value;if(pause){pause.textContent=value?'▶':'Ⅱ';pause.setAttribute('aria-pressed',String(value));pause.setAttribute('aria-label',value?'Resume dashboard previews':'Pause dashboard previews');}schedule();}
+ prev?.addEventListener('click',()=>{userPause(true);render((current+slides.length-1)%slides.length);});
+ next?.addEventListener('click',()=>{userPause(true);render((current+1)%slides.length);});
+ pause?.addEventListener('click',()=>userPause(!paused));
+ root.addEventListener('focusin',()=>{if(!paused)clearTimeout(timer);});
+ root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget))schedule();});
  render(0);schedule();
 }
 document.addEventListener('DOMContentLoaded',initMarketingMotion);

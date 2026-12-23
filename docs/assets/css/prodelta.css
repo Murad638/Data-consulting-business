@@ -68,7 +68,7 @@ html[data-theme="dark"] .dp-after{background:#1c3029;border-color:#345a4f}
 html[data-theme="dark"] .dp-before .dp-kicker{color:#f0a99e}
 html[data-theme="dark"] .dp-file-list span{background:#1e2422;border-color:#594542}
 html[data-theme="dark"] .dp-file-list b{color:#f0a99e}
-html[data-theme="dark"] .dp-sample-intent{background:#243347;color:#e5efff;border-color:#46617f}
+html[data-theme="dark"] .dp-sample-intent{background:#203e34;color:#e5f6ef;border-color:#416e5b}
 html[data-theme="dark"] .dp-transform-arrow{color:#5cc9b8}
 html[data-theme="dark"] .dp-transform-pause{color:#b3bfbd}
 html[data-theme="dark"] .dp-transform-pause:hover{background:#263733}
@@ -329,13 +329,13 @@ html[data-theme="dark"] .pd-marquee .pd-tool-mark{background:#24483d;color:var(-
 .pd-marquee .pd-tool[aria-pressed=true]{box-shadow:inset 3px 0 var(--tool-accent)}
 .pd-tools .pd-tool-detail{background:#f8fafc;border-color:#dce3ed;border-left:4px solid var(--tool-accent)}
 .pd-tools .pd-tool-detail-label,.pd-tools .pd-tool-detail .link{color:var(--tool-accent)}
-html[data-theme="dark"] .pd-marquee .pd-tool{background:#202733;border-color:#394659;color:#e8edf7}
+html[data-theme="dark"] .pd-marquee .pd-tool{background:#1b332a;border-color:#3a6051;color:#e8f4ed}
 html[data-theme="dark"] .pd-marquee .pd-tool .pd-tool-mark{background:var(--tool-dark-tint);color:var(--tool-dark)}
 html[data-theme="dark"] .pd-marquee .pd-tool[aria-pressed=true]{border-color:var(--tool-dark);background:var(--tool-dark-tint)}
 html[data-theme="dark"] .pd-marquee .pd-tool[aria-pressed=true]{box-shadow:inset 3px 0 var(--tool-dark)}
-html[data-theme="dark"] .pd-tools .pd-tool-detail{background:#202733;border-color:#394659;border-left-color:var(--tool-dark)}
+html[data-theme="dark"] .pd-tools .pd-tool-detail{background:#1b332a;border-color:#3a6051;border-left-color:var(--tool-dark)}
 html[data-theme="dark"] .pd-tools .pd-tool-detail-label,html[data-theme="dark"] .pd-tools .pd-tool-detail .link{color:var(--tool-dark)}
-.footer,html[data-theme="dark"] .footer{background:#142132;color:#eef3fb;border-top:1px solid #304158;--brand-delta:#71d6c5;--ink:#eef3fb;--muted:#b8c6d8;--line:#35475e;--violet:#9dded4}
+.footer,html[data-theme="dark"] .footer{background:#153d35;color:#eef9f4;border-top:1px solid #356053;--brand-delta:#71d6c5;--ink:#eef9f4;--muted:#c0d8cf;--line:#456c60;--violet:#9dded4}
 .footer .brand,.footer .prodelta-wordmark,.footerlinks strong{color:#f4f7fc}
 .footer p,.footerlinks,.footerlinks a,.footer .footnote{color:#b8c6d8}
 .footerlinks a:hover,.footerlinks a:focus-visible{color:#fff;text-decoration:underline}

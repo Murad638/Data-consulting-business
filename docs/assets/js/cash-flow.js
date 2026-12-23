@@ -22,6 +22,11 @@ function inspectMonth(index) {
     ' − costs ' + euro.format(row.costs) + ' = closing ' + euro.format(row.closing) + '.';
   if (saved) detail += ' Saved closing balance: ' + euro.format(saved.rows[index].closing) + '.';
   show('[data-detail]', detail);
+  ProDeltaWaterfall.update(root.querySelector('[data-cash-comparison]'),[['Opening cash',row.opening,'total'],['Receipts',row.receipts],['Operating costs',-(row.costs-row.purchase)],['Investment',-row.purchase],['Closing cash',row.closing,'total']],2);
+  const values = [['Receipts',row.receipts],['Outgoing costs',row.costs]];
+  const max = Math.max(1,...values.map(([,v])=>v));
+  root.querySelector('[data-cash-bars]').innerHTML=values.map(([label,value])=>'<div class="al-comparison-row"><span>'+label+'</span><strong>'+euro.format(value)+'</strong><div class="al-comparison-track"><i class="'+(label==='Outgoing costs'?'al-neutral':'')+'" style="width:'+value/max*100+'%"></i></div></div>').join('');
+
 }
 
 chart.addEventListener('keydown', event => {
@@ -51,7 +56,7 @@ function forecast() {
     const purchase = i === Number(values.purchaseMonth) ? Number(values.purchase) : 0;
     const costs = Number(values.fixed) + sales * Number(values.variable) / 100 + purchase;
     const closing = balance + receipts - costs;
-    rows.push({label: month.format(Date.UTC(year, firstMonth - 1 + i)), opening: balance, sales, receipts, costs, closing});
+    rows.push({label: month.format(Date.UTC(year, firstMonth - 1 + i)), opening: balance, sales, receipts, costs, purchase, closing});
     balance = closing;
     sales *= 1 + Number(values.growth) / 100;
   }
@@ -107,6 +112,10 @@ function render() {
   show('[data-ending]', euro.format(last.closing));
   show('[data-low]', euro.format(low.closing));
   show('[data-low-month]', low.label);
+  const needed = low.closing < -0.005 ? -low.closing : 0;
+  show('[data-cash-risk]', needed ? 'Additional cash needed to avoid a negative month-end balance: '+euro.format(needed)+' · lowest balance in '+low.label+'.' : 'No negative month-end balances under these assumptions.');
+  root.querySelector('[data-cash-risk]').classList.toggle('al-risk-warning',needed>0);
+
   show('[data-shortfall]', rows.find(row => row.closing < -0.005)?.label ?? 'None');
   root.querySelector('[data-comparison]').hidden = !saved;
   if (saved) show('[data-comparison]', 'Closing cash difference from saved scenario: ' + euro.format(last.closing - saved.rows[11].closing));

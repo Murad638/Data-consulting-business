@@ -23,8 +23,8 @@ ProDelta helps businesses understand profitability, connect existing data source
 
 ## Education and insights
 
-- [Academy](https://prodelta.ee/pages/academy/academy): Corporate data training for businesses.
-- [Professional learning](https://prodelta.ee/pages/academy/learners): Industry-style practice assessments and SQL challenges.
+- [Academy](https://prodelta.ee/pages/academy/academy): SQL and data engineering assessments, dbt exam preparation and technical interviews.
+- [Technical projects](https://prodelta.ee/pages/academy/learners): Retail reporting and payment pipeline exercises with worked solutions.
 - [Insights](https://prodelta.ee/pages/insights/insights): Articles on business analytics and engineering.
 
 ## Optional

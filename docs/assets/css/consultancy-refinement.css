@@ -1,0 +1,376 @@
+/* Shared lightweight service illustrations. No external images or dependencies. */
+.service-art{height:100px;border-radius:6px;border:1px solid var(--pd-border);background:linear-gradient(115deg,var(--pd-soft),var(--pd-surface));display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;overflow:hidden;color:var(--pd-green)}
+.service-screen{width:83%;max-width:175px;height:76px;border:1px solid var(--pd-border);background:var(--pd-surface);border-radius:5px;overflow:hidden;box-shadow:0 3px 8px #087f7810}
+.service-screen-top{height:13px;background:var(--pd-soft);border-bottom:1px solid var(--pd-border);display:flex;align-items:center;gap:3px;padding:0 6px}
+.service-screen-top i{width:3px;height:3px;background:currentColor;border-radius:50%;opacity:.55}
+.service-graph{display:flex;align-items:center;height:59px;gap:12px;padding:7px}
+.service-chart-bars,.scenario-bars{display:flex;align-items:flex-end;gap:4px;height:43px;flex:1;border-bottom:1px solid var(--pd-border)}
+.service-chart-bars i,.scenario-bars i{height:28%;flex:1;min-width:2px;background:currentColor;opacity:.65;border-radius:2px 2px 0 0;transform-origin:bottom;transition:transform .35s}
+.service-chart-bars i:nth-child(2),.scenario-bars i:nth-child(2){height:48%}.service-chart-bars i:nth-child(3),.scenario-bars i:nth-child(3){height:39%}.service-chart-bars i:nth-child(4),.scenario-bars i:nth-child(4){height:67%}.service-chart-bars i:nth-child(5),.scenario-bars i:nth-child(5){height:82%}.service-chart-bars i:nth-child(6){height:70%}.service-chart-bars i:nth-child(7){height:99%;opacity:1}
+.service-metrics,.service-checklist{display:grid;gap:8px;width:33%}
+.service-metrics i,.service-checklist i{height:4px;background:currentColor;opacity:.42;border-radius:2px}.service-metrics i:nth-child(2){width:70%}.service-metrics i:nth-child(3){width:90%}
+.service-sliders{display:grid;gap:14px;width:38%;max-width:70px}
+.service-sliders i{height:3px;background:var(--pd-border);position:relative;border-radius:3px}
+.service-sliders i:after{content:'';position:absolute;left:25%;top:-3px;width:9px;height:9px;border-radius:50%;background:currentColor;transition:left .35s}
+.service-sliders i:nth-child(2):after{left:61%}.service-sliders i:nth-child(3):after{left:43%}
+.service-scenario{position:relative;width:45%;max-width:78px;border:1px solid var(--pd-border);border-radius:5px;background:var(--pd-surface);padding:7px}
+.scenario-line{position:absolute;right:6px;top:3px;font-size:19px;font-weight:700}
+.service-sources{display:grid;gap:5px;width:24px;flex:none}.service-sources i{height:13px;border:1px solid currentColor;border-radius:3px;background:var(--pd-surface);opacity:.65}
+.service-branch{width:20px;height:44px;position:relative;border-right:1px solid currentColor;flex:none}
+.service-branch i{position:absolute;left:0;right:0;height:1px;background:currentColor;top:0;opacity:.65}.service-branch i:nth-child(2){top:50%}.service-branch i:nth-child(3){top:100%}
+.art-integration{gap:4px}
+.service-engine{width:35px;height:35px;border-radius:5px;background:var(--pd-green);display:grid;align-content:center;gap:4px;padding:8px;flex:none}.service-engine i{height:2px;border-radius:2px;background:var(--pd-surface);opacity:.8}
+.service-wire{width:16px;height:1px;background:currentColor;position:relative;flex:none}.service-wire i{position:absolute;width:4px;height:4px;top:-1.5px;left:0;background:currentColor;border-radius:50%;transition:transform .4s}
+.service-db{position:relative;width:28px;height:36px;flex:none;border:1px solid currentColor;border-radius:50% / 18%;background:var(--pd-soft)}.service-db i{height:10px;border-bottom:1px solid currentColor;border-radius:50%;display:block}
+.service-status{width:54px;height:54px;border:4px solid currentColor;border-right-color:var(--pd-border);border-radius:50%;display:grid;place-items:center;transform:rotate(-25deg);transition:transform .4s;flex:none}.service-status span{font-size:23px;transform:rotate(25deg)}
+.service-checklist{width:41%;max-width:78px;gap:12px}.service-checklist i{position:relative;margin-left:10px}.service-checklist i:before{content:'';width:5px;height:5px;background:currentColor;border-radius:50%;position:absolute;left:-10px;top:0}
+
+/* Colour is purposeful: blue for analytics, indigo for modelling, teal for pipelines,
+   amber for ongoing support. Controls and links retain the ProDelta brand colour. */
+.service-art{--pd-surface:#fff;--pd-soft:#f5f7f9;--pd-border:#dfe5e8;--pd-green:#087f78;background:linear-gradient(115deg,#f3f6f8,#fff)}
+html[data-theme=dark] .service-art{--pd-surface:#1c2429;--pd-soft:#222c33;--pd-border:#39464f;--pd-green:#70dbb8;background:linear-gradient(115deg,#202a31,#182025)}
+.service-art.art-analytics{color:#537fa8}.service-art.art-analytics .service-chart-bars i:last-child{background:var(--pd-green)}
+.service-art.art-calculator{color:#7375b5}.service-art.art-calculator .scenario-line{color:var(--pd-green)}
+.service-art.art-integration{color:#8495a1}.service-art.art-integration .service-sources,.service-art.art-integration .service-db{color:#537fa8}
+.service-art.art-partnership{color:#a46b2d}.service-art.art-partnership .service-status span,.service-art.art-partnership .service-checklist i:before{color:var(--pd-green);background:none}.service-art.art-partnership .service-checklist i:before{background:var(--pd-green)}.service-art.art-partnership .service-checklist i{background:#8495a1}
+.service-metrics i{background:#8495a1}
+html[data-theme=dark] .service-art.art-analytics,html[data-theme=dark] .service-art.art-integration :is(.service-sources,.service-db){color:#88b2d8}
+html[data-theme=dark] .service-art.art-calculator{color:#a7a5e0}
+html[data-theme=dark] .service-art.art-partnership{color:#e4b575}
+
+/* Consultation services */
+.services-page,.analytics-page{--ref-surface:#fff;--ref-muted:#f5f7f9;--ref-line:#dfe5e8;--ref-heading:#23343d;--ref-teal:#087f78}
+html[data-theme=dark] :is(.services-page,.analytics-page){--ref-surface:#1b2328;--ref-muted:#20292f;--ref-line:#39464f;--ref-heading:#f1f5f7;--ref-teal:#70dbb8}
+.services-page #guide{--card:var(--ref-surface);--l:var(--ref-line);--tint:var(--ref-muted);padding-top:32px}
+html[data-theme=dark] .services-page #guide{--card:var(--ref-surface);--l:var(--ref-line);--tint:var(--ref-muted)}
+.services-page #guide .services-heading{padding:10px 0 18px}
+.services-page #guide h1,.analytics-page .pagehero h1{font-size:clamp(38px,4.7vw,64px);line-height:1.04;letter-spacing:-.05em;color:var(--ref-heading);margin:14px 0}
+.services-page #guide .services-lead{font-size:clamp(16px,1.5vw,19px);max-width:780px}
+.services-page #guide .service-layout{margin:8px 0 20px}
+.services-page #guide #choices{gap:7px}
+.services-page #guide #choices button{min-height:62px;background:var(--ref-muted);border-color:var(--ref-line);border-radius:7px;text-align:left;padding:12px 13px;font-size:15px;line-height:1.25}
+.services-page #guide #choices [aria-pressed=true]{background:var(--ref-surface);border-color:var(--ref-teal);color:var(--ref-teal);box-shadow:inset 0 -3px var(--ref-teal)}
+.services-page #guide .offer-detail{padding:clamp(18px,2.4vw,32px);border-color:var(--ref-line);border-radius:12px;background:var(--ref-surface)}
+.services-page #guide .offer-summary{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center;gap:28px;padding-bottom:22px;border-bottom:1px solid var(--ref-line);margin-bottom:24px}
+.services-page #guide #industries h2{color:var(--ref-heading);font-size:clamp(26px,3vw,39px);line-height:1.12}
+.services-page #guide .offer-detail .offer-lead{margin:10px 0 0;font-size:16px}
+.services-page .offer-summary .service-art{height:132px}
+.services-page .offer-summary .service-art> *{scale:1.1}
+.services-page #guide .offer-body{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:22px}
+.services-page #guide .offer-body dl{gap:13px 20px}
+.services-page #guide .offer-body dl>div{border-top:1px solid var(--ref-line);padding:11px 0 0}
+.services-page #guide .offer-body dd{font-size:14px;line-height:1.5}
+.services-page #guide .sector-examples{border:1px solid var(--ref-line);background:var(--ref-muted);border-radius:8px;padding:17px}
+.services-page #guide .sector-examples p{font-size:14px}
+.services-page #guide .offer-links{margin-top:20px;padding-top:15px;gap:10px 20px}
+.services-page #guide #delivery{margin-top:34px}
+.services-page #guide #steps button{border-radius:7px;min-height:50px;background:var(--ref-muted)}
+.services-page #guide #steps [aria-pressed=true]{background:var(--ref-teal);border-color:var(--ref-teal);color:var(--ref-surface)}
+html[data-theme=dark] .services-page #guide #steps [aria-pressed=true] span{color:#152f2b}
+.services-page #guide .service-detail{border-radius:10px;border-color:var(--ref-line);background:var(--ref-surface)}
+.services-page .engagement-section{padding:36px 0}
+.services-page .engagement-section .home-why-item{background:var(--ref-surface);border-color:var(--ref-line);border-radius:8px}
+.services-page>.section:last-child{padding:26px 0 46px}
+
+/* Analytics workspace: neutral surfaces and actual categorical chart colours. */
+.analytics-page .pagehero{background:var(--ref-muted);border-bottom:1px solid var(--ref-line);padding:32px 0 26px}
+html[data-theme=dark] .analytics-page .pagehero{background:var(--ref-muted)}
+.analytics-page .pagehero .lead{max-width:880px;font-size:17px;line-height:1.55;margin:10px 0}
+.analytics-page .pagehero .note{font-size:13px;margin:10px 0}
+.analytics-page .lab-section-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:22px}
+.analytics-page .lab-section-nav .link{border:1px solid var(--ref-line);background:var(--ref-surface);border-radius:6px;padding:11px 12px;font-size:14px;text-decoration:none;line-height:1.3}
+.analytics-page .lab-section-nav .link:hover,.analytics-page .lab-section-nav .link:focus-visible{border-color:var(--ref-teal)}
+.analytics-page .section{padding:36px 0}
+.analytics-page #dashboards{padding-top:22px}
+.analytics-page .dp-demo-preview{margin:0 0 16px;gap:9px}
+.analytics-page .dp-demo-tile{background:var(--ref-surface);border-color:var(--ref-line);border-radius:8px;display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:13px;row-gap:4px;align-content:center;padding:14px;min-height:90px}
+html[data-theme=dark] .analytics-page .dp-demo-tile{background:var(--ref-surface);border-color:var(--ref-line)}
+.analytics-page .dp-demo-tile>span:first-child{grid-row:span 2;align-self:center;max-width:58px}
+.analytics-page .dp-demo-tile strong{font-size:15px;line-height:1.35;align-self:end}
+.analytics-page .dp-demo-tile>span:last-child{font-size:12px}
+.analytics-page .dp-demo-mini,.analytics-page .dp-demo-pair{width:58px;height:40px;gap:4px}
+.analytics-page .dp-demo-mini i{background:#537fa8;width:11px}.analytics-page .dp-demo-mini i:nth-child(2){background:#087f78}
+.analytics-page .dp-demo-ring{width:44px;height:44px;border-width:8px;border-color:#7375b5;border-right-color:#c99a52}
+.analytics-page .dp-demo-pair i:first-child{background:#537fa8}.analytics-page .dp-demo-pair i:last-child{background:#087f78}
+.analytics-page .lab{border:1px solid var(--ref-line);border-radius:11px;box-shadow:none;background:var(--ref-surface);scroll-margin-top:94px}
+html[data-theme=dark] .analytics-page .lab{background:var(--ref-surface);border-color:var(--ref-line)}
+.analytics-page .lab .labnav{background:var(--ref-muted);border-color:var(--ref-line)}
+html[data-theme=dark] .analytics-page .lab .labnav{background:var(--ref-muted);border-color:var(--ref-line)}
+.analytics-page .lab .labgroup button{border-radius:5px}
+.analytics-page .lab .labgroup button[aria-pressed=true]{box-shadow:inset 3px 0 var(--ref-teal)}
+.analytics-page .lab .labmetrics>.labmetric{border-radius:7px;box-shadow:none;border:1px solid var(--ref-line);border-top:3px solid #087f78;background:var(--ref-surface)}
+.analytics-page .lab .labmetrics>.labmetric:nth-child(4n+2){border-top-color:#bd873e}
+.analytics-page .lab .labmetrics>.labmetric:nth-child(4n+3){border-top-color:#7375b5}
+.analytics-page .lab .labmetrics>.labmetric:nth-child(4n+4){border-top-color:#537fa8}
+html[data-theme=dark] .analytics-page .lab .labmetrics>.labmetric:nth-child(n){background:var(--ref-muted);border-color:var(--ref-line);border-top-color:#70dbb8}
+html[data-theme=dark] .analytics-page .lab .labmetrics>.labmetric:nth-child(4n+2){border-top-color:#e4b575}
+html[data-theme=dark] .analytics-page .lab .labmetrics>.labmetric:nth-child(4n+3){border-top-color:#a7a5e0}
+html[data-theme=dark] .analytics-page .lab .labmetrics>.labmetric:nth-child(4n+4){border-top-color:#88b2d8}
+.analytics-page .lab :is(.subchart,.labtable,.labinsight){border-radius:8px;box-shadow:none}
+.analytics-page .lab .labinsight{background:var(--ref-muted);border-color:var(--ref-line)}
+html[data-theme=dark] .analytics-page .lab :is(.subchart,.labtable,.labinsight){background:var(--ref-muted);border-color:var(--ref-line)}
+.analytics-page .lab .labinsight p{color:var(--muted)}
+.analytics-page #calculator .simulator,.analytics-page .cash-layout :is(.cash-inputs,.cash-results){border-radius:10px;box-shadow:none}
+.analytics-page #calculator .calc-grid>div{background:var(--ref-muted);border:1px solid var(--ref-line);border-radius:6px}
+.analytics-page #calculator .calc-grid>div:nth-child(4n+2){border-top:2px solid #bd873e}
+.analytics-page #calculator .calc-grid>div:nth-child(4n+3){border-top:2px solid #7375b5}
+.analytics-page #calculator .calc-grid>div:nth-child(4n+4){border-top:2px solid #537fa8}
+@media(max-width:980px){
+ .services-page #guide .service-layout{margin:8px 0 15px}
+ .services-page #guide .offer-summary{gap:15px}
+ .analytics-page .dp-demo-tile{grid-template-columns:44px minmax(0,1fr);padding:11px;gap:5px 8px}
+ .analytics-page .dp-demo-mini,.analytics-page .dp-demo-pair{width:40px;gap:3px}
+}
+@media(max-width:680px){
+ .services-page #guide{padding-top:20px}
+ .services-page #guide .services-heading{padding-bottom:10px}
+ .services-page #guide h1,.analytics-page .pagehero h1{font-size:36px}
+ .services-page #guide .offer-summary{display:block;padding-bottom:16px;margin-bottom:17px}
+ .services-page .offer-summary .service-art{height:90px;margin-top:14px}
+ .services-page #guide .offer-body{grid-template-columns:minmax(0,1fr);gap:17px}
+ .services-page #guide .offer-body dl{grid-template-columns:1fr;gap:10px}
+ .services-page #guide .offer-links a{font-size:14px}
+ .services-page #guide .service-detail{padding:15px}
+ .services-page #guide #delivery{margin-top:24px}
+ .analytics-page .pagehero{padding:25px 0 20px}
+ .analytics-page .pagehero .lead{font-size:15px}
+ .analytics-page .lab-section-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:14px}
+ .analytics-page .lab-section-nav .link{font-size:12px;padding:10px 8px}
+ .analytics-page .section{padding:26px 0}
+ .analytics-page .dp-demo-preview{gap:6px;margin-bottom:12px}
+ .analytics-page .dp-demo-tile{min-height:66px;grid-template-columns:48px minmax(0,1fr);padding:9px 11px;gap:4px 11px}
+ .analytics-page .dp-demo-tile strong{font-size:13px}
+ .analytics-page .dp-demo-tile>span:last-child{font-size:11px}
+ .analytics-page .labnav{padding:10px;gap:8px}
+ .analytics-page .lab .labgroup{gap:3px}
+}
+
+
+/* Self-hosted Geist variable font. SIL OFL license is stored with the font. */
+@font-face{font-family:Geist;src:url("../fonts/Geist-Variable.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+:root{font-family:Geist,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+/* Keep the original brand mark separate from the page typography, including Greek delta. */
+.prodelta-wordmark,.pipeline-emblem{font-family:Inter,ui-sans-serif,system-ui,"Segoe UI",Arial,sans-serif}
+
+/* One cohesive brand language for service illustrations; category colour remains on real data charts. */
+.service-art:is(.art-analytics,.art-calculator,.art-integration,.art-partnership){color:#8496a5}
+.service-art.art-analytics .service-chart-bars i{background:#8496a5}
+.service-art.art-analytics .service-chart-bars i:last-child{background:var(--pd-green)}
+.service-art.art-calculator .service-sliders i:after{background:var(--pd-green)}
+.service-art.art-calculator .scenario-bars i:last-child{background:var(--pd-green)}
+.service-art.art-integration :is(.service-sources,.service-db){color:#8496a5}
+.service-art.art-partnership .service-status{border-color:var(--pd-green);border-right-color:var(--pd-border)}
+.service-art.art-partnership .service-status span{color:var(--pd-green)}
+html[data-theme=dark] .service-art:is(.art-analytics,.art-calculator,.art-integration,.art-partnership),
+html[data-theme=dark] .service-art.art-integration :is(.service-sources,.service-db){color:#a7b5bf}
+html[data-theme=dark] .service-art.art-analytics .service-chart-bars i:not(:last-child){background:#a7b5bf}
+
+/* About and Contact: same design family, less repetition and a shorter path to inquiry. */
+.about-page,.contact-page{--ref-surface:#fff;--ref-muted:#f5f7f9;--ref-line:#dfe5e8;--ref-heading:#202b33;--ref-teal:#087f78}
+html[data-theme=dark] :is(.about-page,.contact-page){--ref-surface:#1b2328;--ref-muted:#20292f;--ref-line:#39464f;--ref-heading:#f1f5f7;--ref-teal:#70dbb8}
+:is(.about-page,.contact-page) .pagehero{background:var(--ref-muted);border-bottom:1px solid var(--ref-line);padding:36px 0 42px}
+html[data-theme=dark] :is(.about-page,.contact-page) .pagehero{background:var(--ref-muted)}
+:is(.about-page,.contact-page) .pagehero h1{font-size:clamp(38px,4.7vw,64px);line-height:1.04;letter-spacing:-.05em;color:var(--ref-heading)}
+:is(.about-page,.contact-page) .section{padding:42px 0}
+:is(.about-page,.contact-page) .section.tinted{background:var(--ref-muted)}
+:is(.about-page,.contact-page) .headrow{margin-bottom:20px;align-items:end}
+:is(.about-page,.contact-page) .headrow h2,.contact-page .faqgrid h2{font-size:clamp(28px,3vw,42px);line-height:1.12;letter-spacing:-.045em;color:var(--ref-heading)}
+.about-page #main .home-about-copy,.about-page .home-about-copy{gap:12px}
+#main.about-page .page-about>.home-about-grid{gap:20px clamp(28px,4vw,70px)}
+#main.about-page .home-about-copy p{font-size:15px;line-height:1.6}
+#main.about-page .home-about-copy .home-about-lead{font-size:19px;line-height:1.55}
+.about-page .profilegrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.about-page .career{border:1px solid var(--ref-line);border-radius:8px;padding:24px;background:var(--ref-surface)}
+.about-page .career>p:first-child{margin-bottom:20px;color:var(--ref-heading)}
+.about-page .career article{margin-left:8px;padding-left:22px;border-left:1px solid var(--ref-line);position:relative}
+.about-page .career article:before{content:"";position:absolute;left:-4px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--ref-teal)}
+.about-page .career article h3{font-size:21px;color:var(--ref-heading)}
+.about-page .credentialcard{border:1px solid var(--ref-line);border-radius:8px;background:var(--ref-muted);box-shadow:none;padding:24px}
+html[data-theme=dark] .about-page .credentialcard{background:var(--ref-muted);border-color:var(--ref-line)}
+.about-page .credentialcard h3{font-size:19px}
+.about-page .servicegrid{gap:11px}
+.about-page .servicegrid .servicecard{min-height:0;border:1px solid var(--ref-line);background:var(--ref-surface);border-radius:8px;padding:22px;box-shadow:none}
+html[data-theme=dark] .about-page .servicegrid .servicecard{background:var(--ref-surface);border-color:var(--ref-line)}
+.about-page .servicecard .labnum{color:var(--ref-teal)}
+.about-page .servicecard h3{font-size:21px}
+.about-page .servicecard .techchips span{background:var(--ref-muted);border:1px solid var(--ref-line);color:var(--muted)}
+.about-page .engagement-section{padding:36px 0}
+.about-page .engagement-section .home-why-item{border-color:var(--ref-line);background:var(--ref-surface);border-radius:8px}
+.contact-page .pagehero .lead{max-width:760px;font-size:17px;margin-top:12px}
+.contact-page .contactgrid.contact-centered{max-width:none;display:grid;grid-template-columns:minmax(245px,.8fr) minmax(0,1.3fr);grid-template-areas:"intro inquiry" "direct inquiry";grid-template-rows:auto 1fr;align-items:start;gap:14px 34px}
+.contact-page .contact-centered .prose{grid-area:intro;margin:0;text-align:left;max-width:none;align-self:start;padding:18px 0}
+.contact-page .contact-centered .prose h2{font-size:clamp(25px,2.4vw,36px);color:var(--ref-heading)}
+.contact-page .contact-centered .prose p{font-size:16px;line-height:1.6}
+.contact-page .contact-centered .prose .checklist{display:block;font-size:14px}
+.contact-page .contact-centered .form{grid-area:inquiry;width:100%;margin:0;max-width:none;padding:26px;border:1px solid var(--ref-line);border-radius:10px;background:var(--ref-surface);box-shadow:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 15px}
+html[data-theme=dark] .contact-page .contact-centered .form{background:var(--ref-surface);border-color:var(--ref-line)}
+.contact-page .contact-centered .form>*{grid-column:1/-1;min-width:0;margin:0}
+.contact-page .contact-centered .form>label:has(input[name="name"]),.contact-page .contact-centered .form>label:has(input[name="email"]),.contact-page .contact-centered .form>label:has(input[name="business"]),.contact-page .contact-centered .form>label:has(select[name="topic"]){grid-column:auto}
+.contact-page .contact-centered .form :is(input,textarea,select){border-color:var(--ref-line);border-radius:6px;background:var(--ref-muted);width:100%;min-width:0}
+html[data-theme=dark] .contact-page .contact-centered .form :is(input,textarea,select){background:var(--ref-muted);border-color:var(--ref-line)}
+.contact-page .contact-centered .form textarea{min-height:115px}
+.contact-page .contact-centered .form .note{font-size:12px}
+.contact-page .contact-centered .required-note{font-size:12px}
+.contact-page .contact-centered .sidebox{grid-area:direct;background:var(--ref-muted);border-radius:8px;border-color:var(--ref-line);padding:20px;box-shadow:none;width:100%;max-width:none;margin:0;align-self:start}
+html[data-theme=dark] .contact-page .contact-centered .sidebox{background:var(--ref-muted);border-color:var(--ref-line)}
+.contact-page .contact-centered .sidebox h3{font-size:19px;margin-bottom:8px}
+.contact-page .contact-centered .sidebox p{font-size:14px}
+.contact-page .faqgrid{gap:25px;align-items:start}
+.contact-page .faq details{border-radius:7px;background:var(--ref-surface);border-color:var(--ref-line)}
+@media(max-width:850px){
+ .about-page .profilegrid{grid-template-columns:minmax(0,1fr)}
+ .contact-page .contactgrid.contact-centered{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "inquiry" "direct";grid-template-rows:auto auto auto;gap:14px}
+ .contact-page .contact-centered .prose{padding:0 0 4px}
+}
+@media(max-width:680px){
+ :is(.about-page,.contact-page) .pagehero{padding:24px 0 28px}
+ :is(.about-page,.contact-page) .pagehero h1{font-size:36px}
+ :is(.about-page,.contact-page) .section{padding:26px 0}
+ .about-page .career,.about-page .credentialcard,.about-page .servicegrid .servicecard{padding:16px}
+ .contact-page .contact-centered .form{grid-template-columns:minmax(0,1fr);padding:16px;gap:12px}
+ .contact-page .contact-centered .form>label{grid-column:1/-1!important}
+ .contact-page .contact-centered .sidebox{padding:16px}
+}
+
+/* Common brand layer for all public pages; keep learning/editor controls and data series intact. */
+:root{--pd-site-font:Geist,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--pd-site-surface:#fff;--pd-site-soft:#f5f7f8;--pd-site-line:#dfe5e7;--pd-site-heading:#23343d;--pd-site-accent:#087f78;font-family:var(--pd-site-font)}
+html[data-theme=dark]{--pd-site-surface:#101616;--pd-site-soft:#1b2227;--pd-site-line:#344148;--pd-site-heading:#f2f5f7;--pd-site-accent:#70dbb8}
+body,body.workspace-page,.editorial-body .learn-note{font-family:var(--pd-site-font)}
+/* All the ordinary page headers share a neutral surface and typography.
+   Full-screen assessment and SQL workspaces retain their specialised UI. */
+main:not(.homepage) .pagehero{background:var(--pd-site-soft);border-bottom:1px solid var(--pd-site-line)}
+html[data-theme=dark] main:not(.homepage) .pagehero{background:var(--pd-site-soft)}
+main:not(.homepage) .pagehero h1{color:var(--pd-site-heading)}
+body.insights-page .insights-intro{background:var(--pd-site-soft);border-bottom:1px solid var(--pd-site-line)}
+html[data-theme=dark] body.insights-page .insights-intro{background:var(--pd-site-soft)}
+body.insights-page .insights-intro h1{color:var(--pd-site-heading)}
+/* Shared six-question FAQ, used on both the homepage and Contact. */
+.shared-faq{background:var(--pd-site-soft);border-block:1px solid var(--pd-site-line);padding:45px 0}
+.shared-faq .pd-section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:27px}
+.shared-faq .pd-section-head h2{color:var(--pd-site-heading);font-size:clamp(29px,3vw,42px);font-weight:680;letter-spacing:-.05em;line-height:1.13}
+.shared-faq .faq{max-width:none;display:block;width:100%;margin:0}
+.shared-faq .faq>details,.contact-page .shared-faq .faq>details{background:var(--pd-site-surface);border:1px solid var(--pd-site-line);border-radius:7px;margin:0 0 8px;padding:0}
+.shared-faq .faq>details>summary{padding:14px 18px;font-size:15px;cursor:pointer}
+.shared-faq .faq>details>p{padding:0 18px 15px;font-size:14px;line-height:1.55}
+@media(max-width:760px){.shared-faq{padding:30px 0}.shared-faq .pd-section-head{margin-bottom:19px}.shared-faq .faq>details>summary{font-size:14px;padding:13px}.shared-faq .faq>details>p{padding:0 13px 13px}}
+.contact-page .section.shared-faq{padding:45px 0}
+@media(max-width:760px){.contact-page .section.shared-faq{padding:30px 0}}
+
+/* Approved site-wide reading scale. Keep CTA treatments, chart labels,
+   code, tables, assessment controls and workspace layouts independent. */
+:root{--pd-reading:#435760;--pd-reading-size:16px;--pd-reading-line:1.6}
+html[data-theme=dark]{--pd-reading:#c6d1d6}
+.shared-faq .pd-section-head h2{font-size:clamp(32px,3vw,42px)}
+.shared-faq .faq>details>summary{font-size:17px;font-weight:650;line-height:1.45}
+.shared-faq .faq>details>p{font-size:16px;line-height:1.65;color:var(--pd-reading);max-width:100ch}
+
+/* Descriptions, explanations and headings on the consultancy pages. */
+.services-page #guide .offer-detail .offer-lead,
+.services-page #guide .offer-body dd,
+.services-page #guide .sector-examples p,
+.services-page #guide .service-detail :is(p,li),
+:is(.services-page,.about-page) .engagement-section :is(.headrow p,.home-why-item p,.engagement-note p),
+#main.about-page .home-about-copy p,
+.about-page :is(.career article p,.credentialcard p,.credentialcard li,.servicecard p),
+.contact-page .contact-centered :is(.prose p,.prose .checklist,.sidebox p,.inquiry-note),
+.analytics-page :is(#pricing-calculator,#calculator,#cash-flow) .headrow p,
+.analytics-page :is(#pricing-calculator,#cash-flow)>.wrap>p,
+.analytics-page .lab .labinsight p,
+main:not([class])>.section .prose :is(p,li){
+  font-size:var(--pd-reading-size);line-height:var(--pd-reading-line);color:var(--pd-reading)
+}
+#main.about-page .home-about-copy .home-about-lead{font-size:19px;line-height:1.55}
+:is(.services-page,.about-page) .home-why-item h3{font-size:20px;line-height:1.25}
+.services-page #guide .offer-body :is(h3,dt){line-height:1.4}
+.services-page #guide .offer-body dt{font-size:15px}
+.services-page #guide .offer-links a{font-size:14px;line-height:1.45}
+.contact-page .contact-centered .form>label{font-size:16px;line-height:1.45}
+.contact-page .contact-centered .form .note,
+.contact-page .contact-centered .required-note{font-size:13px;line-height:1.55;color:var(--pd-reading)}
+.analytics-page .dp-demo-tile strong{font-size:16px;line-height:1.35}
+.analytics-page .dp-demo-tile>span:last-child{font-size:13px;line-height:1.4}
+.analytics-page .calculator-note{font-size:14px;line-height:1.55}
+
+/* Insights: retain the existing editorial layout and reading sizes. */
+body.insights-page .insights-list .insight-copy p,
+body.insights-page .insights-index aside .practice-note p,
+body.insights-page .editorial-body .learn-note p{font-size:16px;line-height:1.65;color:var(--pd-reading)}
+body.insights-page .insight-copy small,
+body.insights-page .editorial-meta{font-size:13px;line-height:1.5}
+body.insights-page .insight-copy .link{font-size:14px;line-height:1.45}
+
+/* Academy: make instructions easier to read without changing exercise controls. */
+#academy-home :is(.tile p,.box p,.course>span,.detailhead p,.office-note,.points li,#scenario p),
+.campus .academy-intro p,
+.campus .case-grid>div>p,
+.academy-page-content :is(.learn-list article p,.learn-steps p,.learn-note p),
+#exam-start :is(.start-here p,.catalog-head p),
+#reading :is(.coverage-skills p,.setup-practical p),
+.sql-main .project>.note,
+.sql-main #sql-solution-panel p,
+#app .study :is(.line small,.muted){
+  font-size:16px;line-height:1.6
+}
+#academy-home :is(.tile p,.box p,.course>span,.office-note),
+.academy-page-content :is(.learn-list article p,.learn-steps p,.learn-note p){color:var(--pd-reading)}
+#academy-home .tile h3{font-size:20px;line-height:1.25}
+@media(max-width:760px){
+  .shared-faq .pd-section-head h2{font-size:30px}
+  .shared-faq .faq>details>summary{font-size:16px;line-height:1.45}
+  .shared-faq .faq>details>p{font-size:16px;line-height:1.6}
+  :root{--pd-reading-size:15px}
+  .contact-page .contact-centered .form>label{font-size:15px}
+  .analytics-page .dp-demo-tile strong{font-size:14px}
+  .analytics-page .dp-demo-tile>span:last-child{font-size:12px}
+  .analytics-page .lab-section-nav .link{font-size:13px}
+  #academy-home .tile h3{font-size:17px}
+  #academy-home .tile p,#academy-home .box p{font-size:15px;line-height:1.5}
+}
+body.insights-page .editorial-body :is(h2,h3){font-family:var(--pd-site-font)}
+
+
+/* Compact About page: keep the existing content and shared visual system. */
+#main.about-page .career{gap:12px;padding:20px}
+#main.about-page .career>p:first-child{margin:0 0 6px}
+#main.about-page .career article{margin-left:5px;padding:0 0 10px 16px}
+#main.about-page .career article:last-child{padding-bottom:0}
+#main.about-page .career article h3{margin:4px 0}
+#main.about-page .career article p{margin:0}
+#main.about-page .credentialcard{padding:20px}
+#main.about-page .credentialcard h3{margin:6px 0 3px}
+#main.about-page .credentialcard p{margin:0 0 12px}
+#main.about-page .credentialcard p:last-child{margin-bottom:0}
+#main.about-page .credentialcard hr{margin:16px 0}
+#main.about-page .servicegrid>.servicecard{background:var(--ref-surface);border:1px solid var(--ref-line);border-top:3px solid var(--ref-teal);gap:10px;padding:18px}
+#main.about-page .servicegrid>.servicecard:nth-child(2){border-top-color:#537b91}
+#main.about-page .servicegrid>.servicecard:nth-child(3){border-top-color:var(--ref-teal)}
+#main.about-page .servicegrid>.servicecard .techchips span{background:var(--ref-muted);border-color:var(--ref-line);color:var(--pd-reading)}
+#main.about-page .servicegrid>.servicecard h3{margin:0}
+#main.about-page .servicegrid>.servicecard p{margin:0}
+#main.about-page .servicegrid>.servicecard .techchips{margin-top:auto}
+#main.about-page .engagement-section .headrow{text-align:left}
+#main.about-page .engagement-section .headrow p{margin-inline:0}
+#main.about-page .engagement-section .home-why-grid{gap:12px}
+#main.about-page .engagement-section .home-why-item{text-align:left;padding:18px;border:1px solid var(--ref-line)}
+#main.about-page .engagement-section .home-why-item p{margin:0;max-width:none}
+#main.about-page .engagement-note{text-align:left;margin:16px 0 0;max-width:none}
+#main.about-page .engagement-note p{margin:0 0 8px}
+#main.about-page .about-contact-section{padding:10px 0 42px}
+#main.about-page .about-contact-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 30px;background:#e5f3f0;border:1px solid #cfe5df;border-radius:12px}
+#main.about-page .about-contact-card h2{color:var(--ref-heading);font-size:clamp(27px,3vw,40px);line-height:1.15;letter-spacing:-.035em;margin:0 0 8px}
+#main.about-page .about-contact-card p{color:var(--pd-reading);font-size:var(--pd-reading-size);line-height:var(--pd-reading-line);max-width:65ch;margin:0}
+#main.about-page .about-contact-card .actions{margin:0;flex:none;flex-wrap:wrap;justify-content:flex-start}
+html[data-theme=dark] #main.about-page .about-contact-card{background:#203d35;border-color:#3e6154}
+@media(max-width:1050px){
+ #main.about-page .about-contact-card{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:760px){
+ #main.about-page .career,#main.about-page .credentialcard,#main.about-page .servicegrid>.servicecard,#main.about-page .engagement-section .home-why-item{padding:14px}
+ #main.about-page .career article{padding-left:12px}
+ #main.about-page .profilegrid{gap:12px}
+ #main.about-page .engagement-section{padding:26px 0}
+ #main.about-page .about-contact-section{padding:6px 0 26px}
+ #main.about-page .about-contact-card{padding:18px;gap:16px}
+ #main.about-page .about-contact-card .actions{width:100%;gap:8px}
+ #main.about-page .about-contact-card .actions>.button{width:100%;justify-content:center;white-space:normal;text-align:center}
+}

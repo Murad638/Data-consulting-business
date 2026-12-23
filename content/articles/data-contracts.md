@@ -9,8 +9,8 @@ category: "Data Engineering"
 difficulty: "Intermediate"
 draft: false
 illustrative: true
-cover: "/assets/images/insights/duplicate-receipts.webp"
-cover_alt: "A magnifying glass highlights a repeated mug purchase on two receipts."
+cover: "/assets/images/insights/data-contracts-cover.webp"
+cover_alt: "A magnifying lens reveals duplicate rows in a data table beside a validation check."
 ---
 
 ## Where did the extra €80 come from?
