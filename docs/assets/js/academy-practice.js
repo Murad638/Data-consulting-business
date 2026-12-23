@@ -11,6 +11,16 @@
     return element;
   };
   const percent = (right,total) => Math.round(right * 100 / total) + '%';
+  // Read completed legacy mock scores alongside normal history without mutating either store.
+  // Partial sessions and unrelated question IDs remain preserved in the original storage.
+  function assessmentHistory(data){
+    let legacy=[];
+    try{
+      const old=JSON.parse(localStorage.getItem('prodelta-dbt-v1')||'null');
+      if(Array.isArray(old?.history))legacy=old.history.filter(row=>row&&Number.isInteger(row.score)&&row.score>=0&&row.score<=65&&Number.isFinite(row.at)&&row.at>0&&row.at<=8640000000000000).map(row=>({date:row.at,mode:'exam',scores:{dbt:{right:row.score,total:65}},legacyDbt:true}));
+    }catch{}
+    return [...data.history,...legacy].sort((a,b)=>b.date-a.date);
+  }
 
   const courses=[...window.academyCatalog.courses,...window.academySubjects.courses];window.academySubjects.migrateLegacy();
   function achievements(data){
@@ -34,7 +44,7 @@
   }
   window.renderAcademyOverview=()=>{
     const data=progress.read();
-    const sessions=data.history.filter(r=>r.scores&&Object.values(r.scores).some(s=>s.total>0));
+    const sessions=assessmentHistory(data).filter(r=>r.scores&&Object.values(r.scores).some(s=>s.total>0));
     const values=sessions.map(r=>{const counts=Object.values(r.scores);return counts.reduce((n,s)=>n+s.right,0)/counts.reduce((n,s)=>n+s.total,0)});
     $('overview-assessments').textContent=String(sessions.length);
     $('overview-mistakes').textContent=String(bank.filter(q=>data.mistakes.includes(q.id)).length);
@@ -48,8 +58,8 @@
     const totals = {};
     let right = 0, total = 0;
     $('history').replaceChildren();
-    const sessions = data.history.filter(entry => Object.keys(entry.scores).some(t => Object.hasOwn(topics,t)));
-    sessions.forEach(({date,mode,scores,course},i) => {
+    const sessions = assessmentHistory(data).filter(entry => entry.scores && Object.keys(entry.scores).some(t => Object.hasOwn(topics,t)));
+    sessions.forEach(({date,mode,scores,course,legacyDbt},i) => {
       let earned = 0, possible = 0;
       for (const [topic,score] of Object.entries(scores)) {
         earned += score.right;
@@ -62,7 +72,7 @@
       right += earned;
       total += possible;
       if (i < 10) {
-        const name = courses.find(c=>c.id===course)?.title || (Object.keys(scores).length > 1 ? 'Mixed' : topics[Object.keys(scores)[0]]);
+        const name = legacyDbt ? 'dbt certification mock (previous version)' : courses.find(c=>c.id===course)?.title || (Object.keys(scores).length > 1 ? 'Mixed' : topics[Object.keys(scores)[0]]);
         const row = node('div',new Date(date).toLocaleDateString('en-GB') + ' · ' + name + (scores.analytics && !course ? ' (previous version)' : '') + (mode === 'exam' ? ' exam' : ' practice'));
         row.className = 'line';
         row.append(node('b',earned + '/' + possible));
