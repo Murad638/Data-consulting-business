@@ -327,3 +327,50 @@ body.insights-page .insight-copy .link{font-size:14px;line-height:1.45}
   #academy-home .tile p,#academy-home .box p{font-size:15px;line-height:1.5}
 }
 body.insights-page .editorial-body :is(h2,h3){font-family:var(--pd-site-font)}
+
+
+/* Compact About page: keep the existing content and shared visual system. */
+#main.about-page .career{gap:12px;padding:20px}
+#main.about-page .career>p:first-child{margin:0 0 6px}
+#main.about-page .career article{margin-left:5px;padding:0 0 10px 16px}
+#main.about-page .career article:last-child{padding-bottom:0}
+#main.about-page .career article h3{margin:4px 0}
+#main.about-page .career article p{margin:0}
+#main.about-page .credentialcard{padding:20px}
+#main.about-page .credentialcard h3{margin:6px 0 3px}
+#main.about-page .credentialcard p{margin:0 0 12px}
+#main.about-page .credentialcard p:last-child{margin-bottom:0}
+#main.about-page .credentialcard hr{margin:16px 0}
+#main.about-page .servicegrid>.servicecard{background:var(--ref-surface);border:1px solid var(--ref-line);border-top:3px solid var(--ref-teal);gap:10px;padding:18px}
+#main.about-page .servicegrid>.servicecard:nth-child(2){border-top-color:#537b91}
+#main.about-page .servicegrid>.servicecard:nth-child(3){border-top-color:var(--ref-teal)}
+#main.about-page .servicegrid>.servicecard .techchips span{background:var(--ref-muted);border-color:var(--ref-line);color:var(--pd-reading)}
+#main.about-page .servicegrid>.servicecard h3{margin:0}
+#main.about-page .servicegrid>.servicecard p{margin:0}
+#main.about-page .servicegrid>.servicecard .techchips{margin-top:auto}
+#main.about-page .engagement-section .headrow{text-align:left}
+#main.about-page .engagement-section .headrow p{margin-inline:0}
+#main.about-page .engagement-section .home-why-grid{gap:12px}
+#main.about-page .engagement-section .home-why-item{text-align:left;padding:18px;border:1px solid var(--ref-line)}
+#main.about-page .engagement-section .home-why-item p{margin:0;max-width:none}
+#main.about-page .engagement-note{text-align:left;margin:16px 0 0;max-width:none}
+#main.about-page .engagement-note p{margin:0 0 8px}
+#main.about-page .about-contact-section{padding:10px 0 42px}
+#main.about-page .about-contact-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 30px;background:#e5f3f0;border:1px solid #cfe5df;border-radius:12px}
+#main.about-page .about-contact-card h2{color:var(--ref-heading);font-size:clamp(27px,3vw,40px);line-height:1.15;letter-spacing:-.035em;margin:0 0 8px}
+#main.about-page .about-contact-card p{color:var(--pd-reading);font-size:var(--pd-reading-size);line-height:var(--pd-reading-line);max-width:65ch;margin:0}
+#main.about-page .about-contact-card .actions{margin:0;flex:none;flex-wrap:wrap;justify-content:flex-start}
+html[data-theme=dark] #main.about-page .about-contact-card{background:#203d35;border-color:#3e6154}
+@media(max-width:1050px){
+ #main.about-page .about-contact-card{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:760px){
+ #main.about-page .career,#main.about-page .credentialcard,#main.about-page .servicegrid>.servicecard,#main.about-page .engagement-section .home-why-item{padding:14px}
+ #main.about-page .career article{padding-left:12px}
+ #main.about-page .profilegrid{gap:12px}
+ #main.about-page .engagement-section{padding:26px 0}
+ #main.about-page .about-contact-section{padding:6px 0 26px}
+ #main.about-page .about-contact-card{padding:18px;gap:16px}
+ #main.about-page .about-contact-card .actions{width:100%;gap:8px}
+ #main.about-page .about-contact-card .actions>.button{width:100%;justify-content:center;white-space:normal;text-align:center}
+}
