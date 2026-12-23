@@ -16,6 +16,14 @@ test('essential: pages and local links',async({page})=>{
  for(const path of paths){await open(page,path);
  if(path==='pages/services/services.html')await expect(page.locator('.sv-contact-actions .sv-primary')).toHaveAttribute('href','../company/contact.html#inquiry');
  if(path==='pages/analytics/work.html')await expect(page.locator('.al-contact-actions a').first()).toHaveAttribute('href','../company/contact.html#inquiry');
+ if(path==='pages/company/about.html'){
+  await expect(page.locator('.home-about-heading .button').first()).toHaveAttribute('href','contact.html#inquiry');
+  await expect(page.locator('.about-contact-card h2')).toHaveText('Start a conversation with ProDelta.');
+  await expect(page.locator('main a[href*="sample=1"]')).toHaveCount(1);
+  await expect(page.locator('.about-contact-card a[href="contact.html#inquiry"]')).toBeVisible();
+  await expect(page.locator('.career')).toContainText('Murad Khalilov');
+  await expect(page.locator('.credentialcard')).toContainText('Quantitative Economics');
+ }
  if(!path.endsWith('/assessment.html')&&!path.endsWith('/sql-lab.html')){
   const bounds=await page.evaluate(()=>{
    const header=document.querySelector('.site-header .navrow').getBoundingClientRect();
@@ -56,13 +64,17 @@ test('essential: pages and local links',async({page})=>{
  await Promise.all([...links].map(async url=>expect((await page.request.get(url)).status(),url).toBe(200)));
  for(const width of [820,390]){
   await page.setViewportSize({width,height:900});
-  for(const path of ['index.html','pages/analytics/work.html','pages/academy/academy.html','pages/insights/insights.html','pages/insights/point-in-time-correctness.html']){
+  for(const path of ['index.html','pages/analytics/work.html','pages/company/about.html','pages/company/contact.html','pages/academy/academy.html','pages/insights/insights.html','pages/insights/point-in-time-correctness.html']){
    await open(page,path);
    const alignment=await page.evaluate(()=>{const header=document.querySelector('.site-header .navrow').getBoundingClientRect();const content=document.querySelector('main .wrap').getBoundingClientRect();return {left:header.left,width:header.width,delta:Math.abs(header.left-content.left),widthDelta:Math.abs(header.width-content.width)}});
    expect(alignment.left,path).toBeCloseTo(width<=680?16:20,0);
    expect(alignment.width,path).toBeCloseTo(width-2*(width<=680?16:20),0);
    expect(alignment.delta,path).toBeLessThan(1);
    expect(alignment.widthDelta,path).toBeLessThan(1);
+   if(path==='pages/company/about.html'){
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await expect(page.locator('.about-contact-card a[href*="sample=1"]')).toBeVisible();
+   }
    if(path.endsWith('/analytics/work.html')){
     const dashboard=await page.locator('#dashboards > .wrap').boundingBox();
     expect(dashboard.width,path).toBeCloseTo(alignment.width,0);
