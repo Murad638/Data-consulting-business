@@ -92,7 +92,7 @@ function initPage(){
    const block = element.closest('label, .section.tinted') || element;
    block.style.display = coaching ? 'none' : '';
   }
-  const session = form.elements.topic.value === map.practice ? '30 min · €25' : '60 min · €39';
+  const session = form.elements.topic.value === map.practice ? '30 min' : '60 min';
   title.textContent = coaching ? 'Request an interview session · ' + session : 'Describe your business needs';
   form.elements.business.disabled = coaching;
   form.elements.email.placeholder = coaching ? 'you@example.com' : 'you@business.com';

@@ -14,6 +14,8 @@ test('essential: pages and local links',async({page})=>{
  paths.push(...articlePaths);
  const links=new Set();
  for(const path of paths){await open(page,path);
+ if(path==='pages/services/services.html')await expect(page.locator('.sv-contact-actions .sv-primary')).toHaveAttribute('href','../company/contact.html#inquiry');
+ if(path==='pages/analytics/work.html')await expect(page.locator('.al-contact-actions a').first()).toHaveAttribute('href','../company/contact.html#inquiry');
  if(!path.endsWith('/assessment.html')&&!path.endsWith('/sql-lab.html')){
   const bounds=await page.evaluate(()=>{
    const header=document.querySelector('.site-header .navrow').getBoundingClientRect();
@@ -192,6 +194,7 @@ test('essential: service-specific delivery steps and mobile deep links', async (
 test('essential: Academy workspace, technical projects and coaching inquiries', async ({page})=>{
   const home = 'pages/academy/academy.html';
   await open(page,home);
+  await expect(page.locator('.ac-destinations .tile[data-go=tests]')).not.toContainText(/customi[sz]e a test/);
   await expect(page.locator('#challenge')).toHaveAttribute('href',/sql-lab.html\?task=sql-\d{3}/);
   await expect(page.locator('[data-go=paths], [data-go=study], #my-path')).toHaveCount(0);
   await open(page,home+'?path=analytics#study');
@@ -219,13 +222,14 @@ test('essential: Academy workspace, technical projects and coaching inquiries', 
   await expect(page.locator('#nav')).toBeHidden();
   await page.locator('.tile[data-go=interviews]').click();
   await expect(page.locator('#interviews')).toBeInViewport();
+  await expect(page.locator('#interviews')).not.toContainText(/€25|€39|You pay|Purchasing a session/);
   for(const [i,minutes] of ['30','60'].entries()){
     if(i) await open(page,home+'#interviews');
     const inquiry=page.locator('#interviews').getByRole('link',{name:new RegExp('Request '+minutes+' minutes')});
     await expect(inquiry).toHaveAttribute('href',new RegExp('contact\\.html\\?topic='+['practice','simulation'][i]+'#inquiry$'));
     await inquiry.click();
     await expect(page.locator('#inquiry select')).toHaveValue(new RegExp(minutes+' min'));
-    await expect(page.locator('#inquiry h3')).toContainText('Request an interview session');
+    await expect(page.locator('#inquiry h3')).toHaveText('Request an interview session · '+minutes+' min');
     await expect(page.locator('#inquiry [name=business]')).toBeHidden();
     await page.selectOption('#inquiry select','Dashboards & Analysis');
     await expect(page.locator('#inquiry [name=business]')).toBeVisible();
@@ -600,8 +604,10 @@ test('Academy retired dbt route redirects without discarding previous progress',
 test('Academy sidebar expands content and keeps mobile navigation accessible',async({page})=>{
   await page.setViewportSize({width:1440,height:900});
   await open(page,'pages/academy/assessment.html');
-  const sidebar=page.locator('.pd-ac-sidebar'),toggle=page.locator('.pd-ac-sidebar-toggle');
+  const sidebar=page.locator('.pd-ac-sidebar'),toggle=page.locator('.pd-ac-sidebar-toggle'),close=page.locator('.pd-ac-sidebar-close');
   await expect(sidebar).toBeVisible();
+  await expect(toggle).toBeVisible();
+  await expect(close).toBeHidden();
   const before=await page.locator('.pd-ac-content').boundingBox();
   await toggle.click();
   await expect(sidebar).toBeHidden();
@@ -615,6 +621,12 @@ test('Academy sidebar expands content and keeps mobile navigation accessible',as
   await expect(sidebar).toBeHidden();
   await toggle.click();
   await expect(sidebar).toBeVisible();
+  await expect(close).toBeVisible();
+  await expect(toggle).toBeHidden();
+  await close.click();
+  await expect(sidebar).toBeHidden();
+  await expect(toggle).toBeFocused();
+  await toggle.click();
   await page.keyboard.press('Escape');
   await expect(sidebar).toBeHidden();
   await chooseAcademy(page,'lab');
